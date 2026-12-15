@@ -11,18 +11,45 @@ It is a **demo validation**, not a leaderboard submission:
 
 - The model plans with RUA Lite's line command grammar.
 - A high-level LIBERO adapter turns `move_to`, `gripper close` and
-  `gripper open` into top-down gripper skills. It uses the simulator's object
+  `gripper open` into grasp and release skills. It uses the simulator's object
   and zone positions from the observation as planning state.
 - The task instruction, environment, fixed initial states, and success
   predicate are LIBERO's. No LIBERO demonstration dataset is downloaded or
   replayed.
 
 The integration is kept outside the zero-dependency core and is not included
-in the `rua-lite` wheel.
+in the `rua-lite` wheel. An installed-package mode additionally runs the
+LIBERO-PRO Object perturbation suites through the same runner.
 
 ## Evaluation
 
-The expanded 30-case validation and full analysis are in
+### Cross-benchmark expansion
+
+The latest cross-benchmark results are in
+[results/cross-benchmark/benchmark-summary.md](results/cross-benchmark/benchmark-summary.md),
+with machine-readable data in
+[benchmark-summary.json](results/cross-benchmark/benchmark-summary.json) and
+raw reports next to it. The new rows use BDDL instructions:
+
+- **Rows:** LIBERO-Object (30 cases), LIBERO-Spatial (30), a LIBERO-Goal
+  supported subset (tasks 6 and 8; 6 cases), and LIBERO-PRO Object-LAN,
+  Object-Object, Object-Swap, and Object-Task (10 cases each at initial state
+  0). 106 executed cases per provider.
+- **Success:** DeepSeek-V4.1-Flash 94/106 (88.7%); scripted control 96/106
+  (90.6%); case-level agreement 102/106. DeepSeek matches the control on six of
+  seven rows and is two cases lower on LIBERO-Spatial (23/30 vs 25/30).
+- **Reliability:** zero provider errors; zero DeepSeek infrastructure-error
+  cases; 974 safety-gate checks allowed and zero denials. The scripted control
+  has two simulator `robot_error` cases. Five DeepSeek failures stopped at the
+  2,048-token output limit and ended `no_action`.
+- **Coverage:** Goal is a 2/10-task supported subset; LIBERO-10 (Long) and
+  LIBERO-90 are not included in this pass; LIBERO-PRO covers only the four
+  Object perturbation variants. New rows used `--no-render`.
+
+### Original LIBERO-Object evaluation (30 cases)
+
+This earlier, deeper analysis used the benchmark metadata instruction and
+rendered frames. Its full report is
 [results/evaluation.md](results/evaluation.md). In short:
 
 - **Matrix:** all 10 `libero_object` tasks × fixed initial states 0, 1, 2 =
@@ -116,7 +143,43 @@ LIBERO config file for its own process instead. Also avoid installing LIBERO's
 full `requirements.txt` unless you need its training stack: it pins an older
 torch and unrelated training dependencies.
 
-### 3. Run
+### 3. Optional installed-package environment (LIBERO and LIBERO-PRO)
+
+[`libero-pro-benchmark`](https://pypi.org/project/libero-pro-benchmark/0.1.1/)
+is an independent modernized extraction that bundles the LIBERO task
+definitions and the covered LIBERO-PRO variants. Install it in a **separate**
+Python 3.10 environment; it provides the same `libero` import package as the
+source checkout, so both cannot coexist in one virtualenv:
+
+```bash
+uv venv --python 3.10 "$HOME/rua-bench/.venv-libero-pro"
+uv pip install --python "$HOME/rua-bench/.venv-libero-pro/bin/python" \
+  -r benchmarks/libero/requirements-libero-pro.txt
+```
+
+Use `--libero-mode package` with that interpreter. The source checkout is not
+needed in this mode, and no `LIBERO_ROOT` is read:
+
+```bash
+env MUJOCO_GL=osmesa "$HOME/rua-bench/.venv-libero-pro/bin/python" \
+  benchmarks/libero/run.py \
+  --libero-mode package \
+  --suite libero_object_lan \
+  --tasks all \
+  --init-state 0 \
+  --instruction-source bddl \
+  --provider deepseek:deepseek-flash \
+  --report benchmarks/libero/results/pro-language.json
+```
+
+Use `--instruction-source bddl` for LIBERO-PRO language and task perturbation
+suites: their benchmark metadata `task.language` can retain the unperturbed
+sentence while the scene's BDDL `(:language ...)` contains the perturbed
+instruction. The installed package is also useful for the standard LIBERO
+suites; both modes share the same runner, adapter, and metrics. The tested
+package pins MuJoCo 2.3.7 and robosuite 1.4.0.
+
+### 4. Run
 
 ```bash
 export LIBERO_ROOT="$HOME/rua-bench/LIBERO"
@@ -147,6 +210,8 @@ Useful flags:
 - `--init-state` (alias `--init-states`) accepts one fixed initial-state index,
   a comma list, or a range (for example `0`, `0,1,2`, or `0-2`). Each task's
   `.pruned_init` file is used.
+- `--libero-mode source|package` selects the checkout or installed package.
+- `--instruction-source task|bddl` selects benchmark metadata or BDDL language.
 - `--max-turns`, `--max-commands`, `--max-seconds`, `--max-tokens`,
   `--temperature`, `--vision`, and `--no-render` mirror the harness limits.
 - `--no-run-log` disables RUA Lite run logs; timing metrics then have less
@@ -189,8 +254,8 @@ the tested API id.
 |---|---|
 | `observe` | Read current observation, render the agentview frame, report object/zone XY positions and success. |
 | `move_to X Y` | Move the end effector on a fixed hover plane above `(X, Y)` with a closed-loop OSC position command. |
-| `gripper close` | If the gripper is above an object, try up to four top-down grasp heights; close, lift, verify that the object rose, and report failure otherwise. |
-| `gripper open` | Open the gripper, let the environment settle, and report the LIBERO success predicate. |
+| `gripper close` | If the gripper is above an object, try top-down grasp heights and, for bowls/wide objects, lateral rim grasps; close, lift, verify that the object rose, and report failure otherwise. |
+| `gripper open` | Open the gripper, let the environment settle, and report the LIBERO success predicate. For a lateral grasp, first recenter the held object over the goal zone when the gripper is already at that zone. |
 | `home` | Return to the initial hover pose. |
 | `wait MS` | Step the simulator with zero actions. |
 | `stop` | Send a zero action and return; the simulator is synchronous. |
@@ -250,23 +315,39 @@ python benchmarks/libero/showcase.py \
 
 ## Limitations
 
-- **Sample scope.** The expanded result covers LIBERO-Object only, 3 of each
-  task's 50 fixed initial states, and one run per case. This is a 30-case
-  validation sample, not the full suite or a leaderboard submission.
-- **Shared skill-layer failures.** The scripted control and DeepSeek both fail
-  task 2 state 2 and task 4 states 1 and 2 (release at the basket center still
-  leaves `check_success()` false). DeepSeek spends its remaining budget trying
-  to recover, but the failures are shared with the control and point at the
-  current top-down release skill rather than model planning or infrastructure.
+- **Sample scope.** The cross-benchmark expansion covers 106 executed cases per
+  provider and is not a full benchmark submission: Spatial uses 3 of 50 initial
+  states per task, Goal is a 2/10 supported subset, and LIBERO-PRO rows use only
+  the four Object perturbations at initial state 0. LIBERO-10 (Long) and
+  LIBERO-90 were not run.
+- **Skill-layer and model-budget limits.** On LIBERO-Object the control and
+  DeepSeek share task 2 state 2 and task 4 states 1 and 2 failures; on
+  LIBERO-Spatial both fail task 9 (bowl on the wooden cabinet) in all three
+  states. DeepSeek is lower on Spatial overall (23/30 vs 25/30), and five of
+  its failures stopped at the 2,048-token output limit. These are skill,
+  planning-verbosity, or budget constraints, not safety-gate refusals or
+  provider transport errors.
+- **Package provenance.** Standard rows use the official LIBERO source checkout;
+  LIBERO-PRO rows use the independent
+  [`libero-pro-benchmark`](https://pypi.org/project/libero-pro-benchmark/0.1.1/)
+  packaged extraction (0.1.1). The packaged task definitions and success
+  predicates are LIBERO's, but it is not the official upstream repository, and
+  only the covered Object variants were exercised here.
+- **Cross-run timing.** The DeepSeek and scripted-control batches for the new
+  rows ran concurrently on the same host. Success counts and tokens are the
+  intended comparisons; the latency figures in those raw reports are diagnostic
+  only. The earlier Object-only timing analysis remains the controlled timing
+  reference.
 - **Privileged state.** Object and zone positions come from LIBERO
   observations. This is not a vision-only agent, and the camera observation is
   not required to solve the tasks.
 - **Simple goals only.** The task reader accepts a single `In`/`On`
   pick-and-place goal. Other LIBERO goal predicates (open drawer, turn on
   stove, multi-object goals, fixtures, etc.) are skipped as unsupported.
-- **No dynamics or force control.** The top-down skill is a scripted,
-  closed-loop end-effector controller; it does not expose rotation, side
-  grasps, or general 3D planning to the model.
+- **No dynamics or force control.** The skill layer is a scripted, closed-loop
+  end-effector controller. It now includes lateral rim-grasp and recentering
+  heuristics for wide/hollow objects, but the model still cannot select or
+  parameterize them, and general 3D planning is not exposed.
 - **Stochastic model results.** DeepSeek's hosted model can change; budgets,
   prompt, and provider routing matter. One run per case is not enough to claim
   tight population-level estimates.
@@ -280,18 +361,21 @@ python benchmarks/libero/showcase.py \
 ## Files and tests
 
 - [adapter.py](adapter.py) — LIBERO adapter and deterministic top-down skills.
-- [bddl_goal.py](bddl_goal.py) — minimal reader for single `In`/`On` goals.
+- [bddl_goal.py](bddl_goal.py) — minimal reader for single `In`/`On` goals and BDDL language.
 - [run.py](run.py) — task/initial-state runner, provider wiring, reports, and setup.
+- [requirements-libero-pro.txt](requirements-libero-pro.txt) — installed LIBERO/LIBERO-PRO package environment.
 - [metrics.py](metrics.py) — timing/aggregate metrics and Markdown rendering.
 - [analyze.py](analyze.py) — refresh timings/metrics from existing run logs.
 - [showcase.py](showcase.py) — metrics chart, demo GIF, and storyboard rendering.
 - [requirements-libero.txt](requirements-libero.txt) — tested simulation stack.
-- [results/evaluation.md](results/evaluation.md) — expanded evaluation and demo.
-- [results](results/) — reports, charts, GIF, storyboard, and earlier smoke artifact.
+- [results/evaluation.md](results/evaluation.md) — 30-case LIBERO-Object evaluation and demo.
+- [results/cross-benchmark/benchmark-summary.md](results/cross-benchmark/benchmark-summary.md)
+  — cross-suite/LIBERO-PRO results table, coverage notes, and raw-report links.
+- [results](results/) — reports, charts, GIF, storyboard, cross-benchmark data, and earlier smoke artifact.
 - `tests/test_bddl_goal.py` — offline unit tests for the goal reader.
 - `tests/test_libero_metrics.py` — offline tests for timing/aggregate metrics.
 - `tests/test_libero_analyze.py` — offline test for refreshing report timings.
-- `tests/test_providers.py` — includes the DeepSeek provider tests.
+- `tests/test_providers.py` — includes the DeepSeek provider tests and demo-planner matching tests.
 
 To run the same smoke test without a model or API key, use the offline demo
 planner against the simulator:

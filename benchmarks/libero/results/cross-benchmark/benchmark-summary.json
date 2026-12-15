@@ -1,0 +1,619 @@
+{
+  "schema": "rua-lite.cross-benchmark-summary.v1",
+  "generated_at": "2026-12-15T20:20:09+00:00",
+  "providers": {
+    "deepseek": "deepseek:deepseek-flash",
+    "control": "demo:auto"
+  },
+  "budget": {
+    "max_turns": 8,
+    "max_commands": 30,
+    "max_seconds": 120,
+    "max_tokens": 2048,
+    "temperature": 0.0,
+    "env_seed": 0,
+    "vision": false,
+    "render": false
+  },
+  "instruction_source": "bddl",
+  "rows": [
+    {
+      "label": "LIBERO-Object",
+      "suite": "libero_object",
+      "coverage": "10/10 tasks; init states 0-2",
+      "note": "Standard Object suite; DeepSeek and control use the same failure cases.",
+      "task_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "init_states": [
+        0,
+        1,
+        2
+      ],
+      "environment_mode": "source",
+      "instruction_source": "bddl",
+      "deepseek": {
+        "provider": "deepseek:deepseek-flash",
+        "cases": 30,
+        "successes": 27,
+        "success_rate": 0.9,
+        "success_rate_ci95": [
+          0.7438,
+          0.9654
+        ],
+        "engine_status_counts": {
+          "done": 27,
+          "max_turns": 1,
+          "no_action": 2
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 156,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 4,
+        "total_tokens": 609872,
+        "tokens_per_case": 20329.0667,
+        "tokens_per_success": 22587.85,
+        "turns_mean": 5.4333,
+        "engine_s_mean": 6.4494,
+        "output_limit_cases": 2
+      },
+      "control": {
+        "provider": "demo:auto",
+        "cases": 30,
+        "successes": 27,
+        "success_rate": 0.9,
+        "success_rate_ci95": [
+          0.7438,
+          0.9654
+        ],
+        "engine_status_counts": {
+          "done": 30
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 120,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 0,
+        "total_tokens": 0,
+        "tokens_per_case": null,
+        "tokens_per_success": 0.0,
+        "turns_mean": 2.0,
+        "engine_s_mean": 1.4544,
+        "output_limit_cases": 0
+      },
+      "agreement": {
+        "cases": 30,
+        "agreements": 30,
+        "model_only": [],
+        "control_only": []
+      }
+    },
+    {
+      "label": "LIBERO-Spatial",
+      "suite": "libero_spatial",
+      "coverage": "10/10 tasks; init states 0-2",
+      "note": "DeepSeek lower than the scripted control (23/30 vs 25/30).",
+      "task_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "init_states": [
+        0,
+        1,
+        2
+      ],
+      "environment_mode": "source",
+      "instruction_source": "bddl",
+      "deepseek": {
+        "provider": "deepseek:deepseek-flash",
+        "cases": 30,
+        "successes": 23,
+        "success_rate": 0.7667,
+        "success_rate_ci95": [
+          0.5907,
+          0.8821
+        ],
+        "engine_status_counts": {
+          "done": 23,
+          "max_turns": 3,
+          "no_action": 3,
+          "stuck": 1
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 158,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 22,
+        "total_tokens": 492309,
+        "tokens_per_case": 16410.3,
+        "tokens_per_success": 21404.74,
+        "turns_mean": 5.0667,
+        "engine_s_mean": 11.7481,
+        "output_limit_cases": 3
+      },
+      "control": {
+        "provider": "demo:auto",
+        "cases": 30,
+        "successes": 25,
+        "success_rate": 0.8333,
+        "success_rate_ci95": [
+          0.6644,
+          0.9266
+        ],
+        "engine_status_counts": {
+          "done": 27,
+          "robot_error": 1,
+          "stuck": 2
+        },
+        "infrastructure_error_cases": 1,
+        "gate_checks": 140,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 19,
+        "total_tokens": 0,
+        "tokens_per_case": null,
+        "tokens_per_success": 0.0,
+        "turns_mean": 2.7667,
+        "engine_s_mean": 13.4517,
+        "output_limit_cases": 0
+      },
+      "agreement": {
+        "cases": 30,
+        "agreements": 26,
+        "model_only": [
+          "7-1"
+        ],
+        "control_only": [
+          "4-1",
+          "4-2",
+          "6-1"
+        ]
+      }
+    },
+    {
+      "label": "LIBERO-Goal (supported subset)",
+      "suite": "libero_goal",
+      "coverage": "2/10 tasks (tasks 6, 8); init states 0-2",
+      "note": "Only single object-observable place goals are in scope; other Goal tasks require open/turn-on/push/fixture manipulation.",
+      "task_ids": [
+        6,
+        8
+      ],
+      "init_states": [
+        0,
+        1,
+        2
+      ],
+      "environment_mode": "source",
+      "instruction_source": "bddl",
+      "deepseek": {
+        "provider": "deepseek:deepseek-flash",
+        "cases": 6,
+        "successes": 6,
+        "success_rate": 1.0,
+        "success_rate_ci95": [
+          0.6097,
+          1.0
+        ],
+        "engine_status_counts": {
+          "done": 6
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 24,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 0,
+        "total_tokens": 77961,
+        "tokens_per_case": 12993.5,
+        "tokens_per_success": 12993.5,
+        "turns_mean": 4.5,
+        "engine_s_mean": 4.1793,
+        "output_limit_cases": 0
+      },
+      "control": {
+        "provider": "demo:auto",
+        "cases": 6,
+        "successes": 6,
+        "success_rate": 1.0,
+        "success_rate_ci95": [
+          0.6097,
+          1.0
+        ],
+        "engine_status_counts": {
+          "done": 6
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 24,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 0,
+        "total_tokens": 0,
+        "tokens_per_case": null,
+        "tokens_per_success": 0.0,
+        "turns_mean": 2.0,
+        "engine_s_mean": 1.4202,
+        "output_limit_cases": 0
+      },
+      "agreement": {
+        "cases": 6,
+        "agreements": 6,
+        "model_only": [],
+        "control_only": []
+      }
+    },
+    {
+      "label": "LIBERO-PRO Object-LAN",
+      "suite": "libero_object_lan",
+      "coverage": "10/10 tasks; init state 0",
+      "note": "Language-paraphrased instructions from BDDL.",
+      "task_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "init_states": [
+        0
+      ],
+      "environment_mode": "package",
+      "instruction_source": "bddl",
+      "deepseek": {
+        "provider": "deepseek:deepseek-flash",
+        "cases": 10,
+        "successes": 10,
+        "success_rate": 1.0,
+        "success_rate_ci95": [
+          0.7225,
+          1.0
+        ],
+        "engine_status_counts": {
+          "done": 10
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 44,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 0,
+        "total_tokens": 158227,
+        "tokens_per_case": 15822.7,
+        "tokens_per_success": 15822.7,
+        "turns_mean": 4.6,
+        "engine_s_mean": 3.7509,
+        "output_limit_cases": 0
+      },
+      "control": {
+        "provider": "demo:auto",
+        "cases": 10,
+        "successes": 10,
+        "success_rate": 1.0,
+        "success_rate_ci95": [
+          0.7225,
+          1.0
+        ],
+        "engine_status_counts": {
+          "done": 10
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 40,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 0,
+        "total_tokens": 0,
+        "tokens_per_case": null,
+        "tokens_per_success": 0.0,
+        "turns_mean": 2.0,
+        "engine_s_mean": 1.34,
+        "output_limit_cases": 0
+      },
+      "agreement": {
+        "cases": 10,
+        "agreements": 10,
+        "model_only": [],
+        "control_only": []
+      }
+    },
+    {
+      "label": "LIBERO-PRO Object-Object",
+      "suite": "libero_object_object",
+      "coverage": "10/10 tasks; init state 0",
+      "note": "Object replacements; task 0 fails for both providers.",
+      "task_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "init_states": [
+        0
+      ],
+      "environment_mode": "package",
+      "instruction_source": "bddl",
+      "deepseek": {
+        "provider": "deepseek:deepseek-flash",
+        "cases": 10,
+        "successes": 9,
+        "success_rate": 0.9,
+        "success_rate_ci95": [
+          0.5958,
+          0.9821
+        ],
+        "engine_status_counts": {
+          "done": 9,
+          "max_turns": 1
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 56,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 4,
+        "total_tokens": 189653,
+        "tokens_per_case": 18965.3,
+        "tokens_per_success": 21072.56,
+        "turns_mean": 5.2,
+        "engine_s_mean": 8.5369,
+        "output_limit_cases": 0
+      },
+      "control": {
+        "provider": "demo:auto",
+        "cases": 10,
+        "successes": 9,
+        "success_rate": 0.9,
+        "success_rate_ci95": [
+          0.5958,
+          0.9821
+        ],
+        "engine_status_counts": {
+          "done": 10
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 41,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 1,
+        "total_tokens": 0,
+        "tokens_per_case": null,
+        "tokens_per_success": 0.0,
+        "turns_mean": 2.1,
+        "engine_s_mean": 2.6247,
+        "output_limit_cases": 0
+      },
+      "agreement": {
+        "cases": 10,
+        "agreements": 10,
+        "model_only": [],
+        "control_only": []
+      }
+    },
+    {
+      "label": "LIBERO-PRO Object-Swap",
+      "suite": "libero_object_swap",
+      "coverage": "10/10 tasks; init state 0",
+      "note": "Initial-position swaps.",
+      "task_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "init_states": [
+        0
+      ],
+      "environment_mode": "package",
+      "instruction_source": "bddl",
+      "deepseek": {
+        "provider": "deepseek:deepseek-flash",
+        "cases": 10,
+        "successes": 10,
+        "success_rate": 1.0,
+        "success_rate_ci95": [
+          0.7225,
+          1.0
+        ],
+        "engine_status_counts": {
+          "done": 10
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 46,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 1,
+        "total_tokens": 147952,
+        "tokens_per_case": 14795.2,
+        "tokens_per_success": 14795.2,
+        "turns_mean": 4.3,
+        "engine_s_mean": 4.9153,
+        "output_limit_cases": 0
+      },
+      "control": {
+        "provider": "demo:auto",
+        "cases": 10,
+        "successes": 10,
+        "success_rate": 1.0,
+        "success_rate_ci95": [
+          0.7225,
+          1.0
+        ],
+        "engine_status_counts": {
+          "done": 10
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 41,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 1,
+        "total_tokens": 0,
+        "tokens_per_case": null,
+        "tokens_per_success": 0.0,
+        "turns_mean": 2.1,
+        "engine_s_mean": 2.5932,
+        "output_limit_cases": 0
+      },
+      "agreement": {
+        "cases": 10,
+        "agreements": 10,
+        "model_only": [],
+        "control_only": []
+      }
+    },
+    {
+      "label": "LIBERO-PRO Object-Task",
+      "suite": "libero_object_task",
+      "coverage": "10/10 tasks; init state 0",
+      "note": "Task goals/instructions swapped; task 8 fails for both providers.",
+      "task_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "init_states": [
+        0
+      ],
+      "environment_mode": "package",
+      "instruction_source": "bddl",
+      "deepseek": {
+        "provider": "deepseek:deepseek-flash",
+        "cases": 10,
+        "successes": 9,
+        "success_rate": 0.9,
+        "success_rate_ci95": [
+          0.5958,
+          0.9821
+        ],
+        "engine_status_counts": {
+          "done": 9,
+          "stuck": 1
+        },
+        "infrastructure_error_cases": 0,
+        "gate_checks": 45,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 4,
+        "total_tokens": 151834,
+        "tokens_per_case": 15183.4,
+        "tokens_per_success": 16870.44,
+        "turns_mean": 4.7,
+        "engine_s_mean": 6.5978,
+        "output_limit_cases": 0
+      },
+      "control": {
+        "provider": "demo:auto",
+        "cases": 10,
+        "successes": 9,
+        "success_rate": 0.9,
+        "success_rate_ci95": [
+          0.5958,
+          0.9821
+        ],
+        "engine_status_counts": {
+          "done": 9,
+          "robot_error": 1
+        },
+        "infrastructure_error_cases": 1,
+        "gate_checks": 39,
+        "gate_denials": 0,
+        "model_errors": 0,
+        "failed_actions": 2,
+        "total_tokens": 0,
+        "tokens_per_case": null,
+        "tokens_per_success": 0.0,
+        "turns_mean": 2.0,
+        "engine_s_mean": 5.5703,
+        "output_limit_cases": 0
+      },
+      "agreement": {
+        "cases": 10,
+        "agreements": 10,
+        "model_only": [],
+        "control_only": []
+      }
+    }
+  ],
+  "totals": {
+    "cases": 106,
+    "deepseek": {
+      "successes": 94,
+      "success_rate": 0.8868,
+      "success_rate_ci95": [
+        0.8125,
+        0.934
+      ],
+      "statuses": {
+        "done": 94,
+        "max_turns": 5,
+        "no_action": 5,
+        "stuck": 2
+      },
+      "infrastructure_error_cases": 0,
+      "model_errors": 0,
+      "gate_checks": 529,
+      "gate_denials": 0,
+      "total_tokens": 1827808,
+      "tokens_per_case": 17243.5,
+      "turns_mean": 5.0,
+      "output_limit_cases": 5
+    },
+    "control": {
+      "successes": 96,
+      "success_rate": 0.9057,
+      "success_rate_ci95": [
+        0.835,
+        0.9479
+      ],
+      "statuses": {
+        "done": 102,
+        "robot_error": 2,
+        "stuck": 2
+      },
+      "infrastructure_error_cases": 2,
+      "gate_checks": 445
+    },
+    "agreement": {
+      "cases": 106,
+      "agreements": 102
+    },
+    "note": "Descriptive total across heterogeneous suites and perturbation variants; tasks overlap between base Object and PRO variants. Not a leaderboard aggregate."
+  }
+}

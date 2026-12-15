@@ -31,7 +31,7 @@ _COLOR_ALIASES = {
 }
 _DROP_ALIASES = ("投放区", "放置区", "目标区", "投放", "放置", "落点")
 _DOCK_ALIASES = ("充电区", "停靠区", "充电桩", "充电", "停靠", "码头")
-_PICK_WORDS = ("pick", "grab", "grasp", "抓", "拿", "拿起", "捡")
+_PICK_WORDS = ("pick", "grab", "grasp", "put", "抓", "拿", "拿起", "捡")
 _NAV_WORDS = ("navigate", "go to", "drive to", "move to", "前往", "导航", "去", "开到")
 _HOME_WORDS = ("go home", "return home", "home", "原点", "回家", "返回初始")
 
@@ -57,6 +57,18 @@ def _entity_terms(kind: str, entity: dict[str, Any]) -> set[str]:
     for color, aliases in _COLOR_ALIASES.items():
         if color in tokens:
             terms.update(aliases)
+    # Labels in real scenes often carry extra attributes or identifiers
+    # ("bigger_alphabet_soup_1", "red_basket_1", "akita_black_bowl_1") while
+    # the task names the object by a shorter noun phrase ("alphabet soup",
+    # "basket", "bowl"). Add trailing word suffixes so such references match
+    # without discarding the existing full-name and color matches.
+    suffix_source = label or ident
+    words = re.findall(r"[a-z]+", suffix_source.lower())
+    if len(words) > 1:
+        for start in range(1, len(words)):
+            suffix = " ".join(words[start:])
+            if len(suffix) >= 3:
+                terms.add(suffix)
     if kind == "zone":
         if any(word in joined for word in ("drop", "place", "bin", "goal", "target")):
             terms.update(_DROP_ALIASES)
@@ -66,11 +78,23 @@ def _entity_terms(kind: str, entity: dict[str, Any]) -> set[str]:
 
 
 def _match_entity(task: str, kind: str, entities: Iterable[dict[str, Any]]) -> dict[str, Any] | None:
+    # Prefer the most specific label that occurs in the task. Without scoring,
+    # a generic suffix such as "cube" could select the first cube before the
+    # task's "blue cube" label is considered.
+    best_entity: dict[str, Any] | None = None
+    best_score: tuple[int, int] = (0, 0)
     for entity in entities:
+        entity_score = (0, 0)
         for term in _entity_terms(kind, entity):
-            if _has_word(task, term):
-                return entity
-    return None
+            if not _has_word(task, term):
+                continue
+            score = (len(term.split()), len(term))
+            if score > entity_score:
+                entity_score = score
+        if entity_score > best_score:
+            best_score = entity_score
+            best_entity = entity
+    return best_entity
 
 
 def _float(value: Any) -> float | None:

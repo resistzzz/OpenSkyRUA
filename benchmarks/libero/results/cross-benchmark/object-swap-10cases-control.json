@@ -1,0 +1,2133 @@
+{
+  "schema": "rua-lite.libero-demo-report.v2",
+  "generated_at": "2026-12-15T20:13:42+00:00",
+  "suite": "libero_object_swap",
+  "task_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "init_states": [
+    0
+  ],
+  "env_seed": 0,
+  "provider": "demo:auto",
+  "model_override": null,
+  "libero_mode": "package",
+  "instruction_source": "bddl",
+  "vision": false,
+  "max_turns": 8,
+  "max_commands": 30,
+  "max_seconds": 120.0,
+  "max_tokens": 2048,
+  "temperature": 0.0,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.10.22",
+  "results": [
+    {
+      "suite": "libero_object_swap",
+      "task_id": 0,
+      "task_name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket",
+      "language": "Pick the alphabet soup and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.666,
+      "goal": "In alphabet_soup_1 -> basket_1",
+      "target_object": "alphabet_soup_1",
+      "zone_object": "basket_1",
+      "summary": "Placed alphabet soup in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 1.369,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041246-pick-the-alphabet-soup-and-place-it",
+      "env_steps": 115,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.1997 -0.0799",
+          "result": "moved above (-0.200, -0.080)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped alphabet soup (alphabet_soup_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed alphabet soup in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          805.48,
+          554.89
+        ],
+        "first_token_ms": [
+          1.19,
+          0.21
+        ],
+        "action_latency_ms": [
+          70.96,
+          730.09,
+          429.59,
+          119.95
+        ],
+        "observation_capture_ms": [
+          0.25,
+          0.15,
+          0.19
+        ],
+        "gate_latency_ms": [
+          0.017,
+          0.007,
+          0.01,
+          0.018
+        ],
+        "provider_request_s": 1.3604,
+        "provider_window_s": 1.3496,
+        "provider_only_s": 0.0079,
+        "provider_harness_overlap_s": 1.3416,
+        "harness_union_s": 1.342,
+        "harness_only_s": 0.0004,
+        "unaccounted_s": 0.019,
+        "engine_s": 1.369,
+        "action_s": 1.3506,
+        "action_active_s": 1.3416,
+        "provider_action_overlap_s": 1.3416,
+        "observation_s": 0.0006,
+        "observation_active_s": 0.0004,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.00, 0.27), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.0025116041252751693,
+            "y": 0.26500831868522456,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the alphabet soup and place it in the basket",
+            "objects": [
+              {
+                "id": "alphabet_soup_1",
+                "label": "alphabet soup",
+                "x": 0.0079,
+                "y": 0.2677
+              },
+              {
+                "id": "butter_1",
+                "label": "butter",
+                "x": -0.1224,
+                "y": -0.2354
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.1477,
+                "y": 0.0573
+              },
+              {
+                "id": "milk_1",
+                "label": "milk",
+                "x": 0.1012,
+                "y": -0.1997
+              },
+              {
+                "id": "salad_dressing_1",
+                "label": "salad dressing",
+                "x": 0.05,
+                "y": -0.1
+              },
+              {
+                "id": "tomato_sauce_1",
+                "label": "tomato sauce",
+                "x": 0.1502,
+                "y": 0.0301
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": 0.0005,
+                "y": 0.2631,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 115
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 1,
+      "task_name": "pick_up_the_cream_cheese_and_place_it_in_the_basket",
+      "language": "Pick the cream cheese and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.349,
+      "goal": "In cream_cheese_1 -> basket_1",
+      "target_object": "cream_cheese_1",
+      "zone_object": "basket_1",
+      "summary": "Placed cream cheese in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 1.051,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041251-pick-the-cream-cheese-and-place-it-i",
+      "env_steps": 132,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.119 -0.2358",
+          "result": "moved above (-0.119, -0.236)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped cream cheese (cream_cheese_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed cream cheese in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          632.78,
+          411.74
+        ],
+        "first_token_ms": [
+          0.42,
+          0.17
+        ],
+        "action_latency_ms": [
+          148.15,
+          480.05,
+          337.45,
+          70.26
+        ],
+        "observation_capture_ms": [
+          0.16,
+          0.12,
+          0.13
+        ],
+        "gate_latency_ms": [
+          0.01,
+          0.006,
+          0.011,
+          0.006
+        ],
+        "provider_request_s": 1.0445,
+        "provider_window_s": 1.0392,
+        "provider_only_s": 0.0069,
+        "provider_harness_overlap_s": 1.0323,
+        "harness_union_s": 1.0326,
+        "harness_only_s": 0.0003,
+        "unaccounted_s": 0.0115,
+        "engine_s": 1.051,
+        "action_s": 1.0359,
+        "action_active_s": 1.0323,
+        "provider_action_overlap_s": 1.0323,
+        "observation_s": 0.0004,
+        "observation_active_s": 0.0003,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.02, 0.27), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.015096203683917314,
+            "y": 0.272035737148729,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the cream cheese and place it in the basket",
+            "objects": [
+              {
+                "id": "alphabet_soup_1",
+                "label": "alphabet soup",
+                "x": 0.0509,
+                "y": -0.0998
+              },
+              {
+                "id": "butter_1",
+                "label": "butter",
+                "x": 0.1516,
+                "y": 0.0298
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": 0.0246,
+                "y": 0.2741
+              },
+              {
+                "id": "milk_1",
+                "label": "milk",
+                "x": -0.1524,
+                "y": 0.0591
+              },
+              {
+                "id": "orange_juice_1",
+                "label": "orange juice",
+                "x": -0.2,
+                "y": -0.08
+              },
+              {
+                "id": "tomato_sauce_1",
+                "label": "tomato sauce",
+                "x": 0.1002,
+                "y": -0.1999
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": 0.0092,
+                "y": 0.2682,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 132
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 2,
+      "task_name": "pick_up_the_salad_dressing_and_place_it_in_the_basket",
+      "language": "Pick the salad dressing and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.254,
+      "goal": "In salad_dressing_1 -> basket_1",
+      "target_object": "salad_dressing_1",
+      "zone_object": "basket_1",
+      "summary": "Placed salad dressing in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 1.604,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041255-pick-the-salad-dressing-and-place-it",
+      "env_steps": 181,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.2 -0.08",
+          "result": "moved above (-0.200, -0.080)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped salad dressing (salad_dressing_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed salad dressing in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1175.89,
+          399.13
+        ],
+        "first_token_ms": [
+          0.34,
+          0.19
+        ],
+        "action_latency_ms": [
+          64.41,
+          1106.36,
+          315.56,
+          62.38
+        ],
+        "observation_capture_ms": [
+          0.13,
+          0.15,
+          0.25
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.006,
+          0.013,
+          0.006
+        ],
+        "provider_request_s": 1.575,
+        "provider_window_s": 1.575,
+        "provider_only_s": 0.0263,
+        "provider_harness_overlap_s": 1.5487,
+        "harness_union_s": 1.549,
+        "harness_only_s": 0.0003,
+        "unaccounted_s": 0.0287,
+        "engine_s": 1.604,
+        "action_s": 1.5487,
+        "action_active_s": 1.5487,
+        "provider_action_overlap_s": 1.5487,
+        "observation_s": 0.0005,
+        "observation_active_s": 0.0003,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.01, 0.26), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.0059491989479695025,
+            "y": 0.2592728713419792,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the salad dressing and place it in the basket",
+            "objects": [
+              {
+                "id": "alphabet_soup_1",
+                "label": "alphabet soup",
+                "x": -0.1491,
+                "y": 0.0602
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": 0.0971,
+                "y": -0.1985
+              },
+              {
+                "id": "ketchup_1",
+                "label": "ketchup",
+                "x": -0.12,
+                "y": -0.24
+              },
+              {
+                "id": "milk_1",
+                "label": "milk",
+                "x": 0.15,
+                "y": 0.0313
+              },
+              {
+                "id": "salad_dressing_1",
+                "label": "salad dressing",
+                "x": -0.0043,
+                "y": 0.2641
+              },
+              {
+                "id": "tomato_sauce_1",
+                "label": "tomato sauce",
+                "x": 0.0502,
+                "y": -0.0999
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": 0.0047,
+                "y": 0.2582,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 181
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 3,
+      "task_name": "pick_up_the_bbq_sauce_and_place_it_in_the_basket",
+      "language": "Pick the bbq sauce and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.147,
+      "goal": "In bbq_sauce_1 -> basket_1",
+      "target_object": "bbq_sauce_1",
+      "zone_object": "basket_1",
+      "summary": "Placed bbq sauce in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 1.664,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041300-pick-the-bbq-sauce-and-place-it-in-t",
+      "env_steps": 197,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.1215 -0.246",
+          "result": "moved above (-0.121, -0.246)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped bbq sauce (bbq_sauce_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed bbq sauce in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1148.71,
+          508.7
+        ],
+        "first_token_ms": [
+          0.72,
+          0.17
+        ],
+        "action_latency_ms": [
+          156.44,
+          988.7,
+          416.01,
+          82.91
+        ],
+        "observation_capture_ms": [
+          0.17,
+          0.13,
+          0.13
+        ],
+        "gate_latency_ms": [
+          0.014,
+          0.006,
+          0.012,
+          0.078
+        ],
+        "provider_request_s": 1.6574,
+        "provider_window_s": 1.6505,
+        "provider_only_s": 0.0119,
+        "provider_harness_overlap_s": 1.6386,
+        "harness_union_s": 1.6389,
+        "harness_only_s": 0.0003,
+        "unaccounted_s": 0.0132,
+        "engine_s": 1.664,
+        "action_s": 1.6441,
+        "action_active_s": 1.6385,
+        "provider_action_overlap_s": 1.6385,
+        "observation_s": 0.0004,
+        "observation_active_s": 0.0003,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.00, 0.26), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 2.4630114016307124e-05,
+            "y": 0.25790054074747465,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the bbq sauce and place it in the basket",
+            "objects": [
+              {
+                "id": "alphabet_soup_1",
+                "label": "alphabet soup",
+                "x": 0.1509,
+                "y": 0.0302
+              },
+              {
+                "id": "bbq_sauce_1",
+                "label": "bbq sauce",
+                "x": -0.0081,
+                "y": 0.258
+              },
+              {
+                "id": "chocolate_pudding_1",
+                "label": "chocolate pudding",
+                "x": 0.05,
+                "y": -0.1
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.1988,
+                "y": -0.0805
+              },
+              {
+                "id": "ketchup_1",
+                "label": "ketchup",
+                "x": -0.15,
+                "y": 0.06
+              },
+              {
+                "id": "salad_dressing_1",
+                "label": "salad dressing",
+                "x": 0.1,
+                "y": -0.2
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": -0.0055,
+                "y": 0.254,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 197
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 4,
+      "task_name": "pick_up_the_ketchup_and_place_it_in_the_basket",
+      "language": "Pick the ketchup and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.463,
+      "goal": "In ketchup_1 -> basket_1",
+      "target_object": "ketchup_1",
+      "zone_object": "basket_1",
+      "summary": "Placed ketchup in basket.",
+      "turns": 3,
+      "commands": 5,
+      "denied": 0,
+      "errors": 1,
+      "elapsed_s": 13.872,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041305-pick-the-ketchup-and-place-it-in-the",
+      "env_steps": 1777,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.15 0.03",
+          "result": "moved above (0.150, 0.030)"
+        },
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "grasp failed for ketchup_1 after 8 attempt(s) (center+0.00, center+0.02, center+0.04, center-0.01, lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00)); reposition over the object and retry"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped ketchup (ketchup_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed ketchup in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 3,
+        "model_responses": 3,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          12521.49,
+          1032.25,
+          309.0
+        ],
+        "first_token_ms": [
+          0.2,
+          0.16,
+          0.19
+        ],
+        "action_latency_ms": [
+          197.14,
+          12321.4,
+          1030.49,
+          244.54,
+          60.8
+        ],
+        "observation_capture_ms": [
+          0.16,
+          0.11,
+          0.11,
+          0.11
+        ],
+        "gate_latency_ms": [
+          0.02,
+          0.006,
+          0.006,
+          0.012,
+          0.006
+        ],
+        "provider_request_s": 13.8627,
+        "provider_window_s": 13.8545,
+        "provider_only_s": 0.007,
+        "provider_harness_overlap_s": 13.8475,
+        "harness_union_s": 13.8479,
+        "harness_only_s": 0.0004,
+        "unaccounted_s": 0.0171,
+        "engine_s": 13.872,
+        "action_s": 13.8544,
+        "action_active_s": 13.8475,
+        "provider_action_overlap_s": 13.8475,
+        "observation_s": 0.0005,
+        "observation_active_s": 0.0004,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0001,
+        "actions": 5,
+        "failed_actions": 1,
+        "observations": 4,
+        "observe_requests": 0,
+        "gate_checks": 5,
+        "gate_verdicts": {
+          "allow": 5
+        }
+      },
+      "final_observation": {
+        "step": 3,
+        "summary": "LIBERO gripper at (-0.00, 0.25), open; task_success=true",
+        "payload": {
+          "step": 3,
+          "pose": {
+            "x": -0.001125991817387875,
+            "y": 0.253227024190903,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the ketchup and place it in the basket",
+            "objects": [
+              {
+                "id": "alphabet_soup_1",
+                "label": "alphabet soup",
+                "x": 0.1009,
+                "y": -0.1998
+              },
+              {
+                "id": "bbq_sauce_1",
+                "label": "bbq sauce",
+                "x": 0.0511,
+                "y": -0.0928
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.1172,
+                "y": -0.2437
+              },
+              {
+                "id": "ketchup_1",
+                "label": "ketchup",
+                "x": -0.0134,
+                "y": 0.2557
+              },
+              {
+                "id": "milk_1",
+                "label": "milk",
+                "x": -0.1967,
+                "y": -0.0791
+              },
+              {
+                "id": "salad_dressing_1",
+                "label": "salad dressing",
+                "x": -0.15,
+                "y": 0.06
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": -0.0054,
+                "y": 0.2522,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 1777
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 5,
+      "task_name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket",
+      "language": "Pick the tomato sauce and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.106,
+      "goal": "In tomato_sauce_1 -> basket_1",
+      "target_object": "tomato_sauce_1",
+      "zone_object": "basket_1",
+      "summary": "Placed tomato sauce in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 1.113,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041322-pick-the-tomato-sauce-and-place-it-i",
+      "env_steps": 128,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.1198 -0.24",
+          "result": "moved above (-0.120, -0.240)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped tomato sauce (tomato_sauce_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed tomato sauce in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          639.84,
+          467.25
+        ],
+        "first_token_ms": [
+          0.18,
+          0.49
+        ],
+        "action_latency_ms": [
+          139.08,
+          497.51,
+          367.28,
+          93.48
+        ],
+        "observation_capture_ms": [
+          0.12,
+          0.12,
+          0.11
+        ],
+        "gate_latency_ms": [
+          0.013,
+          0.006,
+          0.012,
+          0.007
+        ],
+        "provider_request_s": 1.1071,
+        "provider_window_s": 1.1027,
+        "provider_only_s": 0.0083,
+        "provider_harness_overlap_s": 1.0944,
+        "harness_union_s": 1.0946,
+        "harness_only_s": 0.0002,
+        "unaccounted_s": 0.0101,
+        "engine_s": 1.113,
+        "action_s": 1.0973,
+        "action_active_s": 1.0944,
+        "provider_action_overlap_s": 1.0944,
+        "observation_s": 0.0003,
+        "observation_active_s": 0.0002,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.00, 0.25), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.000777797651042098,
+            "y": 0.2520337798883673,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the tomato sauce and place it in the basket",
+            "objects": [
+              {
+                "id": "bbq_sauce_1",
+                "label": "bbq sauce",
+                "x": -0.2034,
+                "y": -0.0748
+              },
+              {
+                "id": "butter_1",
+                "label": "butter",
+                "x": -0.1455,
+                "y": 0.0608
+              },
+              {
+                "id": "chocolate_pudding_1",
+                "label": "chocolate pudding",
+                "x": 0.15,
+                "y": 0.03
+              },
+              {
+                "id": "milk_1",
+                "label": "milk",
+                "x": 0.0533,
+                "y": -0.0971
+              },
+              {
+                "id": "orange_juice_1",
+                "label": "orange juice",
+                "x": 0.1,
+                "y": -0.2
+              },
+              {
+                "id": "tomato_sauce_1",
+                "label": "tomato sauce",
+                "x": 0.007,
+                "y": 0.2594
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": -0.0054,
+                "y": 0.2479,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 128
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 6,
+      "task_name": "pick_up_the_butter_and_place_it_in_the_basket",
+      "language": "Pick the butter and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.162,
+      "goal": "In butter_1 -> basket_1",
+      "target_object": "butter_1",
+      "zone_object": "basket_1",
+      "summary": "Placed butter in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 0.991,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041327-pick-the-butter-and-place-it-in-the",
+      "env_steps": 126,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0496 -0.0963",
+          "result": "moved above (0.050, -0.096)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped butter (butter_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed butter in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          669.33,
+          307.66
+        ],
+        "first_token_ms": [
+          0.18,
+          0.17
+        ],
+        "action_latency_ms": [
+          136.36,
+          529.76,
+          241.79,
+          62.5
+        ],
+        "observation_capture_ms": [
+          0.16,
+          0.11,
+          0.14
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.006,
+          0.01,
+          0.006
+        ],
+        "provider_request_s": 0.977,
+        "provider_window_s": 0.9704,
+        "provider_only_s": 0.0054,
+        "provider_harness_overlap_s": 0.965,
+        "harness_union_s": 0.9652,
+        "harness_only_s": 0.0003,
+        "unaccounted_s": 0.0203,
+        "engine_s": 0.991,
+        "action_s": 0.9704,
+        "action_active_s": 0.9649,
+        "provider_action_overlap_s": 0.9649,
+        "observation_s": 0.0004,
+        "observation_active_s": 0.0003,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.02, 0.25), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.017315786817071806,
+            "y": 0.25331491833449893,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the butter and place it in the basket",
+            "objects": [
+              {
+                "id": "bbq_sauce_1",
+                "label": "bbq sauce",
+                "x": 0.1577,
+                "y": 0.0206
+              },
+              {
+                "id": "butter_1",
+                "label": "butter",
+                "x": 0.0186,
+                "y": 0.2554
+              },
+              {
+                "id": "chocolate_pudding_1",
+                "label": "chocolate pudding",
+                "x": 0.1,
+                "y": -0.2
+              },
+              {
+                "id": "ketchup_1",
+                "label": "ketchup",
+                "x": -0.2,
+                "y": -0.08
+              },
+              {
+                "id": "orange_juice_1",
+                "label": "orange juice",
+                "x": -0.15,
+                "y": 0.06
+              },
+              {
+                "id": "tomato_sauce_1",
+                "label": "tomato sauce",
+                "x": -0.1198,
+                "y": -0.2399
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": 0.0099,
+                "y": 0.2488,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 126
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 7,
+      "task_name": "pick_up_the_milk_and_place_it_in_the_basket",
+      "language": "Pick the milk and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.2,
+      "goal": "In milk_1 -> basket_1",
+      "target_object": "milk_1",
+      "zone_object": "basket_1",
+      "summary": "Placed milk in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 1.64,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041331-pick-the-milk-and-place-it-in-the-ba",
+      "env_steps": 193,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0507 -0.103",
+          "result": "moved above (0.051, -0.103)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped milk (milk_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed milk in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1227.63,
+          406.57
+        ],
+        "first_token_ms": [
+          0.2,
+          0.19
+        ],
+        "action_latency_ms": [
+          133.47,
+          1090.34,
+          324.65,
+          77.22
+        ],
+        "observation_capture_ms": [
+          0.17,
+          0.13,
+          0.13
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.007,
+          0.015,
+          0.007
+        ],
+        "provider_request_s": 1.6342,
+        "provider_window_s": 1.6262,
+        "provider_only_s": 0.0071,
+        "provider_harness_overlap_s": 1.6191,
+        "harness_union_s": 1.6194,
+        "harness_only_s": 0.0003,
+        "unaccounted_s": 0.0135,
+        "engine_s": 1.64,
+        "action_s": 1.6257,
+        "action_active_s": 1.6191,
+        "provider_action_overlap_s": 1.6191,
+        "observation_s": 0.0004,
+        "observation_active_s": 0.0003,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.02, 0.28), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.023090640520684713,
+            "y": 0.27664570930528376,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the milk and place it in the basket",
+            "objects": [
+              {
+                "id": "butter_1",
+                "label": "butter",
+                "x": 0.0964,
+                "y": -0.2016
+              },
+              {
+                "id": "chocolate_pudding_1",
+                "label": "chocolate pudding",
+                "x": -0.2,
+                "y": -0.08
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.1167,
+                "y": -0.2412
+              },
+              {
+                "id": "milk_1",
+                "label": "milk",
+                "x": 0.0237,
+                "y": 0.2832
+              },
+              {
+                "id": "orange_juice_1",
+                "label": "orange juice",
+                "x": 0.15,
+                "y": 0.03
+              },
+              {
+                "id": "tomato_sauce_1",
+                "label": "tomato sauce",
+                "x": -0.1498,
+                "y": 0.0601
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": 0.0148,
+                "y": 0.2715,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 193
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 8,
+      "task_name": "pick_up_the_chocolate_pudding_and_place_it_in_the_basket",
+      "language": "Pick the chocolate pudding and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.115,
+      "goal": "In chocolate_pudding_1 -> basket_1",
+      "target_object": "chocolate_pudding_1",
+      "zone_object": "basket_1",
+      "summary": "Placed chocolate pudding in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 1.375,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041336-pick-the-chocolate-pudding-and-place",
+      "env_steps": 181,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.1 -0.2",
+          "result": "moved above (0.100, -0.200)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped chocolate pudding (chocolate_pudding_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed chocolate pudding in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1006.02,
+          360.31
+        ],
+        "first_token_ms": [
+          0.18,
+          0.18
+        ],
+        "action_latency_ms": [
+          166.87,
+          835.03,
+          284.74,
+          71.75
+        ],
+        "observation_capture_ms": [
+          0.14,
+          0.12,
+          0.11
+        ],
+        "gate_latency_ms": [
+          0.01,
+          0.006,
+          0.011,
+          0.007
+        ],
+        "provider_request_s": 1.3663,
+        "provider_window_s": 1.3618,
+        "provider_only_s": 0.0068,
+        "provider_harness_overlap_s": 1.355,
+        "harness_union_s": 1.3553,
+        "harness_only_s": 0.0003,
+        "unaccounted_s": 0.013,
+        "engine_s": 1.375,
+        "action_s": 1.3584,
+        "action_active_s": 1.355,
+        "provider_action_overlap_s": 1.355,
+        "observation_s": 0.0004,
+        "observation_active_s": 0.0003,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.00, 0.26), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.0015372774039795756,
+            "y": 0.2554529249864477,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the chocolate pudding and place it in the basket",
+            "objects": [
+              {
+                "id": "alphabet_soup_1",
+                "label": "alphabet soup",
+                "x": -0.1991,
+                "y": -0.0798
+              },
+              {
+                "id": "bbq_sauce_1",
+                "label": "bbq sauce",
+                "x": -0.1575,
+                "y": 0.069
+              },
+              {
+                "id": "chocolate_pudding_1",
+                "label": "chocolate pudding",
+                "x": 0.0098,
+                "y": 0.256
+              },
+              {
+                "id": "ketchup_1",
+                "label": "ketchup",
+                "x": -0.12,
+                "y": -0.24
+              },
+              {
+                "id": "orange_juice_1",
+                "label": "orange juice",
+                "x": 0.0465,
+                "y": -0.0973
+              },
+              {
+                "id": "salad_dressing_1",
+                "label": "salad dressing",
+                "x": 0.15,
+                "y": 0.03
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": -0.0054,
+                "y": 0.2523,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 181
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_object_swap",
+      "task_id": 9,
+      "task_name": "pick_up_the_orange_juice_and_place_it_in_the_basket",
+      "language": "Pick the orange juice and place it in the basket",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.336,
+      "goal": "In orange_juice_1 -> basket_1",
+      "target_object": "orange_juice_1",
+      "zone_object": "basket_1",
+      "summary": "Placed orange juice in basket.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 1.253,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-041340-pick-the-orange-juice-and-place-it-i",
+      "env_steps": 159,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.15 0.06",
+          "result": "moved above (-0.150, 0.060)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped orange juice (orange_juice_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed orange juice in basket."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1041.35,
+          204.88
+        ],
+        "first_token_ms": [
+          0.18,
+          0.18
+        ],
+        "action_latency_ms": [
+          49.11,
+          989.57,
+          133.47,
+          68.37
+        ],
+        "observation_capture_ms": [
+          0.12,
+          0.12,
+          0.11
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.005,
+          0.012,
+          0.006
+        ],
+        "provider_request_s": 1.2462,
+        "provider_window_s": 1.2414,
+        "provider_only_s": 0.0047,
+        "provider_harness_overlap_s": 1.2367,
+        "harness_union_s": 1.2369,
+        "harness_only_s": 0.0002,
+        "unaccounted_s": 0.0114,
+        "engine_s": 1.253,
+        "action_s": 1.2405,
+        "action_active_s": 1.2367,
+        "provider_action_overlap_s": 1.2367,
+        "observation_s": 0.0003,
+        "observation_active_s": 0.0002,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.03, 0.27), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.033093850449747636,
+            "y": 0.2702076461239518,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the orange juice and place it in the basket",
+            "objects": [
+              {
+                "id": "bbq_sauce_1",
+                "label": "bbq sauce",
+                "x": 0.1061,
+                "y": -0.1993
+              },
+              {
+                "id": "butter_1",
+                "label": "butter",
+                "x": -0.121,
+                "y": -0.2398
+              },
+              {
+                "id": "chocolate_pudding_1",
+                "label": "chocolate pudding",
+                "x": 0.05,
+                "y": -0.1
+              },
+              {
+                "id": "ketchup_1",
+                "label": "ketchup",
+                "x": 0.15,
+                "y": 0.03
+              },
+              {
+                "id": "orange_juice_1",
+                "label": "orange juice",
+                "x": 0.0223,
+                "y": 0.2712
+              },
+              {
+                "id": "salad_dressing_1",
+                "label": "salad dressing",
+                "x": -0.2,
+                "y": -0.08
+              }
+            ],
+            "zones": [
+              {
+                "id": "basket_1",
+                "label": "basket",
+                "x": 0.0108,
+                "y": 0.2593,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 159
+          }
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "cases": 10,
+    "tasks": 10,
+    "init_states": [
+      0
+    ],
+    "suites": [
+      "libero_object_swap"
+    ],
+    "providers": [
+      "demo:auto"
+    ],
+    "successes": 10,
+    "success_rate": 1.0,
+    "success_rate_ci95": [
+      0.7225,
+      1.0
+    ],
+    "engine_status_counts": {
+      "done": 10
+    },
+    "engine_done_rate": 1.0,
+    "infrastructure_error_cases": 0,
+    "budget_exhausted_cases": 0,
+    "task_failures_after_done": 0,
+    "usage": {
+      "input_tokens_total": 0,
+      "output_tokens_total": 0,
+      "total_tokens_total": 0,
+      "total_tokens_per_case": null,
+      "total_tokens_per_success": 0.0
+    },
+    "efficiency": {
+      "turns": {
+        "n": 10,
+        "sum": 21.0,
+        "mean": 2.1,
+        "median": 2.0,
+        "p90": 2.1,
+        "p95": 2.55,
+        "max": 3.0
+      },
+      "commands": {
+        "n": 10,
+        "sum": 41.0,
+        "mean": 4.1,
+        "median": 4.0,
+        "p90": 4.1,
+        "p95": 4.55,
+        "max": 5.0
+      },
+      "env_steps": {
+        "n": 10,
+        "sum": 3189.0,
+        "mean": 318.9,
+        "median": 170.0,
+        "p90": 355.0,
+        "p95": 1066.0,
+        "max": 1777.0
+      },
+      "total_tokens": {
+        "n": 0,
+        "sum": null,
+        "mean": null,
+        "median": null,
+        "p90": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "timings": {
+      "engine_s_total": 25.932,
+      "engine_s_mean": 2.5932,
+      "setup_s_total": 32.798,
+      "setup_s_mean": 3.2798,
+      "provider_request_s_total": 25.8308,
+      "provider_window_s_total": 25.7713,
+      "provider_window_share": 0.9938,
+      "provider_only_s_total": 0.0923,
+      "provider_only_share": 0.0036,
+      "provider_harness_overlap_s_total": 25.6789,
+      "provider_harness_overlap_share": 0.9902,
+      "harness_union_s_total": 25.6818,
+      "harness_union_share": 0.9904,
+      "harness_only_s_total": 0.003,
+      "harness_only_share": 0.0001,
+      "unaccounted_s_total": 0.1578,
+      "unaccounted_share": 0.0061,
+      "action_s_total": 25.726,
+      "action_active_s_total": 25.6787,
+      "provider_action_overlap_s_total": 25.6787,
+      "action_overlap_ratio": 1.0,
+      "observation_s_total": 0.0042,
+      "observation_active_s_total": 0.003,
+      "provider_observation_overlap_s_total": 0.0,
+      "observation_overlap_ratio": 0.0,
+      "gate_s_total": 0.0002,
+      "provider_request_latency_ms": {
+        "n": 21,
+        "sum": 25830.9,
+        "mean": 1230.0429,
+        "median": 632.78,
+        "p90": 1175.89,
+        "p95": 1227.63,
+        "max": 12521.49
+      },
+      "first_token_latency_ms": {
+        "n": 21,
+        "sum": 6.09,
+        "mean": 0.29,
+        "median": 0.19,
+        "p90": 0.49,
+        "p95": 0.72,
+        "max": 1.19
+      },
+      "action_latency_ms": {
+        "n": 41,
+        "sum": 25725.99,
+        "mean": 627.4632,
+        "median": 197.14,
+        "p90": 989.57,
+        "p95": 1090.34,
+        "max": 12321.4
+      },
+      "observation_capture_ms": {
+        "n": 31,
+        "sum": 4.36,
+        "mean": 0.1406,
+        "median": 0.13,
+        "p90": 0.17,
+        "p95": 0.22,
+        "max": 0.25
+      },
+      "gate_latency_ms": {
+        "n": 41,
+        "sum": 0.464,
+        "mean": 0.0113,
+        "median": 0.01,
+        "p90": 0.015,
+        "p95": 0.018,
+        "max": 0.078
+      },
+      "finish_reason_counts": {},
+      "output_limit_hits": 0,
+      "output_limit_cases": 0,
+      "model_requests": 21,
+      "model_responses": 21,
+      "observations": 31,
+      "observe_requests": 0,
+      "actions": 41,
+      "gate_checks": 41
+    },
+    "reliability": {
+      "denied_commands": 0,
+      "engine_action_errors": 1,
+      "failed_actions": 1,
+      "model_errors": 0,
+      "gate_checks": 41,
+      "gate_verdicts": {
+        "allow": 41
+      }
+    },
+    "per_task": [
+      {
+        "suite": "libero_object_swap",
+        "task_id": 0,
+        "instruction": "Pick the alphabet soup and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 115.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 1.369
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 1,
+        "instruction": "Pick the cream cheese and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 132.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 1.051
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 2,
+        "instruction": "Pick the salad dressing and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 181.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 1.604
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 3,
+        "instruction": "Pick the bbq sauce and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 197.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 1.664
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 4,
+        "instruction": "Pick the ketchup and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 3.0,
+        "mean_commands": 5.0,
+        "mean_env_steps": 1777.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 13.872
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 5,
+        "instruction": "Pick the tomato sauce and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 128.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 1.113
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 6,
+        "instruction": "Pick the butter and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 126.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 0.991
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 7,
+        "instruction": "Pick the milk and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 193.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 1.64
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 8,
+        "instruction": "Pick the chocolate pudding and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 181.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 1.375
+      },
+      {
+        "suite": "libero_object_swap",
+        "task_id": 9,
+        "instruction": "Pick the orange juice and place it in the basket",
+        "cases": 1,
+        "successes": 1,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 1
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 159.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 1.253
+      }
+    ],
+    "per_init_state": [
+      {
+        "init_state": 0,
+        "cases": 10,
+        "successes": 10,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 10
+        }
+      }
+    ]
+  },
+  "summary": {
+    "cases": 10,
+    "tasks": 10,
+    "successes": 10,
+    "success_rate": 1.0,
+    "success_rate_ci95": [
+      0.7225,
+      1.0
+    ]
+  },
+  "wall_clock_s": 59.25
+}

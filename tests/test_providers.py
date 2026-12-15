@@ -15,7 +15,7 @@ from rua_lite.providers.demo import DemoProvider
 from rua_lite.providers.gemini import GeminiProvider
 from rua_lite.providers.openai_compatible import OpenAICompatibleProvider
 from rua_lite.sim import get_scene
-from rua_lite.types import Image, ProviderError
+from rua_lite.types import Image, Observation, Pose, ProviderError
 from tests.helpers import SSE_DONE, LocalModelServer, sse
 
 NO_PROXY_ENV = {"NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"}
@@ -387,6 +387,18 @@ class DemoProviderTests(unittest.TestCase):
         user = initial_user_message(task, observation)
         return ChatRequest(system=system, messages=(ChatMessage("user", user),), max_tokens=100)
 
+    def _state_request(self, task, state, *, holding=None, pose=(0.5, 0.5), gripper="open"):
+        adapter = SimAdapter(get_scene("tabletop"), render=False)
+        system = build_system_prompt(adapter.describe(), dry_run=False)
+        observation = Observation(
+            pose=Pose(pose[0], pose[1]),
+            gripper=gripper,
+            holding=holding,
+            state=state,
+        )
+        user = initial_user_message(task, observation)
+        return ChatRequest(system=system, messages=(ChatMessage("user", user),), max_tokens=100)
+
     def test_english_pick_and_place_plan(self):
         lines = "".join(event.text for event in DemoProvider().stream(self._request("Pick up the red cube and place it in the drop zone."))).splitlines()
         self.assertTrue(any(line.startswith("move_to") for line in lines))
@@ -419,6 +431,43 @@ class DemoProviderTests(unittest.TestCase):
     def test_home_task(self):
         lines = "".join(event.text for event in DemoProvider().stream(self._request("Go home."))).splitlines()
         self.assertEqual(lines[0], "done \"The robot is already at home.\"")
+
+    def test_prefixed_labels_are_matched_by_noun_suffix(self):
+        state = {
+            "objects": [
+                {"id": "bigger_alphabet_soup_1", "label": "bigger alphabet soup", "x": 0.1, "y": 0.2},
+            ],
+            "zones": [
+                {"id": "red_basket_1", "label": "red basket", "x": 0.3, "y": 0.4, "radius": 0.05},
+            ],
+        }
+        request = self._state_request(
+            "Pick up the alphabet soup and place it in the basket.",
+            state,
+        )
+        lines = "".join(event.text for event in DemoProvider().stream(request)).splitlines()
+        self.assertTrue(any(line.startswith("move_to") for line in lines))
+        self.assertIn("gripper close", lines)
+        self.assertFalse(any(line.startswith("say") for line in lines))
+
+    def test_put_zone_after_holding_uses_suffix_label(self):
+        state = {
+            "objects": [
+                {"id": "cream_cheese_1", "label": "cream cheese", "x": 0.1, "y": 0.2},
+            ],
+            "zones": [
+                {"id": "akita_black_bowl_1", "label": "akita black bowl", "x": 0.3, "y": 0.4, "radius": 0.025},
+            ],
+        }
+        request = self._state_request(
+            "Put the cream cheese in the bowl.",
+            state,
+            holding="cream_cheese_1",
+            gripper="closed",
+        )
+        lines = "".join(event.text for event in DemoProvider().stream(request)).splitlines()
+        self.assertTrue(any(line.startswith("move_to 0.3") for line in lines))
+        self.assertIn("gripper open", lines)
 
 
 class RedactionTests(unittest.TestCase):

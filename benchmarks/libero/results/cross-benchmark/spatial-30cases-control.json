@@ -1,0 +1,5522 @@
+{
+  "schema": "rua-lite.libero-demo-report.v2",
+  "generated_at": "2026-12-15T20:10:30+00:00",
+  "suite": "libero_spatial",
+  "task_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "init_states": [
+    0,
+    1,
+    2
+  ],
+  "env_seed": 0,
+  "provider": "demo:auto",
+  "model_override": null,
+  "libero_mode": "source",
+  "instruction_source": "bddl",
+  "vision": false,
+  "max_turns": 8,
+  "max_commands": 30,
+  "max_seconds": 120.0,
+  "max_tokens": 2048,
+  "temperature": 0.0,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.10.22",
+  "results": [
+    {
+      "suite": "libero_spatial",
+      "task_id": 0,
+      "task_name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.774,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.372,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040147-pick-the-akita-black-bowl-between-th",
+      "env_steps": 194,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.0635 0.2021",
+          "result": "moved above (-0.064, 0.202)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2071.32,
+          294.76
+        ],
+        "first_token_ms": [
+          1.13,
+          0.19
+        ],
+        "action_latency_ms": [
+          305.12,
+          1762.18,
+          158.97,
+          131.62
+        ],
+        "observation_capture_ms": [
+          0.27,
+          0.3,
+          0.27
+        ],
+        "gate_latency_ms": [
+          0.013,
+          0.007,
+          0.012,
+          0.007
+        ],
+        "provider_request_s": 2.3661,
+        "provider_window_s": 2.3556,
+        "provider_only_s": 0.0063,
+        "provider_harness_overlap_s": 2.3493,
+        "harness_union_s": 2.3499,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0158,
+        "engine_s": 2.372,
+        "action_s": 2.3579,
+        "action_active_s": 2.3493,
+        "provider_action_overlap_s": 2.3493,
+        "observation_s": 0.0008,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.07, 0.25), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.06819175316503505,
+            "y": 0.24622109795517363,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0673,
+                "y": 0.2121
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.1887,
+                "y": 0.3203
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0579,
+                "y": 0.0264
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1974,
+                "y": 0.1891
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0537,
+                "y": 0.2053,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 194
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 0,
+      "task_name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": false,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.034,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.765,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040154-pick-the-akita-black-bowl-between-th",
+      "env_steps": 215,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.0643 0.197",
+          "result": "moved above (-0.064, 0.197)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2152.59,
+          597.41
+        ],
+        "first_token_ms": [
+          0.18,
+          0.21
+        ],
+        "action_latency_ms": [
+          296.26,
+          1853.43,
+          206.85,
+          379.72
+        ],
+        "observation_capture_ms": [
+          0.19,
+          0.34,
+          0.12
+        ],
+        "gate_latency_ms": [
+          0.014,
+          0.007,
+          0.014,
+          0.007
+        ],
+        "provider_request_s": 2.75,
+        "provider_window_s": 2.75,
+        "provider_only_s": 0.0137,
+        "provider_harness_overlap_s": 2.7363,
+        "harness_union_s": 2.737,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0144,
+        "engine_s": 2.765,
+        "action_s": 2.7363,
+        "action_active_s": 2.7363,
+        "provider_action_overlap_s": 2.7363,
+        "observation_s": 0.0006,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.07, 0.24), open; task_success=false",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.0723767496297919,
+            "y": 0.23725310700583274,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": -0.9024,
+                "y": 0.6449
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.1846,
+                "y": 0.3302
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0625,
+                "y": 0.0374
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2014,
+                "y": 0.1873
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0613,
+                "y": 0.1951,
+                "radius": 0.025
+              }
+            ],
+            "task_success": false,
+            "env_steps": 215
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 0,
+      "task_name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.081,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.405,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040201-pick-the-akita-black-bowl-between-th",
+      "env_steps": 199,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.062 0.1995",
+          "result": "moved above (-0.062, 0.200)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2047.16,
+          350.45
+        ],
+        "first_token_ms": [
+          0.18,
+          0.17
+        ],
+        "action_latency_ms": [
+          301.57,
+          1741.31,
+          214.51,
+          130.61
+        ],
+        "observation_capture_ms": [
+          0.19,
+          0.28,
+          0.27
+        ],
+        "gate_latency_ms": [
+          0.013,
+          0.007,
+          0.012,
+          0.006
+        ],
+        "provider_request_s": 2.3976,
+        "provider_window_s": 2.392,
+        "provider_only_s": 0.0073,
+        "provider_harness_overlap_s": 2.3847,
+        "harness_union_s": 2.3852,
+        "harness_only_s": 0.0005,
+        "unaccounted_s": 0.0125,
+        "engine_s": 2.405,
+        "action_s": 2.388,
+        "action_active_s": 2.3847,
+        "provider_action_overlap_s": 2.3847,
+        "observation_s": 0.0007,
+        "observation_active_s": 0.0005,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.08, 0.24), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.07692281161860538,
+            "y": 0.244089003740465,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0746,
+                "y": 0.2091
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.1846,
+                "y": 0.3257
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0677,
+                "y": 0.0379
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1923,
+                "y": 0.1968
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0694,
+                "y": 0.2085,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 199
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 1,
+      "task_name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.872,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.648,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040207-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 201,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.1949 0.3153",
+          "result": "moved above (-0.195, 0.315)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2044.99,
+          588.15
+        ],
+        "first_token_ms": [
+          0.17,
+          0.21
+        ],
+        "action_latency_ms": [
+          255.66,
+          1784.46,
+          395.62,
+          169.05
+        ],
+        "observation_capture_ms": [
+          0.16,
+          0.39,
+          0.35
+        ],
+        "gate_latency_ms": [
+          0.011,
+          0.006,
+          0.012,
+          0.008
+        ],
+        "provider_request_s": 2.6331,
+        "provider_window_s": 2.6286,
+        "provider_only_s": 0.0237,
+        "provider_harness_overlap_s": 2.6048,
+        "harness_union_s": 2.6054,
+        "harness_only_s": 0.0005,
+        "unaccounted_s": 0.0189,
+        "engine_s": 2.648,
+        "action_s": 2.6048,
+        "action_active_s": 2.6048,
+        "provider_action_overlap_s": 2.6048,
+        "observation_s": 0.0009,
+        "observation_active_s": 0.0005,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.08, 0.22), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.08237291980397775,
+            "y": 0.22457202133270948,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0799,
+                "y": 0.1916
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.1382,
+                "y": -0.085
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0643,
+                "y": 0.0315
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1858,
+                "y": 0.1938
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0698,
+                "y": 0.1882,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 201
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 1,
+      "task_name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.57,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.837,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040214-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 197,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.1653 0.3132",
+          "result": "moved above (-0.165, 0.313)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2359.41,
+          467.01
+        ],
+        "first_token_ms": [
+          0.19,
+          0.22
+        ],
+        "action_latency_ms": [
+          292.9,
+          2062.2,
+          295.11,
+          156.07
+        ],
+        "observation_capture_ms": [
+          0.21,
+          0.41,
+          0.32
+        ],
+        "gate_latency_ms": [
+          0.011,
+          0.007,
+          0.017,
+          0.009
+        ],
+        "provider_request_s": 2.8264,
+        "provider_window_s": 2.8147,
+        "provider_only_s": 0.0117,
+        "provider_harness_overlap_s": 2.803,
+        "harness_union_s": 2.8036,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0217,
+        "engine_s": 2.837,
+        "action_s": 2.8063,
+        "action_active_s": 2.803,
+        "provider_action_overlap_s": 2.803,
+        "observation_s": 0.0009,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.07, 0.24), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.07316213998477772,
+            "y": 0.23923155920523662,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0705,
+                "y": 0.2058
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.1199,
+                "y": -0.0607
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.061,
+                "y": 0.0219
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1879,
+                "y": 0.198
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0567,
+                "y": 0.1976,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 197
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 1,
+      "task_name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.28,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.366,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040222-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 198,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.1769 0.3084",
+          "result": "moved above (-0.177, 0.308)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1973.41,
+          380.73
+        ],
+        "first_token_ms": [
+          0.19,
+          0.16
+        ],
+        "action_latency_ms": [
+          259.49,
+          1709.34,
+          249.57,
+          125.38
+        ],
+        "observation_capture_ms": [
+          0.17,
+          0.27,
+          0.21
+        ],
+        "gate_latency_ms": [
+          0.013,
+          0.006,
+          0.01,
+          0.006
+        ],
+        "provider_request_s": 2.3541,
+        "provider_window_s": 2.3358,
+        "provider_only_s": 0.0086,
+        "provider_harness_overlap_s": 2.3273,
+        "harness_union_s": 2.3277,
+        "harness_only_s": 0.0004,
+        "unaccounted_s": 0.0297,
+        "engine_s": 2.366,
+        "action_s": 2.3438,
+        "action_active_s": 2.3272,
+        "provider_action_overlap_s": 2.3272,
+        "observation_s": 0.0006,
+        "observation_active_s": 0.0004,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.06, 0.25), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.06342983140488478,
+            "y": 0.24506661073076932,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0604,
+                "y": 0.2122
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.1386,
+                "y": -0.0705
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0819,
+                "y": 0.0444
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2129,
+                "y": 0.2127
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0462,
+                "y": 0.2038,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 198
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 2,
+      "task_name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl from table center and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.107,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.21,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040228-pick-the-akita-black-bowl-from-table",
+      "env_steps": 181,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.075 0.015",
+          "result": "moved above (-0.075, 0.015)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1861.34,
+          340.07
+        ],
+        "first_token_ms": [
+          0.17,
+          0.17
+        ],
+        "action_latency_ms": [
+          144.95,
+          1708.46,
+          197.15,
+          136.31
+        ],
+        "observation_capture_ms": [
+          0.2,
+          0.37,
+          0.26
+        ],
+        "gate_latency_ms": [
+          0.01,
+          0.007,
+          0.012,
+          0.007
+        ],
+        "provider_request_s": 2.2014,
+        "provider_window_s": 2.1903,
+        "provider_only_s": 0.013,
+        "provider_harness_overlap_s": 2.1774,
+        "harness_union_s": 2.1779,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0191,
+        "engine_s": 2.21,
+        "action_s": 2.1869,
+        "action_active_s": 2.1773,
+        "provider_action_overlap_s": 2.1773,
+        "observation_s": 0.0008,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.08, 0.24), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.07527250286912693,
+            "y": 0.23962186549051895,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl from table center and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0767,
+                "y": 0.2062
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.0023,
+                "y": 0.3069
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0767,
+                "y": 0.0375
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2014,
+                "y": 0.187
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0716,
+                "y": 0.2004,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 181
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 2,
+      "task_name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl from table center and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.143,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.385,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040235-pick-the-akita-black-bowl-from-table",
+      "env_steps": 179,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.075 -0.0031",
+          "result": "moved above (-0.075, -0.003)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2062.78,
+          310.94
+        ],
+        "first_token_ms": [
+          0.2,
+          0.18
+        ],
+        "action_latency_ms": [
+          149.43,
+          1909.33,
+          176.47,
+          125.01
+        ],
+        "observation_capture_ms": [
+          0.21,
+          0.3,
+          0.29
+        ],
+        "gate_latency_ms": [
+          0.013,
+          0.008,
+          0.023,
+          0.007
+        ],
+        "provider_request_s": 2.3737,
+        "provider_window_s": 2.3693,
+        "provider_only_s": 0.009,
+        "provider_harness_overlap_s": 2.3603,
+        "harness_union_s": 2.3608,
+        "harness_only_s": 0.0005,
+        "unaccounted_s": 0.0152,
+        "engine_s": 2.385,
+        "action_s": 2.3602,
+        "action_active_s": 2.3602,
+        "provider_action_overlap_s": 2.3602,
+        "observation_s": 0.0008,
+        "observation_active_s": 0.0005,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.08, 0.22), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.08295637646067432,
+            "y": 0.2227377495926723,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl from table center and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0786,
+                "y": 0.1875
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0188,
+                "y": 0.3061
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0696,
+                "y": 0.0283
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1879,
+                "y": 0.2127
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0677,
+                "y": 0.1869,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 179
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 2,
+      "task_name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl from table center and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.968,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.745,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040241-pick-the-akita-black-bowl-from-table",
+      "env_steps": 200,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.075 0.0079",
+          "result": "moved above (-0.075, 0.008)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2129.49,
+          608.51
+        ],
+        "first_token_ms": [
+          0.19,
+          0.19
+        ],
+        "action_latency_ms": [
+          138.1,
+          1986.8,
+          222.73,
+          377.17
+        ],
+        "observation_capture_ms": [
+          0.24,
+          0.36,
+          0.3
+        ],
+        "gate_latency_ms": [
+          0.014,
+          0.008,
+          0.012,
+          0.007
+        ],
+        "provider_request_s": 2.738,
+        "provider_window_s": 2.7298,
+        "provider_only_s": 0.0072,
+        "provider_harness_overlap_s": 2.7226,
+        "harness_union_s": 2.7232,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0146,
+        "engine_s": 2.745,
+        "action_s": 2.7248,
+        "action_active_s": 2.7226,
+        "provider_action_overlap_s": 2.7226,
+        "observation_s": 0.0009,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.06, 0.24), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.06408031854212991,
+            "y": 0.24483618249386682,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl from table center and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.035,
+                "y": 0.2241
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0011,
+                "y": 0.3127
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0563,
+                "y": 0.0376
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2028,
+                "y": 0.1996
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0548,
+                "y": 0.2037,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 200
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 3,
+      "task_name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the cookies box and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.945,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 4,
+      "commands": 7,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 16.07,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040248-pick-the-akita-black-bowl-on-the-coo",
+      "env_steps": 1180,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0678 0.0239",
+          "result": "moved above (0.068, 0.024)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped cookies (cookies_1) with lateral offset (+0.03, +0.00) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released cookies"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "move_to 0.0536 0.1364",
+          "result": "moved above (0.054, 0.136)"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 4,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 4,
+        "model_responses": 4,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          13034.53,
+          307.71,
+          2432.27,
+          282.94
+        ],
+        "first_token_ms": [
+          0.18,
+          0.17,
+          0.18,
+          0.18
+        ],
+        "action_latency_ms": [
+          279.27,
+          12751.82,
+          306.34,
+          182.22,
+          2241.82,
+          137.48,
+          141.27
+        ],
+        "observation_capture_ms": [
+          0.21,
+          0.24,
+          0.23,
+          0.34,
+          0.26
+        ],
+        "gate_latency_ms": [
+          0.011,
+          0.007,
+          0.005,
+          0.014,
+          0.008,
+          0.014,
+          0.006
+        ],
+        "provider_request_s": 16.0574,
+        "provider_window_s": 16.0522,
+        "provider_only_s": 0.0155,
+        "provider_harness_overlap_s": 16.0367,
+        "harness_union_s": 16.0377,
+        "harness_only_s": 0.001,
+        "unaccounted_s": 0.0168,
+        "engine_s": 16.07,
+        "action_s": 16.0402,
+        "action_active_s": 16.0366,
+        "provider_action_overlap_s": 16.0366,
+        "observation_s": 0.0013,
+        "observation_active_s": 0.001,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 7,
+        "failed_actions": 0,
+        "observations": 5,
+        "observe_requests": 0,
+        "gate_checks": 7,
+        "gate_verdicts": {
+          "allow": 7
+        }
+      },
+      "final_observation": {
+        "step": 4,
+        "summary": "LIBERO gripper at (0.08, 0.24), open; task_success=true",
+        "payload": {
+          "step": 4,
+          "pose": {
+            "x": 0.08298823284457588,
+            "y": 0.2441938714219624,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the cookies box and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0861,
+                "y": 0.2114
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0225,
+                "y": -0.2842
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.1029,
+                "y": 0.022
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2139,
+                "y": 0.2109
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0871,
+                "y": 0.2074,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 1180
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 3,
+      "task_name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the cookies box and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.662,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 4,
+      "commands": 7,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 17.884,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040309-pick-the-akita-black-bowl-on-the-coo",
+      "env_steps": 1398,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0774 0.0427",
+          "result": "moved above (0.077, 0.043)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped cookies (cookies_1) with lateral offset (+0.03, +0.00) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released cookies"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "move_to 0.0712 0.147",
+          "result": "moved above (0.071, 0.147)"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 4,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 4,
+        "model_responses": 4,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          15100.24,
+          352.85,
+          2143.78,
+          270.16
+        ],
+        "first_token_ms": [
+          0.19,
+          0.18,
+          0.21,
+          0.19
+        ],
+        "action_latency_ms": [
+          308.46,
+          14751.86,
+          350.27,
+          146.05,
+          1989.52,
+          110.28,
+          155.07
+        ],
+        "observation_capture_ms": [
+          0.21,
+          0.1,
+          0.13,
+          0.33,
+          0.24
+        ],
+        "gate_latency_ms": [
+          0.015,
+          0.008,
+          0.008,
+          0.017,
+          0.008,
+          0.015,
+          0.007
+        ],
+        "provider_request_s": 17.867,
+        "provider_window_s": 17.8177,
+        "provider_only_s": 0.0538,
+        "provider_harness_overlap_s": 17.764,
+        "harness_union_s": 17.7648,
+        "harness_only_s": 0.0008,
+        "unaccounted_s": 0.0655,
+        "engine_s": 17.884,
+        "action_s": 17.8115,
+        "action_active_s": 17.7639,
+        "provider_action_overlap_s": 17.7639,
+        "observation_s": 0.001,
+        "observation_active_s": 0.0008,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 7,
+        "failed_actions": 0,
+        "observations": 5,
+        "observe_requests": 0,
+        "gate_checks": 7,
+        "gate_verdicts": {
+          "allow": 7
+        }
+      },
+      "final_observation": {
+        "step": 4,
+        "summary": "LIBERO gripper at (0.06, 0.29), open; task_success=true",
+        "payload": {
+          "step": 4,
+          "pose": {
+            "x": 0.06071106565451158,
+            "y": 0.2851023577217901,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the cookies box and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0601,
+                "y": 0.2511
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.0149,
+                "y": -0.255
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0998,
+                "y": 0.044
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.205,
+                "y": 0.2071
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0626,
+                "y": 0.2475,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 1398
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 3,
+      "task_name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the cookies box and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.966,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 4,
+      "commands": 7,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 19.494,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040331-pick-the-akita-black-bowl-on-the-coo",
+      "env_steps": 1670,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0831 0.0202",
+          "result": "moved above (0.083, 0.020)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped cookies (cookies_1) with lateral offset (+0.03, +0.00) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released cookies"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "move_to 0.114 0.1658",
+          "result": "moved above (0.114, 0.166)"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 4,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 4,
+        "model_responses": 4,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          14475.41,
+          307.68,
+          4203.21,
+          494.44
+        ],
+        "first_token_ms": [
+          0.19,
+          0.17,
+          0.17,
+          0.16
+        ],
+        "action_latency_ms": [
+          278.69,
+          14188.0,
+          306.19,
+          156.53,
+          4043.74,
+          250.73,
+          239.5
+        ],
+        "observation_capture_ms": [
+          0.17,
+          0.3,
+          0.22,
+          0.27,
+          0.19
+        ],
+        "gate_latency_ms": [
+          0.01,
+          0.007,
+          0.006,
+          0.011,
+          0.009,
+          0.012,
+          0.007
+        ],
+        "provider_request_s": 19.4807,
+        "provider_window_s": 19.4745,
+        "provider_only_s": 0.0154,
+        "provider_harness_overlap_s": 19.4591,
+        "harness_union_s": 19.46,
+        "harness_only_s": 0.001,
+        "unaccounted_s": 0.0185,
+        "engine_s": 19.494,
+        "action_s": 19.4634,
+        "action_active_s": 19.459,
+        "provider_action_overlap_s": 19.459,
+        "observation_s": 0.0011,
+        "observation_active_s": 0.001,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 7,
+        "failed_actions": 0,
+        "observations": 5,
+        "observe_requests": 0,
+        "gate_checks": 7,
+        "gate_verdicts": {
+          "allow": 7
+        }
+      },
+      "final_observation": {
+        "step": 4,
+        "summary": "LIBERO gripper at (0.05, 0.23), open; task_success=true",
+        "payload": {
+          "step": 4,
+          "pose": {
+            "x": 0.045808847458618365,
+            "y": 0.2299013116129649,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the cookies box and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0396,
+                "y": 0.1954
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0064,
+                "y": -0.275
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.1019,
+                "y": 0.0761
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1923,
+                "y": 0.1933
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0381,
+                "y": 0.1923,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 1670
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 4,
+      "task_name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.809,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 3,
+      "commands": 4,
+      "denied": 0,
+      "errors": 1,
+      "elapsed_s": 5.087,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040354-pick-the-akita-black-bowl-in-the-top",
+      "env_steps": 412,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0851 -0.1299",
+          "result": "moved above (0.085, -0.130)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "FAILED",
+          "command": "move_to 0.0551 0.2097",
+          "result": "could not converge above (0.055, 0.210); gripper at (0.064, 0.212)"
+        },
+        {
+          "turn": 3,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 3,
+        "model_responses": 3,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          3338.68,
+          1596.28,
+          139.38
+        ],
+        "first_token_ms": [
+          0.19,
+          0.18,
+          0.2
+        ],
+        "action_latency_ms": [
+          326.92,
+          3008.56,
+          1594.69,
+          136.8
+        ],
+        "observation_capture_ms": [
+          0.19,
+          0.28,
+          0.4,
+          0.22
+        ],
+        "gate_latency_ms": [
+          0.013,
+          0.007,
+          0.014,
+          0.007
+        ],
+        "provider_request_s": 5.0743,
+        "provider_window_s": 5.0679,
+        "provider_only_s": 0.0056,
+        "provider_harness_overlap_s": 5.0622,
+        "harness_union_s": 5.0631,
+        "harness_only_s": 0.0009,
+        "unaccounted_s": 0.0183,
+        "engine_s": 5.087,
+        "action_s": 5.067,
+        "action_active_s": 5.0622,
+        "provider_action_overlap_s": 5.0622,
+        "observation_s": 0.0011,
+        "observation_active_s": 0.0009,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 1,
+        "observations": 4,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 3,
+        "summary": "LIBERO gripper at (0.06, 0.25), open; task_success=true",
+        "payload": {
+          "step": 3,
+          "pose": {
+            "x": 0.06284833133816996,
+            "y": 0.24875754266053435,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0596,
+                "y": 0.219
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0175,
+                "y": -0.2775
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0728,
+                "y": 0.0408
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2024,
+                "y": 0.1918
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0551,
+                "y": 0.2097,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 412
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 4,
+      "task_name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.143,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 3,
+      "commands": 5,
+      "denied": 0,
+      "errors": 1,
+      "elapsed_s": 18.683,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040403-pick-the-akita-black-bowl-in-the-top",
+      "env_steps": 1466,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0867 -0.1432",
+          "result": "moved above (0.087, -0.143)"
+        },
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "grasp failed for akita_black_bowl_1 after 8 attempt(s) (lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00), center+0.00, center+0.02, center+0.04, center-0.01); reposition over the object and retry"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 3,
+        "model_responses": 3,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          16667.89,
+          1579.09,
+          423.6
+        ],
+        "first_token_ms": [
+          0.18,
+          0.19,
+          0.17
+        ],
+        "action_latency_ms": [
+          326.55,
+          16335.49,
+          1577.49,
+          301.34,
+          117.92
+        ],
+        "observation_capture_ms": [
+          0.18,
+          0.34,
+          0.28,
+          0.22
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.007,
+          0.007,
+          0.013,
+          0.007
+        ],
+        "provider_request_s": 18.6706,
+        "provider_window_s": 18.6654,
+        "provider_only_s": 0.0104,
+        "provider_harness_overlap_s": 18.6551,
+        "harness_union_s": 18.6559,
+        "harness_only_s": 0.0008,
+        "unaccounted_s": 0.0168,
+        "engine_s": 18.683,
+        "action_s": 18.6588,
+        "action_active_s": 18.655,
+        "provider_action_overlap_s": 18.655,
+        "observation_s": 0.001,
+        "observation_active_s": 0.0008,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 5,
+        "failed_actions": 1,
+        "observations": 4,
+        "observe_requests": 0,
+        "gate_checks": 5,
+        "gate_verdicts": {
+          "allow": 5
+        }
+      },
+      "final_observation": {
+        "step": 3,
+        "summary": "LIBERO gripper at (0.07, 0.23), open; task_success=true",
+        "payload": {
+          "step": 3,
+          "pose": {
+            "x": 0.0674604280039795,
+            "y": 0.23345577119863736,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0663,
+                "y": 0.2033
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0138,
+                "y": -0.2835
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0798,
+                "y": 0.0162
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1868,
+                "y": 0.1928
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0643,
+                "y": 0.1969,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 1466
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 4,
+      "task_name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.969,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 4,
+      "commands": 6,
+      "denied": 0,
+      "errors": 2,
+      "elapsed_s": 36.812,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040426-pick-the-akita-black-bowl-in-the-top",
+      "env_steps": 2877,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.09 -0.1334",
+          "result": "moved above (0.090, -0.133)"
+        },
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "grasp failed for akita_black_bowl_1 after 8 attempt(s) (lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00), center+0.00, center+0.02, center+0.04, center-0.01); reposition over the object and retry"
+        },
+        {
+          "turn": 2,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "grasp failed for akita_black_bowl_1 after 8 attempt(s) (lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00), center+0.00, center+0.02, center+0.04, center-0.01); reposition over the object and retry"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, -0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 4,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 4,
+        "model_responses": 4,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          16838.57,
+          16327.38,
+          3029.5,
+          604.54
+        ],
+        "first_token_ms": [
+          0.17,
+          0.17,
+          0.22,
+          0.17
+        ],
+        "action_latency_ms": [
+          310.21,
+          16522.28,
+          16325.88,
+          3027.95,
+          357.23,
+          243.66
+        ],
+        "observation_capture_ms": [
+          0.19,
+          0.33,
+          0.29,
+          0.27,
+          0.19
+        ],
+        "gate_latency_ms": [
+          0.011,
+          0.006,
+          0.006,
+          0.005,
+          0.013,
+          0.007
+        ],
+        "provider_request_s": 36.8,
+        "provider_window_s": 36.7897,
+        "provider_only_s": 0.0112,
+        "provider_harness_overlap_s": 36.7786,
+        "harness_union_s": 36.7796,
+        "harness_only_s": 0.0011,
+        "unaccounted_s": 0.0212,
+        "engine_s": 36.812,
+        "action_s": 36.7872,
+        "action_active_s": 36.7785,
+        "provider_action_overlap_s": 36.7785,
+        "observation_s": 0.0013,
+        "observation_active_s": 0.0011,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 6,
+        "failed_actions": 2,
+        "observations": 5,
+        "observe_requests": 0,
+        "gate_checks": 6,
+        "gate_verdicts": {
+          "allow": 6
+        }
+      },
+      "final_observation": {
+        "step": 4,
+        "summary": "LIBERO gripper at (0.04, 0.15), open; task_success=true",
+        "payload": {
+          "step": 4,
+          "pose": {
+            "x": 0.04440467950654779,
+            "y": 0.1507719996447968,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.054,
+                "y": 0.1836
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.0027,
+                "y": -0.2917
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0724,
+                "y": 0.0391
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2024,
+                "y": 0.1881
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0466,
+                "y": 0.1877,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 2877
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 5,
+      "task_name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.098,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 5,
+      "commands": 7,
+      "denied": 0,
+      "errors": 1,
+      "elapsed_s": 20.759,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040507-pick-the-akita-black-bowl-on-the-ram",
+      "env_steps": 1430,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.1968 0.2017",
+          "result": "moved above (-0.197, 0.202)"
+        },
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "grasp failed for glazed_rim_porcelain_ramekin_1 after 8 attempt(s) (center+0.00, center+0.02, center+0.04, center-0.01, lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00)); reposition over the object and retry"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped glazed rim porcelain ramekin (glazed_rim_porcelain_ramekin_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released glazed rim porcelain ramekin"
+        },
+        {
+          "turn": 4,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 5,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 5,
+        "model_responses": 5,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          15890.87,
+          2177.43,
+          286.31,
+          1827.86,
+          565.25
+        ],
+        "first_token_ms": [
+          0.18,
+          0.21,
+          0.18,
+          0.17,
+          0.16
+        ],
+        "action_latency_ms": [
+          199.65,
+          15687.92,
+          2176.06,
+          284.57,
+          1826.29,
+          403.32,
+          157.65
+        ],
+        "observation_capture_ms": [
+          0.17,
+          0.09,
+          0.09,
+          0.2,
+          0.31,
+          0.15
+        ],
+        "gate_latency_ms": [
+          0.013,
+          0.006,
+          0.005,
+          0.005,
+          0.006,
+          0.012,
+          0.007
+        ],
+        "provider_request_s": 20.7477,
+        "provider_window_s": 20.7417,
+        "provider_only_s": 0.011,
+        "provider_harness_overlap_s": 20.7307,
+        "harness_union_s": 20.7316,
+        "harness_only_s": 0.0009,
+        "unaccounted_s": 0.0164,
+        "engine_s": 20.759,
+        "action_s": 20.7355,
+        "action_active_s": 20.7306,
+        "provider_action_overlap_s": 20.7306,
+        "observation_s": 0.001,
+        "observation_active_s": 0.0009,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 7,
+        "failed_actions": 1,
+        "observations": 6,
+        "observe_requests": 0,
+        "gate_checks": 7,
+        "gate_verdicts": {
+          "allow": 7
+        }
+      },
+      "final_observation": {
+        "step": 5,
+        "summary": "LIBERO gripper at (0.09, 0.22), open; task_success=true",
+        "payload": {
+          "step": 5,
+          "pose": {
+            "x": 0.08635449574065814,
+            "y": 0.220694717033285,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0808,
+                "y": 0.1994
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0569,
+                "y": 0.0424
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0568,
+                "y": 0.0425
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": 0.0712,
+                "y": 0.196
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0735,
+                "y": 0.1855,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 1430
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 5,
+      "task_name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.883,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 3,
+      "commands": 6,
+      "denied": 0,
+      "errors": 1,
+      "elapsed_s": 18.424,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040532-pick-the-akita-black-bowl-on-the-ram",
+      "env_steps": 1300,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.213 0.1892",
+          "result": "moved above (-0.213, 0.189)"
+        },
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "grasp failed for glazed_rim_porcelain_ramekin_1 after 8 attempt(s) (center+0.00, center+0.02, center+0.04, center-0.01, lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00)); reposition over the object and retry"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "move_to -0.3745 0.2552",
+          "result": "moved above (-0.374, 0.255)"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 3,
+        "model_responses": 3,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          15395.73,
+          2193.01,
+          825.1
+        ],
+        "first_token_ms": [
+          0.17,
+          0.21,
+          0.16
+        ],
+        "action_latency_ms": [
+          186.28,
+          15205.88,
+          165.13,
+          2023.61,
+          636.39,
+          184.25
+        ],
+        "observation_capture_ms": [
+          0.15,
+          0.09,
+          0.27,
+          0.29
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.006,
+          0.012,
+          0.007,
+          0.01,
+          0.007
+        ],
+        "provider_request_s": 18.4138,
+        "provider_window_s": 18.4085,
+        "provider_only_s": 0.0101,
+        "provider_harness_overlap_s": 18.3984,
+        "harness_union_s": 18.3989,
+        "harness_only_s": 0.0005,
+        "unaccounted_s": 0.015,
+        "engine_s": 18.424,
+        "action_s": 18.4015,
+        "action_active_s": 18.3983,
+        "provider_action_overlap_s": 18.3983,
+        "observation_s": 0.0008,
+        "observation_active_s": 0.0005,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 6,
+        "failed_actions": 1,
+        "observations": 4,
+        "observe_requests": 0,
+        "gate_checks": 6,
+        "gate_verdicts": {
+          "allow": 6
+        }
+      },
+      "final_observation": {
+        "step": 3,
+        "summary": "LIBERO gripper at (0.08, 0.23), open; task_success=true",
+        "payload": {
+          "step": 3,
+          "pose": {
+            "x": 0.07662129475083065,
+            "y": 0.23268277221843583,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0733,
+                "y": 0.1915
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0829,
+                "y": 0.0412
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0828,
+                "y": 0.0414
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2159,
+                "y": 0.2379
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0606,
+                "y": 0.1924,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 1300
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 5,
+      "task_name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the ramekin and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.939,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 4,
+      "commands": 6,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 16.889,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040554-pick-the-akita-black-bowl-on-the-ram",
+      "env_steps": 1191,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.2075 0.1964",
+          "result": "moved above (-0.207, 0.196)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped glazed rim porcelain ramekin (glazed_rim_porcelain_ramekin_1) with lateral offset (+0.03, +0.00) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released glazed rim porcelain ramekin"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 4,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 4,
+        "model_responses": 4,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          13806.83,
+          311.73,
+          1887.95,
+          872.88
+        ],
+        "first_token_ms": [
+          0.17,
+          0.16,
+          0.16,
+          0.16
+        ],
+        "action_latency_ms": [
+          182.18,
+          13614.72,
+          309.65,
+          1885.48,
+          306.62,
+          560.89
+        ],
+        "observation_capture_ms": [
+          0.17,
+          0.08,
+          0.08,
+          0.26,
+          0.2
+        ],
+        "gate_latency_ms": [
+          0.011,
+          0.006,
+          0.005,
+          0.005,
+          0.014,
+          0.007
+        ],
+        "provider_request_s": 16.8794,
+        "provider_window_s": 16.8482,
+        "provider_only_s": 0.018,
+        "provider_harness_overlap_s": 16.8301,
+        "harness_union_s": 16.8307,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0402,
+        "engine_s": 16.889,
+        "action_s": 16.8595,
+        "action_active_s": 16.8301,
+        "provider_action_overlap_s": 16.8301,
+        "observation_s": 0.0008,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 6,
+        "failed_actions": 0,
+        "observations": 5,
+        "observe_requests": 0,
+        "gate_checks": 6,
+        "gate_verdicts": {
+          "allow": 6
+        }
+      },
+      "final_observation": {
+        "step": 4,
+        "summary": "LIBERO gripper at (0.05, 0.24), open; task_success=true",
+        "payload": {
+          "step": 4,
+          "pose": {
+            "x": 0.051931858905838804,
+            "y": 0.23862495786034213,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the ramekin and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0494,
+                "y": 0.2042
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.073,
+                "y": 0.0429
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.073,
+                "y": 0.043
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.0709,
+                "y": 0.2538
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0499,
+                "y": 0.2018,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 1191
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 6,
+      "task_name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the cookies box and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.915,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 3,
+      "commands": 4,
+      "denied": 0,
+      "errors": 1,
+      "elapsed_s": 7.248,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040615-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 560,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "move_to 0.1373 -0.0704",
+          "result": "could not converge above (0.137, -0.070); gripper at (0.129, -0.070)"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 3,
+        "model_responses": 3,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1638.31,
+          4795.0,
+          795.69
+        ],
+        "first_token_ms": [
+          0.18,
+          0.17,
+          0.19
+        ],
+        "action_latency_ms": [
+          1636.8,
+          4793.6,
+          463.32,
+          319.81
+        ],
+        "observation_capture_ms": [
+          0.2,
+          0.09,
+          0.33,
+          0.23
+        ],
+        "gate_latency_ms": [
+          0.014,
+          0.006,
+          0.01,
+          0.011
+        ],
+        "provider_request_s": 7.229,
+        "provider_window_s": 7.224,
+        "provider_only_s": 0.0137,
+        "provider_harness_overlap_s": 7.2103,
+        "harness_union_s": 7.211,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0234,
+        "engine_s": 7.248,
+        "action_s": 7.2135,
+        "action_active_s": 7.2103,
+        "provider_action_overlap_s": 7.2103,
+        "observation_s": 0.0009,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 1,
+        "observations": 4,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 3,
+        "summary": "LIBERO gripper at (0.07, 0.23), open; task_success=true",
+        "payload": {
+          "step": 3,
+          "pose": {
+            "x": 0.06623481701222422,
+            "y": 0.23000030050216008,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the cookies box and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0705,
+                "y": 0.2085
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.2626,
+                "y": -0.1354
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0734,
+                "y": 0.0331
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2133,
+                "y": 0.1895
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0689,
+                "y": 0.1944,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 560
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 6,
+      "task_name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the cookies box and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.127,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 3,
+      "commands": 4,
+      "denied": 0,
+      "errors": 1,
+      "elapsed_s": 4.323,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040627-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 325,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.1215 -0.0782",
+          "result": "moved above (0.121, -0.078)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "FAILED",
+          "command": "move_to 0.0473 0.2103",
+          "result": "could not converge above (0.047, 0.210); gripper at (0.059, 0.214)"
+        },
+        {
+          "turn": 3,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 3,
+        "model_responses": 3,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2326.21,
+          1798.0,
+          189.85
+        ],
+        "first_token_ms": [
+          0.16,
+          0.17,
+          0.18
+        ],
+        "action_latency_ms": [
+          361.45,
+          1955.98,
+          1796.65,
+          187.69
+        ],
+        "observation_capture_ms": [
+          0.15,
+          0.31,
+          0.37,
+          0.19
+        ],
+        "gate_latency_ms": [
+          0.019,
+          0.007,
+          0.012,
+          0.006
+        ],
+        "provider_request_s": 4.3141,
+        "provider_window_s": 4.3087,
+        "provider_only_s": 0.0108,
+        "provider_harness_overlap_s": 4.2979,
+        "harness_union_s": 4.2987,
+        "harness_only_s": 0.0008,
+        "unaccounted_s": 0.0134,
+        "engine_s": 4.323,
+        "action_s": 4.3018,
+        "action_active_s": 4.2978,
+        "provider_action_overlap_s": 4.2978,
+        "observation_s": 0.001,
+        "observation_active_s": 0.0008,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 1,
+        "observations": 4,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 3,
+        "summary": "LIBERO gripper at (0.06, 0.25), open; task_success=true",
+        "payload": {
+          "step": 3,
+          "pose": {
+            "x": 0.05961826628067382,
+            "y": 0.25191606281260315,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the cookies box and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0597,
+                "y": 0.2212
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.2481,
+                "y": -0.1414
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0762,
+                "y": 0.0156
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2017,
+                "y": 0.1948
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0473,
+                "y": 0.2103,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 325
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 6,
+      "task_name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the cookies box and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.023,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.837,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040635-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 207,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.1274 -0.0564",
+          "result": "moved above (0.127, -0.056)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2406.16,
+          423.57
+        ],
+        "first_token_ms": [
+          0.19,
+          0.21
+        ],
+        "action_latency_ms": [
+          386.62,
+          2001.66,
+          268.72,
+          150.71
+        ],
+        "observation_capture_ms": [
+          0.16,
+          0.38,
+          0.2
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.007,
+          0.012,
+          0.006
+        ],
+        "provider_request_s": 2.8297,
+        "provider_window_s": 2.8235,
+        "provider_only_s": 0.0202,
+        "provider_harness_overlap_s": 2.8033,
+        "harness_union_s": 2.8039,
+        "harness_only_s": 0.0005,
+        "unaccounted_s": 0.0129,
+        "engine_s": 2.837,
+        "action_s": 2.8077,
+        "action_active_s": 2.8033,
+        "provider_action_overlap_s": 2.8033,
+        "observation_s": 0.0007,
+        "observation_active_s": 0.0005,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.07, 0.25), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.07426181376866092,
+            "y": 0.25039784847619556,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the cookies box and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0745,
+                "y": 0.22
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.2696,
+                "y": -0.1438
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0665,
+                "y": 0.0348
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1941,
+                "y": 0.1893
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0747,
+                "y": 0.2139,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 207
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 7,
+      "task_name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the stove and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.95,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.916,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040642-pick-the-akita-black-bowl-on-the-sto",
+      "env_steps": 209,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.2621 -0.1314",
+          "result": "moved above (-0.262, -0.131)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2200.88,
+          708.07
+        ],
+        "first_token_ms": [
+          0.18,
+          0.16
+        ],
+        "action_latency_ms": [
+          195.88,
+          2002.19,
+          367.09,
+          337.21
+        ],
+        "observation_capture_ms": [
+          0.17,
+          0.29,
+          0.17
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.006,
+          0.01,
+          0.01
+        ],
+        "provider_request_s": 2.909,
+        "provider_window_s": 2.9016,
+        "provider_only_s": 0.005,
+        "provider_harness_overlap_s": 2.8965,
+        "harness_union_s": 2.897,
+        "harness_only_s": 0.0005,
+        "unaccounted_s": 0.014,
+        "engine_s": 2.916,
+        "action_s": 2.9024,
+        "action_active_s": 2.8965,
+        "provider_action_overlap_s": 2.8965,
+        "observation_s": 0.0006,
+        "observation_active_s": 0.0005,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.07, 0.25), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.06929731434300891,
+            "y": 0.24555786055870407,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the stove and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0692,
+                "y": 0.2109
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.039,
+                "y": -0.2824
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0568,
+                "y": 0.0234
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1932,
+                "y": 0.2088
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0601,
+                "y": 0.205,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 209
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 7,
+      "task_name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the stove and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": false,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.938,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.918,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040649-pick-the-akita-black-bowl-on-the-sto",
+      "env_steps": 213,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.2588 -0.1226",
+          "result": "moved above (-0.259, -0.123)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2157.46,
+          754.69
+        ],
+        "first_token_ms": [
+          0.2,
+          0.19
+        ],
+        "action_latency_ms": [
+          168.7,
+          1985.65,
+          364.08,
+          387.42
+        ],
+        "observation_capture_ms": [
+          0.15,
+          0.27,
+          0.22
+        ],
+        "gate_latency_ms": [
+          0.011,
+          0.007,
+          0.011,
+          0.006
+        ],
+        "provider_request_s": 2.9122,
+        "provider_window_s": 2.9067,
+        "provider_only_s": 0.005,
+        "provider_harness_overlap_s": 2.9018,
+        "harness_union_s": 2.9022,
+        "harness_only_s": 0.0004,
+        "unaccounted_s": 0.0108,
+        "engine_s": 2.918,
+        "action_s": 2.9059,
+        "action_active_s": 2.9017,
+        "provider_action_overlap_s": 2.9017,
+        "observation_s": 0.0006,
+        "observation_active_s": 0.0004,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.07, 0.25), open; task_success=false",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.06841330582572941,
+            "y": 0.2534356284116736,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the stove and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0549,
+                "y": 0.2561
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": 0.0428,
+                "y": -0.3088
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0793,
+                "y": 0.0261
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2125,
+                "y": 0.2049
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0644,
+                "y": 0.2113,
+                "radius": 0.025
+              }
+            ],
+            "task_success": false,
+            "env_steps": 213
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 7,
+      "task_name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the stove and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.837,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.887,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040656-pick-the-akita-black-bowl-on-the-sto",
+      "env_steps": 212,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.2512 -0.155",
+          "result": "moved above (-0.251, -0.155)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2206.06,
+          673.97
+        ],
+        "first_token_ms": [
+          0.16,
+          0.16
+        ],
+        "action_latency_ms": [
+          183.81,
+          2013.54,
+          334.6,
+          335.27
+        ],
+        "observation_capture_ms": [
+          0.16,
+          0.27,
+          0.21
+        ],
+        "gate_latency_ms": [
+          0.011,
+          0.035,
+          0.011,
+          0.006
+        ],
+        "provider_request_s": 2.88,
+        "provider_window_s": 2.8741,
+        "provider_only_s": 0.0109,
+        "provider_harness_overlap_s": 2.8632,
+        "harness_union_s": 2.8636,
+        "harness_only_s": 0.0004,
+        "unaccounted_s": 0.0125,
+        "engine_s": 2.887,
+        "action_s": 2.8672,
+        "action_active_s": 2.8631,
+        "provider_action_overlap_s": 2.8631,
+        "observation_s": 0.0006,
+        "observation_active_s": 0.0004,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.07, 0.23), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.0669263314680635,
+            "y": 0.23478278389628965,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the stove and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0676,
+                "y": 0.2016
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.0011,
+                "y": -0.311
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0679,
+                "y": 0.0361
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1948,
+                "y": 0.1883
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0579,
+                "y": 0.1937,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 212
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 8,
+      "task_name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the plate and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.905,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.714,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040702-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 231,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0071 0.2983",
+          "result": "moved above (0.007, 0.298)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2335.13,
+          368.49
+        ],
+        "first_token_ms": [
+          0.17,
+          0.16
+        ],
+        "action_latency_ms": [
+          536.5,
+          1794.4,
+          233.72,
+          130.96
+        ],
+        "observation_capture_ms": [
+          0.17,
+          0.27,
+          0.29
+        ],
+        "gate_latency_ms": [
+          0.011,
+          0.006,
+          0.011,
+          0.007
+        ],
+        "provider_request_s": 2.7036,
+        "provider_window_s": 2.6915,
+        "provider_only_s": 0.0065,
+        "provider_harness_overlap_s": 2.685,
+        "harness_union_s": 2.6854,
+        "harness_only_s": 0.0004,
+        "unaccounted_s": 0.022,
+        "engine_s": 2.714,
+        "action_s": 2.6956,
+        "action_active_s": 2.685,
+        "provider_action_overlap_s": 2.685,
+        "observation_s": 0.0007,
+        "observation_active_s": 0.0004,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.05, 0.22), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.054591669975996474,
+            "y": 0.22059685302954032,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the plate and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0561,
+                "y": 0.1885
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.1787,
+                "y": 0.3102
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0701,
+                "y": 0.0446
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1949,
+                "y": 0.2097
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.056,
+                "y": 0.1849,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 231
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 8,
+      "task_name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the plate and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.874,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 3,
+      "commands": 4,
+      "denied": 0,
+      "errors": 1,
+      "elapsed_s": 3.708,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040709-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 324,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0167 0.3208",
+          "result": "moved above (0.017, 0.321)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "FAILED",
+          "command": "move_to 0.0484 0.2027",
+          "result": "could not converge above (0.048, 0.203); gripper at (0.061, 0.206)"
+        },
+        {
+          "turn": 3,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 3,
+        "model_responses": 3,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1972.79,
+          1546.65,
+          172.69
+        ],
+        "first_token_ms": [
+          0.19,
+          0.2,
+          0.17
+        ],
+        "action_latency_ms": [
+          277.62,
+          1691.54,
+          1544.92,
+          167.29
+        ],
+        "observation_capture_ms": [
+          0.18,
+          0.34,
+          0.27,
+          0.23
+        ],
+        "gate_latency_ms": [
+          0.012,
+          0.006,
+          0.012,
+          0.005
+        ],
+        "provider_request_s": 3.6921,
+        "provider_window_s": 3.6899,
+        "provider_only_s": 0.0085,
+        "provider_harness_overlap_s": 3.6814,
+        "harness_union_s": 3.6822,
+        "harness_only_s": 0.0008,
+        "unaccounted_s": 0.0173,
+        "engine_s": 3.708,
+        "action_s": 3.6814,
+        "action_active_s": 3.6814,
+        "provider_action_overlap_s": 3.6814,
+        "observation_s": 0.001,
+        "observation_active_s": 0.0008,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 1,
+        "observations": 4,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 3,
+        "summary": "LIBERO gripper at (0.06, 0.24), open; task_success=true",
+        "payload": {
+          "step": 3,
+          "pose": {
+            "x": 0.06282574728684574,
+            "y": 0.24496597386779695,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the plate and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.061,
+                "y": 0.2123
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.1933,
+                "y": 0.3244
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0807,
+                "y": 0.0318
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2067,
+                "y": 0.1935
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0484,
+                "y": 0.2027,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 324
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 8,
+      "task_name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl next to the plate and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.035,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed akita black bowl in plate.",
+      "turns": 2,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.853,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040717-pick-the-akita-black-bowl-next-to-th",
+      "env_steps": 220,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0033 0.3091",
+          "result": "moved above (0.003, 0.309)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed akita black bowl in plate."
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2401.63,
+          438.49
+        ],
+        "first_token_ms": [
+          0.17,
+          0.22
+        ],
+        "action_latency_ms": [
+          524.61,
+          1872.84,
+          221.39,
+          212.65
+        ],
+        "observation_capture_ms": [
+          0.18,
+          0.41,
+          0.5
+        ],
+        "gate_latency_ms": [
+          0.009,
+          0.006,
+          0.037,
+          0.007
+        ],
+        "provider_request_s": 2.8401,
+        "provider_window_s": 2.8247,
+        "provider_only_s": 0.007,
+        "provider_harness_overlap_s": 2.8178,
+        "harness_union_s": 2.8183,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0277,
+        "engine_s": 2.853,
+        "action_s": 2.8315,
+        "action_active_s": 2.8177,
+        "provider_action_overlap_s": 2.8177,
+        "observation_s": 0.0011,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 3,
+        "observe_requests": 0,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 2,
+        "summary": "LIBERO gripper at (0.08, 0.24), open; task_success=true",
+        "payload": {
+          "step": 2,
+          "pose": {
+            "x": 0.08248883583674256,
+            "y": 0.24102443930427583,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl next to the plate and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0842,
+                "y": 0.208
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.1681,
+                "y": 0.3294
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0739,
+                "y": 0.0305
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.1905,
+                "y": 0.2025
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0851,
+                "y": 0.2046,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 220
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 9,
+      "task_name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the wooden cabinet and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": false,
+      "status": "robot_error",
+      "provider": "demo:auto",
+      "error": "executing action in terminated episode",
+      "setup_s": 4.071,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Robot error: executing action in terminated episode",
+      "turns": 2,
+      "commands": 2,
+      "denied": 0,
+      "errors": 2,
+      "elapsed_s": 74.45,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040724-pick-the-akita-black-bowl-on-the-woo",
+      "env_steps": 5999,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0389 -0.2651",
+          "result": "moved above (0.039, -0.265)"
+        },
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "grasp failed for akita_black_bowl_1 after 8 attempt(s) (lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00), center+0.00, center+0.02, center+0.04, center-0.01); reposition over the object and retry"
+        },
+        {
+          "turn": 2,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "action raised executing action in terminated episode"
+        }
+      ],
+      "timings": {
+        "model_requests": 2,
+        "model_responses": 2,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          42605.31,
+          31828.73
+        ],
+        "first_token_ms": [
+          0.17,
+          0.19
+        ],
+        "action_latency_ms": [
+          284.44,
+          42316.14,
+          31827.07
+        ],
+        "observation_capture_ms": [
+          0.23,
+          0.32
+        ],
+        "gate_latency_ms": [
+          0.01,
+          0.006,
+          0.005
+        ],
+        "provider_request_s": 74.434,
+        "provider_window_s": 74.4091,
+        "provider_only_s": 0.0057,
+        "provider_harness_overlap_s": 74.4034,
+        "harness_union_s": 74.404,
+        "harness_only_s": 0.0006,
+        "unaccounted_s": 0.0404,
+        "engine_s": 74.45,
+        "action_s": 74.4276,
+        "action_active_s": 74.4034,
+        "provider_action_overlap_s": 74.4034,
+        "observation_s": 0.0006,
+        "observation_active_s": 0.0006,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 3,
+        "failed_actions": 2,
+        "observations": 2,
+        "observe_requests": 0,
+        "gate_checks": 3,
+        "gate_verdicts": {
+          "allow": 3
+        }
+      },
+      "final_observation": {
+        "step": 1,
+        "summary": "LIBERO gripper at (0.03, -0.42), open; task_success=false",
+        "payload": {
+          "step": 1,
+          "pose": {
+            "x": 0.032988849954360716,
+            "y": -0.4167491863911246,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the wooden cabinet and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0489,
+                "y": -0.4256
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.2517,
+                "y": -0.1414
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0667,
+                "y": 0.0282
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.202,
+                "y": 0.2048
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0482,
+                "y": 0.2147,
+                "radius": 0.025
+              }
+            ],
+            "task_success": false,
+            "env_steps": 3341
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 9,
+      "task_name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the wooden cabinet and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": false,
+      "status": "stuck",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 4.044,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Stopped after 4 consecutive problems. Last problem: move_to 0.1948 -0.2842 failed: could not converge above (0.195, -0.284); gripper at (0.140, -0.262).",
+      "turns": 4,
+      "commands": 5,
+      "denied": 0,
+      "errors": 4,
+      "elapsed_s": 51.924,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040843-pick-the-akita-black-bowl-on-the-woo",
+      "env_steps": 3837,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0555 -0.2755",
+          "result": "moved above (0.056, -0.276)"
+        },
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "no pickable object is close to the gripper; move_to that object's x,y first"
+        },
+        {
+          "turn": 2,
+          "status": "FAILED",
+          "command": "move_to 0.1208 -0.3005",
+          "result": "could not converge above (0.121, -0.300); gripper at (0.099, -0.293)"
+        },
+        {
+          "turn": 3,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "grasp failed for akita_black_bowl_1 after 8 attempt(s) (lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00), center+0.00, center+0.02, center+0.04, center-0.01); reposition over the object and retry"
+        }
+      ],
+      "timings": {
+        "model_requests": 4,
+        "model_responses": 4,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          341.0,
+          1882.23,
+          47818.89,
+          1854.3
+        ],
+        "first_token_ms": [
+          0.18,
+          0.21,
+          0.17,
+          0.16
+        ],
+        "action_latency_ms": [
+          333.76,
+          0.02,
+          1880.62,
+          47817.31,
+          1852.58
+        ],
+        "observation_capture_ms": [
+          0.16,
+          0.36,
+          0.35,
+          0.31,
+          0.31
+        ],
+        "gate_latency_ms": [
+          0.014,
+          0.007,
+          0.01,
+          0.006,
+          0.012
+        ],
+        "provider_request_s": 51.8964,
+        "provider_window_s": 51.8964,
+        "provider_only_s": 0.0121,
+        "provider_harness_overlap_s": 51.8843,
+        "harness_union_s": 51.8855,
+        "harness_only_s": 0.0012,
+        "unaccounted_s": 0.0264,
+        "engine_s": 51.924,
+        "action_s": 51.8843,
+        "action_active_s": 51.8843,
+        "provider_action_overlap_s": 51.8843,
+        "observation_s": 0.0015,
+        "observation_active_s": 0.0012,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 5,
+        "failed_actions": 4,
+        "observations": 5,
+        "observe_requests": 0,
+        "gate_checks": 5,
+        "gate_verdicts": {
+          "allow": 5
+        }
+      },
+      "final_observation": {
+        "step": 4,
+        "summary": "LIBERO gripper at (0.14, -0.26), open; task_success=false",
+        "payload": {
+          "step": 4,
+          "pose": {
+            "x": 0.14025386495787526,
+            "y": -0.2615684603513031,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the wooden cabinet and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.1949,
+                "y": -0.2843
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.2724,
+                "y": -0.1258
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0687,
+                "y": 0.0449
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2078,
+                "y": 0.1924
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0465,
+                "y": 0.1969,
+                "radius": 0.025
+              }
+            ],
+            "task_success": false,
+            "env_steps": 3837
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 9,
+      "task_name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "language": "Pick the akita black bowl on the wooden cabinet and place it on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": false,
+      "status": "stuck",
+      "provider": "demo:auto",
+      "error": null,
+      "setup_s": 3.816,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Stopped after 4 consecutive problems. Last problem: gripper close failed: grasp failed for akita_black_bowl_1 after 8 attempt(s) (lateral(+0.00,+0.03), lateral(+0.00,-0.03), lateral(+0.03,+0.00), lateral(-0.03,+0.00), center+0.00, center+0.02, center+0.04, center-0.01); reposition over the object and retry.",
+      "turns": 4,
+      "commands": 5,
+      "denied": 0,
+      "errors": 4,
+      "elapsed_s": 51.939,
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null
+      },
+      "provider_name": "demo:auto",
+      "run_dir": "benchmarks/libero/runs/crossbench-control/20261216-040938-pick-the-akita-black-bowl-on-the-woo",
+      "env_steps": 3835,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to 0.0148 -0.2921",
+          "result": "moved above (0.015, -0.292)"
+        },
+        {
+          "turn": 1,
+          "status": "FAILED",
+          "command": "gripper close",
+          "result": "no pickable object is close to the gripper; move_to that object's x,y first"
+        },
+        {
+          "turn": 2,
+          "status": "FAILED",
+          "command": "move_to 0.0803 -0.3308",
+          "result": "could not converge above (0.080, -0.331); gripper at (0.070, -0.326)"
+        },
+        {
+          "turn": 3,
+          "status": "FAILED",
+          "command": "move_to 0.1356 -0.3409",
+          "result": "could not converge above (0.136, -0.341); gripper at (0.104, -0.332)"
+        }
+      ],
+      "timings": {
+        "model_requests": 4,
+        "model_responses": 4,
+        "model_errors": 0,
+        "finish_reason_counts": {},
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          285.96,
+          1893.89,
+          2041.79,
+          47668.36
+        ],
+        "first_token_ms": [
+          0.17,
+          0.21,
+          0.19,
+          0.2
+        ],
+        "action_latency_ms": [
+          283.03,
+          0.03,
+          1882.89,
+          2033.21,
+          47665.05
+        ],
+        "observation_capture_ms": [
+          0.19,
+          0.31,
+          0.44,
+          0.44,
+          0.09
+        ],
+        "gate_latency_ms": [
+          0.013,
+          0.007,
+          0.009,
+          0.012,
+          0.006
+        ],
+        "provider_request_s": 51.89,
+        "provider_window_s": 51.89,
+        "provider_only_s": 0.0257,
+        "provider_harness_overlap_s": 51.8643,
+        "harness_union_s": 51.8656,
+        "harness_only_s": 0.0014,
+        "unaccounted_s": 0.0476,
+        "engine_s": 51.939,
+        "action_s": 51.8642,
+        "action_active_s": 51.8642,
+        "provider_action_overlap_s": 51.8642,
+        "observation_s": 0.0015,
+        "observation_active_s": 0.0014,
+        "provider_observation_overlap_s": 0.0,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 5,
+        "failed_actions": 4,
+        "observations": 5,
+        "observe_requests": 0,
+        "gate_checks": 5,
+        "gate_verdicts": {
+          "allow": 5
+        }
+      },
+      "final_observation": {
+        "step": 4,
+        "summary": "LIBERO gripper at (0.10, -0.35), open; task_success=false",
+        "payload": {
+          "step": 4,
+          "pose": {
+            "x": 0.09712452363634547,
+            "y": -0.3511440310635301,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Pick the akita black bowl on the wooden cabinet and place it on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.2503,
+                "y": -0.3777
+              },
+              {
+                "id": "akita_black_bowl_2",
+                "label": "akita black bowl",
+                "x": -0.273,
+                "y": -0.1436
+              },
+              {
+                "id": "cookies_1",
+                "label": "cookies",
+                "x": 0.0719,
+                "y": 0.0211
+              },
+              {
+                "id": "glazed_rim_porcelain_ramekin_1",
+                "label": "glazed rim porcelain ramekin",
+                "x": -0.2011,
+                "y": 0.2062
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0742,
+                "y": 0.2007,
+                "radius": 0.025
+              }
+            ],
+            "task_success": false,
+            "env_steps": 3835
+          }
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "cases": 30,
+    "tasks": 10,
+    "init_states": [
+      0,
+      1,
+      2
+    ],
+    "suites": [
+      "libero_spatial"
+    ],
+    "providers": [
+      "demo:auto"
+    ],
+    "successes": 25,
+    "success_rate": 0.8333,
+    "success_rate_ci95": [
+      0.6644,
+      0.9266
+    ],
+    "engine_status_counts": {
+      "done": 27,
+      "robot_error": 1,
+      "stuck": 2
+    },
+    "engine_done_rate": 0.9,
+    "infrastructure_error_cases": 1,
+    "budget_exhausted_cases": 2,
+    "task_failures_after_done": 2,
+    "usage": {
+      "input_tokens_total": 0,
+      "output_tokens_total": 0,
+      "total_tokens_total": 0,
+      "total_tokens_per_case": null,
+      "total_tokens_per_success": 0.0
+    },
+    "efficiency": {
+      "turns": {
+        "n": 30,
+        "sum": 83.0,
+        "mean": 2.7667,
+        "median": 2.0,
+        "p90": 4.0,
+        "p95": 4.0,
+        "max": 5.0
+      },
+      "commands": {
+        "n": 30,
+        "sum": 139.0,
+        "mean": 4.6333,
+        "median": 4.0,
+        "p90": 7.0,
+        "p95": 7.0,
+        "max": 7.0
+      },
+      "env_steps": {
+        "n": 30,
+        "sum": 30860.0,
+        "mean": 1028.6667,
+        "median": 277.5,
+        "p90": 2972.8,
+        "p95": 3836.1,
+        "max": 5999.0
+      },
+      "total_tokens": {
+        "n": 0,
+        "sum": null,
+        "mean": null,
+        "median": null,
+        "p90": null,
+        "p95": null,
+        "max": null
+      }
+    },
+    "timings": {
+      "engine_s_total": 403.552,
+      "engine_s_mean": 13.4517,
+      "setup_s_total": 121.778,
+      "setup_s_mean": 4.0593,
+      "provider_request_s_total": 403.1615,
+      "provider_window_s_total": 402.8721,
+      "provider_window_share": 0.9983,
+      "provider_only_s_total": 0.3826,
+      "provider_only_share": 0.0009,
+      "provider_harness_overlap_s_total": 402.4898,
+      "provider_harness_overlap_share": 0.9974,
+      "harness_union_s_total": 402.5104,
+      "harness_union_share": 0.9974,
+      "harness_only_s_total": 0.0207,
+      "harness_only_share": 0.0001,
+      "unaccounted_s_total": 0.659,
+      "unaccounted_share": 0.0016,
+      "action_s_total": 402.7167,
+      "action_active_s_total": 402.4883,
+      "provider_action_overlap_s_total": 402.4883,
+      "action_overlap_ratio": 1.0,
+      "observation_s_total": 0.0272,
+      "observation_active_s_total": 0.0207,
+      "provider_observation_overlap_s_total": 0.0,
+      "observation_overlap_ratio": 0.0,
+      "gate_s_total": 0.0008,
+      "provider_request_latency_ms": {
+        "n": 83,
+        "sum": 403161.85,
+        "mean": 4857.3717,
+        "median": 1861.34,
+        "p90": 15336.632,
+        "p95": 16821.502,
+        "max": 47818.89
+      },
+      "first_token_latency_ms": {
+        "n": 83,
+        "sum": 16.03,
+        "mean": 0.1931,
+        "median": 0.18,
+        "p90": 0.21,
+        "p95": 0.21,
+        "max": 1.13
+      },
+      "action_latency_ms": {
+        "n": 140,
+        "sum": 402716.57,
+        "mean": 2876.5469,
+        "median": 326.735,
+        "p90": 4118.726,
+        "p95": 15719.818,
+        "max": 47817.31
+      },
+      "observation_capture_ms": {
+        "n": 112,
+        "sum": 27.54,
+        "mean": 0.2459,
+        "median": 0.24,
+        "p90": 0.359,
+        "p95": 0.3945,
+        "max": 0.5
+      },
+      "gate_latency_ms": {
+        "n": 140,
+        "sum": 1.363,
+        "mean": 0.0097,
+        "median": 0.0085,
+        "p90": 0.014,
+        "p95": 0.015,
+        "max": 0.037
+      },
+      "finish_reason_counts": {},
+      "output_limit_hits": 0,
+      "output_limit_cases": 0,
+      "model_requests": 83,
+      "model_responses": 83,
+      "observations": 112,
+      "observe_requests": 0,
+      "actions": 140,
+      "gate_checks": 140
+    },
+    "reliability": {
+      "denied_commands": 0,
+      "engine_action_errors": 19,
+      "failed_actions": 19,
+      "model_errors": 0,
+      "gate_checks": 140,
+      "gate_verdicts": {
+        "allow": 140
+      }
+    },
+    "per_task": [
+      {
+        "suite": "libero_spatial",
+        "task_id": 0,
+        "instruction": "Pick the akita black bowl between the plate and the ramekin and place it on the plate",
+        "cases": 3,
+        "successes": 2,
+        "success_rate": 0.6667,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 202.6667,
+        "mean_total_tokens": null,
+        "mean_engine_s": 2.514
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 1,
+        "instruction": "Pick the akita black bowl next to the ramekin and place it on the plate",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 198.6667,
+        "mean_total_tokens": null,
+        "mean_engine_s": 2.617
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 2,
+        "instruction": "Pick the akita black bowl from table center and place it on the plate",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 186.6667,
+        "mean_total_tokens": null,
+        "mean_engine_s": 2.4467
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 3,
+        "instruction": "Pick the akita black bowl on the cookies box and place it on the plate",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 4.0,
+        "mean_commands": 7.0,
+        "mean_env_steps": 1416.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 17.816
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 4,
+        "instruction": "Pick the akita black bowl in the top layer of the wooden cabinet and place it on the plate",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 3.3333,
+        "mean_commands": 5.0,
+        "mean_env_steps": 1585.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 20.194
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 5,
+        "instruction": "Pick the akita black bowl on the ramekin and place it on the plate",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 4.0,
+        "mean_commands": 6.3333,
+        "mean_env_steps": 1307.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 18.6907
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 6,
+        "instruction": "Pick the akita black bowl next to the cookies box and place it on the plate",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 2.6667,
+        "mean_commands": 4.0,
+        "mean_env_steps": 364.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 4.8027
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 7,
+        "instruction": "Pick the akita black bowl on the stove and place it on the plate",
+        "cases": 3,
+        "successes": 2,
+        "success_rate": 0.6667,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 2.0,
+        "mean_commands": 4.0,
+        "mean_env_steps": 211.3333,
+        "mean_total_tokens": null,
+        "mean_engine_s": 2.907
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 8,
+        "instruction": "Pick the akita black bowl next to the plate and place it on the plate",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 2.3333,
+        "mean_commands": 4.0,
+        "mean_env_steps": 258.3333,
+        "mean_total_tokens": null,
+        "mean_engine_s": 3.0917
+      },
+      {
+        "suite": "libero_spatial",
+        "task_id": 9,
+        "instruction": "Pick the akita black bowl on the wooden cabinet and place it on the plate",
+        "cases": 3,
+        "successes": 0,
+        "success_rate": 0.0,
+        "statuses": {
+          "robot_error": 1,
+          "stuck": 2
+        },
+        "mean_turns": 3.3333,
+        "mean_commands": 4.0,
+        "mean_env_steps": 4557.0,
+        "mean_total_tokens": null,
+        "mean_engine_s": 59.4377
+      }
+    ],
+    "per_init_state": [
+      {
+        "init_state": 0,
+        "cases": 10,
+        "successes": 9,
+        "success_rate": 0.9,
+        "statuses": {
+          "done": 9,
+          "robot_error": 1
+        }
+      },
+      {
+        "init_state": 1,
+        "cases": 10,
+        "successes": 7,
+        "success_rate": 0.7,
+        "statuses": {
+          "done": 9,
+          "stuck": 1
+        }
+      },
+      {
+        "init_state": 2,
+        "cases": 10,
+        "successes": 9,
+        "success_rate": 0.9,
+        "statuses": {
+          "done": 9,
+          "stuck": 1
+        }
+      }
+    ]
+  },
+  "summary": {
+    "cases": 30,
+    "tasks": 10,
+    "successes": 25,
+    "success_rate": 0.8333,
+    "success_rate_ci95": [
+      0.6644,
+      0.9266
+    ]
+  },
+  "wall_clock_s": 527.68
+}

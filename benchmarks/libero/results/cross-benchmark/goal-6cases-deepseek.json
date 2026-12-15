@@ -1,0 +1,1354 @@
+{
+  "schema": "rua-lite.libero-demo-report.v2",
+  "generated_at": "2026-12-15T20:12:59+00:00",
+  "suite": "libero_goal",
+  "task_ids": [
+    6,
+    8
+  ],
+  "init_states": [
+    0,
+    1,
+    2
+  ],
+  "env_seed": 0,
+  "provider": "deepseek:deepseek-flash",
+  "model_override": null,
+  "libero_mode": "source",
+  "instruction_source": "bddl",
+  "vision": false,
+  "max_turns": 8,
+  "max_commands": 30,
+  "max_seconds": 120.0,
+  "max_tokens": 2048,
+  "temperature": 0.0,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.10.22",
+  "results": [
+    {
+      "suite": "libero_goal",
+      "task_id": 6,
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "language": "Put the cream cheese on the bowl",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "deepseek:deepseek-flash",
+      "error": null,
+      "setup_s": 3.902,
+      "goal": "On cream_cheese_1 -> akita_black_bowl_1",
+      "target_object": "cream_cheese_1",
+      "zone_object": "akita_black_bowl_1",
+      "summary": "Placed cream cheese on the akita black bowl; task_success=true.",
+      "turns": 5,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 3.047,
+      "usage": {
+        "input_tokens": 14571,
+        "output_tokens": 121,
+        "total_tokens": 14692
+      },
+      "provider_name": "deepseek:deepseek-flash",
+      "run_dir": "benchmarks/libero/runs/crossbench-deepseek/20261216-041216-put-the-cream-cheese-on-the-bowl",
+      "env_steps": 119,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.0306 0.1439",
+          "result": "moved above (-0.031, 0.144)"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped cream cheese (cream_cheese_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "move_to -0.0893 0.0099",
+          "result": "moved above (-0.089, 0.010)"
+        },
+        {
+          "turn": 4,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released cream cheese; task_success=true"
+        },
+        {
+          "turn": 5,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed cream cheese on the akita black bowl; task_success=true."
+        }
+      ],
+      "timings": {
+        "model_requests": 5,
+        "model_responses": 5,
+        "model_errors": 0,
+        "finish_reason_counts": {
+          "stop": 5
+        },
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          630.45,
+          1040.29,
+          550.45,
+          453.23,
+          356.34
+        ],
+        "first_token_ms": [
+          458.16,
+          453.38,
+          302.29,
+          352.98,
+          310.66
+        ],
+        "action_latency_ms": [
+          132.48,
+          580.37,
+          216.23,
+          85.4
+        ],
+        "observation_capture_ms": [
+          0.2,
+          0.19,
+          0.16,
+          0.23,
+          0.16,
+          0.24,
+          0.2,
+          0.16,
+          0.15,
+          0.26
+        ],
+        "gate_latency_ms": [
+          0.026,
+          0.007,
+          0.019,
+          0.006
+        ],
+        "provider_request_s": 3.0308,
+        "provider_window_s": 3.0129,
+        "provider_only_s": 1.9976,
+        "provider_harness_overlap_s": 1.0154,
+        "harness_union_s": 1.0162,
+        "harness_only_s": 0.0009,
+        "unaccounted_s": 0.0332,
+        "engine_s": 3.047,
+        "action_s": 1.0145,
+        "action_active_s": 1.0145,
+        "provider_action_overlap_s": 1.0145,
+        "observation_s": 0.0019,
+        "observation_active_s": 0.0017,
+        "provider_observation_overlap_s": 0.0008,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 10,
+        "observe_requests": 4,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 9,
+        "summary": "LIBERO gripper at (-0.09, 0.01), open; task_success=true",
+        "payload": {
+          "step": 9,
+          "pose": {
+            "x": -0.09059580245423263,
+            "y": 0.009177084508432739,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Put the cream cheese on the bowl",
+            "objects": [
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.0894,
+                "y": 0.0088
+              },
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0385,
+                "y": -0.0134
+              },
+              {
+                "id": "wine_bottle_1",
+                "label": "wine bottle",
+                "x": -0.2023,
+                "y": -0.0635
+              }
+            ],
+            "zones": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": -0.0896,
+                "y": 0.0098,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 119
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_goal",
+      "task_id": 6,
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "language": "Put the cream cheese on the bowl",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "deepseek:deepseek-flash",
+      "error": null,
+      "setup_s": 3.654,
+      "goal": "On cream_cheese_1 -> akita_black_bowl_1",
+      "target_object": "cream_cheese_1",
+      "zone_object": "akita_black_bowl_1",
+      "summary": "Placed the cream cheese on the akita black bowl; task_success is true.",
+      "turns": 3,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 2.2,
+      "usage": {
+        "input_tokens": 7255,
+        "output_tokens": 137,
+        "total_tokens": 7392
+      },
+      "provider_name": "deepseek:deepseek-flash",
+      "run_dir": "benchmarks/libero/runs/crossbench-deepseek/20261216-041223-put-the-cream-cheese-on-the-bowl",
+      "env_steps": 110,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.0692 0.1381",
+          "result": "moved above (-0.069, 0.138)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped cream cheese (cream_cheese_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "move_to -0.0993 -0.0145",
+          "result": "moved above (-0.099, -0.015)"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released cream cheese; task_success=true"
+        },
+        {
+          "turn": 3,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed the cream cheese on the akita black bowl; task_success is true."
+        }
+      ],
+      "timings": {
+        "model_requests": 3,
+        "model_responses": 3,
+        "model_errors": 0,
+        "finish_reason_counts": {
+          "stop": 3
+        },
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          1125.19,
+          630.64,
+          433.96
+        ],
+        "first_token_ms": [
+          403.57,
+          381.22,
+          376.65
+        ],
+        "action_latency_ms": [
+          109.52,
+          575.09,
+          128.06,
+          86.57
+        ],
+        "observation_capture_ms": [
+          0.12,
+          0.22,
+          0.19,
+          0.17,
+          0.15,
+          0.21
+        ],
+        "gate_latency_ms": [
+          0.017,
+          0.005,
+          0.015,
+          0.005
+        ],
+        "provider_request_s": 2.1898,
+        "provider_window_s": 2.1819,
+        "provider_only_s": 1.2823,
+        "provider_harness_overlap_s": 0.8997,
+        "harness_union_s": 0.9001,
+        "harness_only_s": 0.0005,
+        "unaccounted_s": 0.0176,
+        "engine_s": 2.2,
+        "action_s": 0.8992,
+        "action_active_s": 0.8992,
+        "provider_action_overlap_s": 0.8992,
+        "observation_s": 0.0011,
+        "observation_active_s": 0.0009,
+        "provider_observation_overlap_s": 0.0004,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 6,
+        "observe_requests": 2,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 5,
+        "summary": "LIBERO gripper at (-0.11, -0.01), open; task_success=true",
+        "payload": {
+          "step": 5,
+          "pose": {
+            "x": -0.10769084633568378,
+            "y": -0.013840697429376233,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Put the cream cheese on the bowl",
+            "objects": [
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.0999,
+                "y": -0.015
+              },
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.056,
+                "y": -0.0094
+              },
+              {
+                "id": "wine_bottle_1",
+                "label": "wine bottle",
+                "x": -0.1956,
+                "y": -0.0517
+              }
+            ],
+            "zones": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": -0.099,
+                "y": -0.0146,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 110
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_goal",
+      "task_id": 6,
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "language": "Put the cream cheese on the bowl",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "deepseek:deepseek-flash",
+      "error": null,
+      "setup_s": 3.362,
+      "goal": "On cream_cheese_1 -> akita_black_bowl_1",
+      "target_object": "cream_cheese_1",
+      "zone_object": "akita_black_bowl_1",
+      "summary": "Placed the cream cheese on the akita black bowl; task_success is true.",
+      "turns": 5,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 5.07,
+      "usage": {
+        "input_tokens": 14438,
+        "output_tokens": 165,
+        "total_tokens": 14603
+      },
+      "provider_name": "deepseek:deepseek-flash",
+      "run_dir": "benchmarks/libero/runs/crossbench-deepseek/20261216-041229-put-the-cream-cheese-on-the-bowl",
+      "env_steps": 110,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.0612 0.1331",
+          "result": "moved above (-0.061, 0.133)"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped cream cheese (cream_cheese_1) at offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "move_to -0.0796 -0.011",
+          "result": "moved above (-0.080, -0.011)"
+        },
+        {
+          "turn": 4,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released cream cheese; task_success=true"
+        },
+        {
+          "turn": 5,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed the cream cheese on the akita black bowl; task_success is true."
+        }
+      ],
+      "timings": {
+        "model_requests": 5,
+        "model_responses": 5,
+        "model_errors": 0,
+        "finish_reason_counts": {
+          "stop": 5
+        },
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          769.69,
+          2799.54,
+          593.83,
+          438.55,
+          453.24
+        ],
+        "first_token_ms": [
+          585.4,
+          2094.47,
+          448.85,
+          333.09,
+          363.3
+        ],
+        "action_latency_ms": [
+          124.84,
+          693.58,
+          123.38,
+          85.88
+        ],
+        "observation_capture_ms": [
+          0.1,
+          0.22,
+          0.22,
+          0.25,
+          0.24,
+          0.22,
+          0.16,
+          0.15,
+          0.24
+        ],
+        "gate_latency_ms": [
+          0.018,
+          0.009,
+          0.015,
+          0.007
+        ],
+        "provider_request_s": 5.0549,
+        "provider_window_s": 5.0486,
+        "provider_only_s": 4.0202,
+        "provider_harness_overlap_s": 1.0283,
+        "harness_union_s": 1.0293,
+        "harness_only_s": 0.0009,
+        "unaccounted_s": 0.0205,
+        "engine_s": 5.07,
+        "action_s": 1.0277,
+        "action_active_s": 1.0277,
+        "provider_action_overlap_s": 1.0277,
+        "observation_s": 0.0018,
+        "observation_active_s": 0.0016,
+        "provider_observation_overlap_s": 0.0006,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 9,
+        "observe_requests": 3,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 8,
+        "summary": "LIBERO gripper at (-0.09, -0.01), open; task_success=true",
+        "payload": {
+          "step": 8,
+          "pose": {
+            "x": -0.08622782283771896,
+            "y": -0.009940934331690519,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Put the cream cheese on the bowl",
+            "objects": [
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.0843,
+                "y": -0.0077
+              },
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0592,
+                "y": -0.0147
+              },
+              {
+                "id": "wine_bottle_1",
+                "label": "wine bottle",
+                "x": -0.1952,
+                "y": -0.0378
+              }
+            ],
+            "zones": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": -0.079,
+                "y": -0.0113,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 110
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_goal",
+      "task_id": 8,
+      "task_name": "put_the_bowl_on_the_plate",
+      "language": "Put the bowl on the plate",
+      "instruction_source": "bddl",
+      "init_state": 0,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "deepseek:deepseek-flash",
+      "error": null,
+      "setup_s": 3.307,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed the akita black bowl on the plate; task_success=true.",
+      "turns": 5,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 5.851,
+      "usage": {
+        "input_tokens": 14485,
+        "output_tokens": 561,
+        "total_tokens": 15046
+      },
+      "provider_name": "deepseek:deepseek-flash",
+      "run_dir": "benchmarks/libero/runs/crossbench-deepseek/20261216-041237-put-the-bowl-on-the-plate",
+      "env_steps": 173,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.0976 -0.0085",
+          "result": "moved above (-0.098, -0.009)"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "move_to 0.067 0.028",
+          "result": "moved above (0.067, 0.028)"
+        },
+        {
+          "turn": 4,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released akita black bowl; recentered it over the goal zone before release; task_success=true"
+        },
+        {
+          "turn": 5,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed the akita black bowl on the plate; task_success=true."
+        }
+      ],
+      "timings": {
+        "model_requests": 5,
+        "model_responses": 5,
+        "model_errors": 0,
+        "finish_reason_counts": {
+          "stop": 5
+        },
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          609.7,
+          2768.81,
+          1572.35,
+          494.76,
+          390.24
+        ],
+        "first_token_ms": [
+          496.86,
+          1320.87,
+          1418.44,
+          436.95,
+          347.52
+        ],
+        "action_latency_ms": [
+          84.01,
+          1421.24,
+          140.36,
+          47.07
+        ],
+        "observation_capture_ms": [
+          0.15,
+          0.08,
+          0.07,
+          0.18,
+          0.19,
+          0.17,
+          0.19,
+          0.13,
+          0.22
+        ],
+        "gate_latency_ms": [
+          0.018,
+          0.008,
+          0.012,
+          0.007
+        ],
+        "provider_request_s": 5.8359,
+        "provider_window_s": 5.8315,
+        "provider_only_s": 4.1383,
+        "provider_harness_overlap_s": 1.6932,
+        "harness_union_s": 1.6939,
+        "harness_only_s": 0.0007,
+        "unaccounted_s": 0.0188,
+        "engine_s": 5.851,
+        "action_s": 1.6927,
+        "action_active_s": 1.6927,
+        "provider_action_overlap_s": 1.6927,
+        "observation_s": 0.0014,
+        "observation_active_s": 0.0012,
+        "provider_observation_overlap_s": 0.0005,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 9,
+        "observe_requests": 3,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 8,
+        "summary": "LIBERO gripper at (0.08, 0.03), open; task_success=true",
+        "payload": {
+          "step": 8,
+          "pose": {
+            "x": 0.08158097334601394,
+            "y": 0.02888740163629989,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Put the bowl on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0791,
+                "y": -0.0055
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.046,
+                "y": 0.1345
+              },
+              {
+                "id": "wine_bottle_1",
+                "label": "wine bottle",
+                "x": -0.2042,
+                "y": -0.0617
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0621,
+                "y": -0.0094,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 173
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_goal",
+      "task_id": 8,
+      "task_name": "put_the_bowl_on_the_plate",
+      "language": "Put the bowl on the plate",
+      "instruction_source": "bddl",
+      "init_state": 1,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "deepseek:deepseek-flash",
+      "error": null,
+      "setup_s": 3.423,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Put the bowl on the plate: grasped akita_black_bowl_1 and released it over plate_1; task_success=true.",
+      "turns": 5,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 4.434,
+      "usage": {
+        "input_tokens": 14627,
+        "output_tokens": 411,
+        "total_tokens": 15038
+      },
+      "provider_name": "deepseek:deepseek-flash",
+      "run_dir": "benchmarks/libero/runs/crossbench-deepseek/20261216-041247-put-the-bowl-on-the-plate",
+      "env_steps": 172,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.0964 0.0138",
+          "result": "moved above (-0.096, 0.014)"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "move_to 0.0607 0.003",
+          "result": "moved above (0.061, 0.003)"
+        },
+        {
+          "turn": 4,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released akita black bowl; recentered it over the goal zone before release; task_success=true"
+        },
+        {
+          "turn": 5,
+          "status": "DONE",
+          "command": "done",
+          "result": "Put the bowl on the plate: grasped akita_black_bowl_1 and released it over plate_1; task_success=true."
+        }
+      ],
+      "timings": {
+        "model_requests": 5,
+        "model_responses": 5,
+        "model_errors": 0,
+        "finish_reason_counts": {
+          "stop": 5
+        },
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          495.3,
+          1884.2,
+          1040.24,
+          628.59,
+          368.39
+        ],
+        "first_token_ms": [
+          377.29,
+          316.55,
+          884.79,
+          556.57,
+          267.31
+        ],
+        "action_latency_ms": [
+          91.51,
+          1555.75,
+          127.56,
+          59.22
+        ],
+        "observation_capture_ms": [
+          0.16,
+          0.12,
+          0.08,
+          0.27,
+          0.23,
+          0.25,
+          0.18,
+          0.16,
+          0.14,
+          0.2
+        ],
+        "gate_latency_ms": [
+          0.014,
+          0.006,
+          0.015,
+          0.007
+        ],
+        "provider_request_s": 4.4167,
+        "provider_window_s": 4.4076,
+        "provider_only_s": 2.5727,
+        "provider_harness_overlap_s": 1.8349,
+        "harness_union_s": 1.8357,
+        "harness_only_s": 0.0008,
+        "unaccounted_s": 0.0256,
+        "engine_s": 4.434,
+        "action_s": 1.834,
+        "action_active_s": 1.834,
+        "provider_action_overlap_s": 1.834,
+        "observation_s": 0.0018,
+        "observation_active_s": 0.0016,
+        "provider_observation_overlap_s": 0.0008,
+        "gate_s": 0.0,
+        "gate_active_s": 0.0,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 10,
+        "observe_requests": 4,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 9,
+        "summary": "LIBERO gripper at (0.07, 0.00), open; task_success=true",
+        "payload": {
+          "step": 9,
+          "pose": {
+            "x": 0.0738181898907146,
+            "y": 0.0025648921195799827,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Put the bowl on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0739,
+                "y": -0.0326
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.0339,
+                "y": 0.1207
+              },
+              {
+                "id": "wine_bottle_1",
+                "label": "wine bottle",
+                "x": -0.2032,
+                "y": -0.0537
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0587,
+                "y": -0.0343,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 172
+          }
+        }
+      }
+    },
+    {
+      "suite": "libero_goal",
+      "task_id": 8,
+      "task_name": "put_the_bowl_on_the_plate",
+      "language": "Put the bowl on the plate",
+      "instruction_source": "bddl",
+      "init_state": 2,
+      "env_seed": 0,
+      "success": true,
+      "status": "done",
+      "provider": "deepseek:deepseek-flash",
+      "error": null,
+      "setup_s": 3.323,
+      "goal": "On akita_black_bowl_1 -> plate_1",
+      "target_object": "akita_black_bowl_1",
+      "zone_object": "plate_1",
+      "summary": "Placed the akita black bowl on the plate; task_success=true.",
+      "turns": 4,
+      "commands": 4,
+      "denied": 0,
+      "errors": 0,
+      "elapsed_s": 4.474,
+      "usage": {
+        "input_tokens": 10796,
+        "output_tokens": 394,
+        "total_tokens": 11190
+      },
+      "provider_name": "deepseek:deepseek-flash",
+      "run_dir": "benchmarks/libero/runs/crossbench-deepseek/20261216-041254-put-the-bowl-on-the-plate",
+      "env_steps": 171,
+      "holding": null,
+      "trace": [
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "move_to -0.1033 0.0023",
+          "result": "moved above (-0.103, 0.002)"
+        },
+        {
+          "turn": 1,
+          "status": "OK",
+          "command": "gripper close",
+          "result": "grasped akita black bowl (akita_black_bowl_1) with lateral offset (+0.00, +0.03) m and z offset +0.00 m and lifted it"
+        },
+        {
+          "turn": 2,
+          "status": "OK",
+          "command": "move_to 0.0525 0.024",
+          "result": "moved above (0.052, 0.024)"
+        },
+        {
+          "turn": 3,
+          "status": "OK",
+          "command": "gripper open",
+          "result": "released akita black bowl; recentered it over the goal zone before release; task_success=true"
+        },
+        {
+          "turn": 4,
+          "status": "DONE",
+          "command": "done",
+          "result": "Placed the akita black bowl on the plate; task_success=true."
+        }
+      ],
+      "timings": {
+        "model_requests": 4,
+        "model_responses": 4,
+        "model_errors": 0,
+        "finish_reason_counts": {
+          "stop": 4
+        },
+        "output_limit_hits": 0,
+        "provider_latency_ms": [
+          2036.89,
+          1489.67,
+          485.38,
+          433.97
+        ],
+        "first_token_ms": [
+          450.75,
+          1328.95,
+          423.0,
+          371.05
+        ],
+        "action_latency_ms": [
+          96.77,
+          1445.99,
+          134.54,
+          46.91
+        ],
+        "observation_capture_ms": [
+          0.18,
+          0.22,
+          0.2,
+          0.23,
+          0.26,
+          0.15,
+          0.13,
+          0.23
+        ],
+        "gate_latency_ms": [
+          0.019,
+          0.008,
+          0.017,
+          0.008
+        ],
+        "provider_request_s": 4.4459,
+        "provider_window_s": 4.4406,
+        "provider_only_s": 2.7157,
+        "provider_harness_overlap_s": 1.7249,
+        "harness_union_s": 1.7256,
+        "harness_only_s": 0.0008,
+        "unaccounted_s": 0.0326,
+        "engine_s": 4.474,
+        "action_s": 1.7242,
+        "action_active_s": 1.7242,
+        "provider_action_overlap_s": 1.7242,
+        "observation_s": 0.0016,
+        "observation_active_s": 0.0014,
+        "provider_observation_overlap_s": 0.0006,
+        "gate_s": 0.0001,
+        "gate_active_s": 0.0001,
+        "actions": 4,
+        "failed_actions": 0,
+        "observations": 8,
+        "observe_requests": 3,
+        "gate_checks": 4,
+        "gate_verdicts": {
+          "allow": 4
+        }
+      },
+      "final_observation": {
+        "step": 7,
+        "summary": "LIBERO gripper at (0.07, 0.02), open; task_success=true",
+        "payload": {
+          "step": 7,
+          "pose": {
+            "x": 0.06745559194565301,
+            "y": 0.024739879936742565,
+            "yaw_deg": 0.0
+          },
+          "gripper": "open",
+          "holding": null,
+          "state": {
+            "task": "Put the bowl on the plate",
+            "objects": [
+              {
+                "id": "akita_black_bowl_1",
+                "label": "akita black bowl",
+                "x": 0.0657,
+                "y": -0.0112
+              },
+              {
+                "id": "cream_cheese_1",
+                "label": "cream cheese",
+                "x": -0.0669,
+                "y": 0.1189
+              },
+              {
+                "id": "wine_bottle_1",
+                "label": "wine bottle",
+                "x": -0.1934,
+                "y": -0.0363
+              }
+            ],
+            "zones": [
+              {
+                "id": "plate_1",
+                "label": "plate",
+                "x": 0.0525,
+                "y": -0.0127,
+                "radius": 0.025
+              }
+            ],
+            "task_success": true,
+            "env_steps": 171
+          }
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "cases": 6,
+    "tasks": 2,
+    "init_states": [
+      0,
+      1,
+      2
+    ],
+    "suites": [
+      "libero_goal"
+    ],
+    "providers": [
+      "deepseek:deepseek-flash"
+    ],
+    "successes": 6,
+    "success_rate": 1.0,
+    "success_rate_ci95": [
+      0.6097,
+      1.0
+    ],
+    "engine_status_counts": {
+      "done": 6
+    },
+    "engine_done_rate": 1.0,
+    "infrastructure_error_cases": 0,
+    "budget_exhausted_cases": 0,
+    "task_failures_after_done": 0,
+    "usage": {
+      "input_tokens_total": 76172,
+      "output_tokens_total": 1789,
+      "total_tokens_total": 77961,
+      "total_tokens_per_case": 12993.5,
+      "total_tokens_per_success": 12993.5
+    },
+    "efficiency": {
+      "turns": {
+        "n": 6,
+        "sum": 27.0,
+        "mean": 4.5,
+        "median": 5.0,
+        "p90": 5.0,
+        "p95": 5.0,
+        "max": 5.0
+      },
+      "commands": {
+        "n": 6,
+        "sum": 24.0,
+        "mean": 4.0,
+        "median": 4.0,
+        "p90": 4.0,
+        "p95": 4.0,
+        "max": 4.0
+      },
+      "env_steps": {
+        "n": 6,
+        "sum": 855.0,
+        "mean": 142.5,
+        "median": 145.0,
+        "p90": 172.5,
+        "p95": 172.75,
+        "max": 173.0
+      },
+      "total_tokens": {
+        "n": 6,
+        "sum": 77961.0,
+        "mean": 12993.5,
+        "median": 14647.5,
+        "p90": 15042.0,
+        "p95": 15044.0,
+        "max": 15046.0
+      }
+    },
+    "timings": {
+      "engine_s_total": 25.076,
+      "engine_s_mean": 4.1793,
+      "setup_s_total": 20.971,
+      "setup_s_mean": 3.4952,
+      "provider_request_s_total": 24.974,
+      "provider_window_s_total": 24.9231,
+      "provider_window_share": 0.9939,
+      "provider_only_s_total": 16.7268,
+      "provider_only_share": 0.667,
+      "provider_harness_overlap_s_total": 8.1964,
+      "provider_harness_overlap_share": 0.3269,
+      "harness_union_s_total": 8.2008,
+      "harness_union_share": 0.327,
+      "harness_only_s_total": 0.0046,
+      "harness_only_share": 0.0002,
+      "unaccounted_s_total": 0.1483,
+      "unaccounted_share": 0.0059,
+      "action_s_total": 8.1923,
+      "action_active_s_total": 8.1923,
+      "provider_action_overlap_s_total": 8.1923,
+      "action_overlap_ratio": 1.0,
+      "observation_s_total": 0.0096,
+      "observation_active_s_total": 0.0084,
+      "provider_observation_overlap_s_total": 0.0037,
+      "observation_overlap_ratio": 0.4405,
+      "gate_s_total": 0.0002,
+      "provider_request_latency_ms": {
+        "n": 27,
+        "sum": 24973.89,
+        "mean": 924.9589,
+        "median": 609.7,
+        "p90": 1945.276,
+        "p95": 2549.234,
+        "max": 2799.54
+      },
+      "first_token_latency_ms": {
+        "n": 27,
+        "sum": 15860.92,
+        "mean": 587.4415,
+        "median": 423.0,
+        "p90": 1324.102,
+        "p95": 1391.593,
+        "max": 2094.47
+      },
+      "action_latency_ms": {
+        "n": 24,
+        "sum": 8192.33,
+        "mean": 341.3471,
+        "median": 126.2,
+        "p90": 1202.942,
+        "p95": 1442.2775,
+        "max": 1555.75
+      },
+      "observation_capture_ms": {
+        "n": 52,
+        "sum": 9.58,
+        "mean": 0.1842,
+        "median": 0.19,
+        "p90": 0.24,
+        "p95": 0.2545,
+        "max": 0.27
+      },
+      "gate_latency_ms": {
+        "n": 24,
+        "sum": 0.288,
+        "mean": 0.012,
+        "median": 0.0105,
+        "p90": 0.0187,
+        "p95": 0.019,
+        "max": 0.026
+      },
+      "finish_reason_counts": {
+        "stop": 27
+      },
+      "output_limit_hits": 0,
+      "output_limit_cases": 0,
+      "model_requests": 27,
+      "model_responses": 27,
+      "observations": 52,
+      "observe_requests": 19,
+      "actions": 24,
+      "gate_checks": 24
+    },
+    "reliability": {
+      "denied_commands": 0,
+      "engine_action_errors": 0,
+      "failed_actions": 0,
+      "model_errors": 0,
+      "gate_checks": 24,
+      "gate_verdicts": {
+        "allow": 24
+      }
+    },
+    "per_task": [
+      {
+        "suite": "libero_goal",
+        "task_id": 6,
+        "instruction": "Put the cream cheese on the bowl",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 4.3333,
+        "mean_commands": 4.0,
+        "mean_env_steps": 113.0,
+        "mean_total_tokens": 12229.0,
+        "mean_engine_s": 3.439
+      },
+      {
+        "suite": "libero_goal",
+        "task_id": 8,
+        "instruction": "Put the bowl on the plate",
+        "cases": 3,
+        "successes": 3,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 3
+        },
+        "mean_turns": 4.6667,
+        "mean_commands": 4.0,
+        "mean_env_steps": 172.0,
+        "mean_total_tokens": 13758.0,
+        "mean_engine_s": 4.9197
+      }
+    ],
+    "per_init_state": [
+      {
+        "init_state": 0,
+        "cases": 2,
+        "successes": 2,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 2
+        }
+      },
+      {
+        "init_state": 1,
+        "cases": 2,
+        "successes": 2,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 2
+        }
+      },
+      {
+        "init_state": 2,
+        "cases": 2,
+        "successes": 2,
+        "success_rate": 1.0,
+        "statuses": {
+          "done": 2
+        }
+      }
+    ]
+  },
+  "summary": {
+    "cases": 6,
+    "tasks": 2,
+    "successes": 6,
+    "success_rate": 1.0,
+    "success_rate_ci95": [
+      0.6097,
+      1.0
+    ]
+  },
+  "wall_clock_s": 46.58
+}

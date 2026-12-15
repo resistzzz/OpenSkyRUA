@@ -5,13 +5,17 @@ LIBERO's Panda/OSC environment through RUA Lite's planar action grammar:
 
 * ``move_to X Y`` moves the gripper to a hover plane above ``(X, Y)``.
 * ``gripper close`` performs a top-down grasp attempt and lift when the gripper
-  is above a movable object.
-* ``gripper open`` releases a held object at the current hover pose.
+  is above a movable object; bowls and wide objects additionally use lateral
+  rim-grasp candidates.
+* ``gripper open`` releases a held object at the current hover pose. When a
+  lateral grasp left the object offset from the gripper axis, it first recenters
+  the held object over the goal zone if the gripper is already there.
 
 The vertical motion required for grasping/releasing is part of these skills;
 the model plans with planar coordinates and the same fixed command grammar as
 every other RUA Lite adapter.  Object and zone XY positions come from the
-simulator's observation keys (privileged state), not from vision.
+simulator's observation keys (privileged state), not from vision. Zone
+footprint radii are included when the simulator exposes them.
 """
 
 from __future__ import annotations
@@ -41,8 +45,15 @@ DEFAULT_CLOSE_STEPS = 10
 DEFAULT_OPEN_STEPS = 10
 DEFAULT_SETTLE_STEPS = 18
 DEFAULT_GRASP_OFFSETS = (0.0, 0.02, 0.04, -0.01)
+DEFAULT_LATERAL_GRASP = ((0.0, 0.03), (0.0, -0.03), (0.03, 0.0), (-0.03, 0.0))
+DEFAULT_LATERAL_RADIUS = 0.032
 DEFAULT_GRASP_TOL = 0.075
 DEFAULT_PICK_Z = 0.12
+# A lateral grasp can leave the held object displaced from the gripper axis.
+# Recenter it over the goal zone before opening when the gripper is already at
+# that zone; otherwise keep the model's chosen release point.
+RECENTER_ZONE_RADIUS = 0.12
+RECENTER_MAX_STEPS = 90
 
 # The LIBERO-Object scenes place objects and the basket inside roughly this
 # area.  The adapter still re-checks goals and step distances for its skills.
@@ -108,6 +119,7 @@ class LiberoAdapter(BaseAdapter):
         self._hover_z = float(eef[2])
         self._gripper = "open"
         self._holding: str | None = None
+        self._grasp_lateral: tuple[float, float] = (0.0, 0.0)
         self._success = False
         self.workspace = (
             {axis: [float(bounds[0]), float(bounds[1])] for axis, bounds in workspace.items()}
@@ -246,13 +258,13 @@ class LiberoAdapter(BaseAdapter):
             )
         self._skill_open_gripper()
         attempts: list[str] = []
-        for offset in self.grasp_offsets:
+        for dx, dy, dz, label in self._grasp_candidates(candidate):
             if self._episode_done:
                 break
             obj = self._object_xyz(candidate)
-            target_xy = obj[:2]
+            target_xy = np.array([float(obj[0]) + dx, float(obj[1]) + dy], dtype=float)
             z_before = float(obj[2])
-            grasp_z = float(max(0.006, z_before + offset))
+            grasp_z = float(max(0.006, z_before + dz))
             self._move_eef(np.array([target_xy[0], target_xy[1], self._hover_z]), -1.0)
             self._move_eef(np.array([target_xy[0], target_xy[1], grasp_z]), -1.0, max_steps=90)
             self._command_gripper(1.0, DEFAULT_CLOSE_STEPS)
@@ -267,14 +279,19 @@ class LiberoAdapter(BaseAdapter):
             if lifted:
                 self._holding = candidate
                 self._gripper = "closed"
+                self._grasp_lateral = (float(dx), float(dy))
                 self._refresh_holding()
+                if dx or dy:
+                    detail = f"with lateral offset ({dx:+.2f}, {dy:+.2f}) m and z offset {dz:+.2f} m"
+                else:
+                    detail = f"at offset {dz:+.2f} m"
                 return self._result(
                     True,
-                    f"grasped {label_from_name(candidate)} ({candidate}) at offset {offset:+.2f} m and lifted it",
+                    f"grasped {label_from_name(candidate)} ({candidate}) {detail} and lifted it",
                     gripper="closed",
                     holding=candidate,
                 )
-            attempts.append(f"{offset:+.2f}")
+            attempts.append(label)
             self._skill_open_gripper()
             # Follow the object if the failed attempt nudged it.
             if f"{candidate}_pos" in self.obs:
@@ -282,19 +299,38 @@ class LiberoAdapter(BaseAdapter):
                 self._move_eef(
                     np.array([float(current[0]), float(current[1]), self._hover_z]), -1.0, max_steps=80
                 )
+        self._grasp_lateral = (0.0, 0.0)
         return self._result(
             False,
-            f"grasp failed for {candidate} after offsets {', '.join(attempts) or 'none'}; "
-            "reposition over the object and retry",
+            f"grasp failed for {candidate} after {len(attempts)} attempt(s) "
+            f"({', '.join(attempts) or 'none'}); reposition over the object and retry",
         )
 
     def _skill_release(self) -> ActionResult:
         if self._holding is None:
             return self._result(True, "gripper is already open and not holding anything")
         held = self._holding
+        recentered = False
+        if any(abs(value) > 1e-9 for value in self._grasp_lateral):
+            # A rim/lateral grasp leaves the object offset from the gripper
+            # axis. Place the object's center over the goal zone when the
+            # model has already brought the gripper to that zone.
+            try:
+                zone = self._object_xyz(self.zone_object)
+                eef = self._eef()
+                current = self._object_xyz(held)
+                if math.hypot(float(eef[0] - zone[0]), float(eef[1] - zone[1])) <= RECENTER_ZONE_RADIUS:
+                    offset_xy = current[:2] - eef[:2]
+                    target_xy = zone[:2] - offset_xy
+                    recentered = self._move_eef(
+                        np.array([target_xy[0], target_xy[1], self._hover_z]), 1.0, max_steps=RECENTER_MAX_STEPS
+                    )
+            except KeyError:
+                pass
         self._command_gripper(-1.0, DEFAULT_OPEN_STEPS)
         self._gripper = "open"
         self._holding = None
+        self._grasp_lateral = (0.0, 0.0)
         # Let the object settle and the task predicate update.
         for _ in range(DEFAULT_SETTLE_STEPS):
             if self._episode_done:
@@ -302,6 +338,8 @@ class LiberoAdapter(BaseAdapter):
             self._step(self._zero_action())
         success = self._check_success()
         message = f"released {label_from_name(held)}"
+        if recentered:
+            message += "; recentered it over the goal zone before release"
         if success:
             message += "; task_success=true"
         return self._result(True, message, gripper="open", holding=None)
@@ -338,6 +376,29 @@ class LiberoAdapter(BaseAdapter):
 
     def _object_xyz(self, name: str) -> np.ndarray:
         return np.asarray(self.obs[f"{name}_pos"], dtype=float)
+
+    def _is_bowl(self, name: str) -> bool:
+        return "bowl" in name.lower() or "bowl" in label_from_name(name).lower()
+
+    def _prefers_lateral(self, name: str) -> bool:
+        # Wide objects can exceed the useful centered pinch width; a rim/side
+        # grasp is more stable for them. The calibrated threshold sits just
+        # above the base LIBERO-Object radii and below enlarged variants.
+        return self._is_bowl(name) or self._object_radius(name) > DEFAULT_LATERAL_RADIUS
+
+    def _grasp_candidates(self, name: str) -> list[tuple[float, float, float, str]]:
+        """Return (dx, dy, dz, label) candidates for a grasp.
+
+        Wide/hollow objects need a rim grasp rather than a centered pinch. Try
+        those first for bowl-like or oversized objects, then fall back to the
+        calibrated center heights. Other objects keep center-first behavior.
+        """
+        center = [(0.0, 0.0, float(dz), f"center{float(dz):+.2f}") for dz in self.grasp_offsets]
+        lateral = [
+            (float(dx), float(dy), 0.0, f"lateral({dx:+.2f},{dy:+.2f})")
+            for dx, dy in DEFAULT_LATERAL_GRASP
+        ]
+        return lateral + center if self._prefers_lateral(name) else center + lateral
 
     def _object_under_eef(self) -> str | None:
         eef = self._eef()
@@ -409,6 +470,7 @@ class LiberoAdapter(BaseAdapter):
         if float(obj[2]) <= 0.12 or horizontal > 0.12:
             self._holding = None
             self._gripper = "open"
+            self._grasp_lateral = (0.0, 0.0)
 
     def _check_success(self) -> bool:
         try:
@@ -429,12 +491,31 @@ class LiberoAdapter(BaseAdapter):
 
     def _zone_view(self, name: str) -> dict[str, Any]:
         obj = self._object_xyz(name)
+        radius = self._zone_radius(name)
         return {
             "id": name,
             "label": label_from_name(name),
             "x": round(float(obj[0]), 4),
             "y": round(float(obj[1]), 4),
+            "radius": round(radius, 4),
         }
+
+    def _object_radius(self, name: str) -> float:
+        """Return a model's horizontal radius, or 0 when it is unavailable."""
+        raw = getattr(self.env, "env", self.env)
+        objects = getattr(raw, "objects_dict", {}) or {}
+        obj = objects.get(name)
+        value = getattr(obj, "horizontal_radius", None) if obj is not None else None
+        try:
+            radius = float(value)
+        except (TypeError, ValueError):
+            radius = 0.0
+        return radius if math.isfinite(radius) and radius > 0.0 else 0.0
+
+    def _zone_radius(self, name: str) -> float:
+        """Use the zone object's footprint radius when the simulator exposes it."""
+        radius = self._object_radius(name)
+        return radius if radius > 0.0 else 0.05
 
     def _render_png(self) -> bytes | None:
         try:

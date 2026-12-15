@@ -21,6 +21,20 @@ to follow [Semantic Versioning](https://semver.org/).
   reached 27/30 (90.0%, 95% Wilson CI 74.4%–96.5%) with identical case-level
   outcomes; 60 episodes ran without infrastructure errors or safety-gate
   denials.
+- A cross-benchmark expansion under `benchmarks/libero/`: LIBERO-Spatial, a
+  supported LIBERO-Goal subset, and the four LIBERO-PRO Object perturbation
+  suites (`libero_object_lan`, `_object`, `_swap`, `_task`), alongside the
+  Object suite. Seven rows cover 106 executed cases per provider; DeepSeek
+  scored 94/106 (88.7%) and the scripted control 96/106 (90.6%), with 102/106
+  case-level agreement. Results, coverage notes, and raw reports are in
+  `benchmarks/libero/results/cross-benchmark/`.
+- Installed-package benchmark mode for LIBERO and LIBERO-PRO
+  (`--libero-mode package`), plus `--instruction-source bddl` so perturbed
+  `(:language ...)` instructions are used where benchmark metadata retains the
+  unperturbed sentence. Added `benchmarks/libero/requirements-libero-pro.txt`.
+- LIBERO adapter improvements: lateral rim grasps for bowls/wide objects,
+  recentering a laterally held object over the goal zone before release, and
+  zone footprint radii in observations.
 - Benchmark metrics and tooling: timing/usage/status aggregation, Markdown
   sidecars, `analyze.py` to refresh metrics from run logs, and `showcase.py` to
   render charts, a demo GIF, and a storyboard. Results, charts, and demo assets
@@ -28,12 +42,26 @@ to follow [Semantic Versioning](https://semver.org/).
 - A before/after LIBERO frame montage from the initial smoke run, retained as
   historical evidence.
 
+### Fixed
+
+- The offline demo planner now prefers the most specific label match, matches
+  attribute-prefixed labels such as `bigger_alphabet_soup_1` / `red_basket_1`
+  by their noun suffixes, and recognises `put` as a pick-and-place task word.
+  This avoids selecting a generic earlier object (for example the wrong cube)
+  and lets the scripted control run perturbed benchmark tasks.
+
 ### Known limitations
 
-- The LIBERO demo uses privileged simulator object positions and a top-down
-  grasp/release skill; it is not a leaderboard result and does not cover every
-  LIBERO suite or goal type. The three failures in the 30-case sample are
-  shared with the scripted control and point to the release skill.
+- The LIBERO integration uses privileged simulator object/zone positions and a
+  scripted grasp/release skill; it is not a leaderboard result and does not
+  cover every LIBERO suite or goal type. The cross-benchmark run covers
+  LIBERO-Goal only as a 2/10 supported subset, does not run LIBERO-10 (Long) or
+  LIBERO-90, and covers LIBERO-PRO only for Object perturbations at one initial
+  state. Five DeepSeek failures hit the 2,048-token output limit.
+- Standard LIBERO rows use the source checkout; LIBERO-PRO rows use the
+  independent `libero-pro-benchmark` package in a separate environment. The
+  DeepSeek and scripted-control cross-benchmark batches ran concurrently, so
+  their timing figures are diagnostic rather than controlled latency results.
 - Provider request windows include inline command execution because commands
   stream during generation; timing metrics therefore report overlap and
   exclusive wall buckets rather than a pure model/network latency split.

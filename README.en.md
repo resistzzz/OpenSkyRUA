@@ -124,25 +124,34 @@ rualite demo --scene examples/worlds/warehouse.json
 [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) environments and
 task definitions, using the same engine, safety gate, streamed commands, and
 provider interface. A LIBERO adapter executes high-level pick/place skills.
-The expanded evaluation covers all 10 `libero_object` tasks × 3 fixed initial
-states (30 cases), with an offline scripted planner as a same-skill control.
-DeepSeek-V4.1-Flash (API model id `deepseek-flash`) and the control both reach
-**27/30 (90.0%, 95% Wilson CI 74.4%–96.5%)**, with identical case-level
-outcomes. The three shared failures come from the current pick/place
-release skill, not from model planning or infrastructure errors. DeepSeek used
-574,090 tokens and averaged 6.52 s engine time per case; there were no
-infrastructure errors or safety-gate denials across 60 episodes. See the
-[evaluation report](benchmarks/libero/results/evaluation.md), the
-[metrics overview](benchmarks/libero/results/evaluation-overview.png), and the
-[demo GIF](benchmarks/libero/results/demo.gif) / [storyboard](benchmarks/libero/results/demo-storyboard.png).
+The latest cross-benchmark expansion covers **seven suite/variant rows and 106
+executed cases per provider**: LIBERO-Object and LIBERO-Spatial (10 tasks ×
+initial states 0–2), a supported LIBERO-Goal subset (tasks 6/8 × states 0–2),
+and LIBERO-PRO Object-LAN / Object-Object / Object-Swap / Object-Task (10 tasks
+× state 0). DeepSeek-V4.1-Flash scores **94/106 (88.7%, 95% CI 81.3–93.4%)**
+and the offline scripted control **96/106 (90.6%, 95% CI 83.5–94.8%)**;
+case-level agreement is **102/106**. The
+model matches the control on six of seven rows and is two cases lower only on
+LIBERO-Spatial (23/30 vs 25/30). There are zero provider errors; five DeepSeek
+failures hit the 2,048-token output limit. See the
+[cross-benchmark summary](benchmarks/libero/results/cross-benchmark/benchmark-summary.md)
+for the per-benchmark table, coverage notes, and raw reports.
 
-![LIBERO 30-case evaluation overview: task success, timing split, case outcomes, and cost](benchmarks/libero/results/evaluation-overview.png)
+The earlier 30-case LIBERO-Object deep dive (**27/30, 90.0%, 95% Wilson CI
+74.4%–96.5%**) retains the timing/wall-accounting analysis, metrics chart, and
+demo: [evaluation report](benchmarks/libero/results/evaluation.md),
+[metrics overview](benchmarks/libero/results/evaluation-overview.png),
+[demo GIF](benchmarks/libero/results/demo.gif), and
+[storyboard](benchmarks/libero/results/demo-storyboard.png).
+
+![LIBERO-Object 30-case deep-dive evaluation overview: task success, timing split, case outcomes, and cost](benchmarks/libero/results/evaluation-overview.png)
 
 This is not a leaderboard result: object/zone coordinates come from privileged
 simulator observations, and `move_to` / `gripper close` / `gripper open` are
 high-level pick/place skills covering simple single-goal `In`/`On` tasks. The
-core package remains dependency-free; LIBERO runtime dependencies are used only
-in this optional example.
+Goal row is a supported subset and LIBERO-PRO covers only the Object
+perturbation variants. The core package remains dependency-free; LIBERO runtime
+dependencies are used only in this optional example.
 
 ## Why RUA Lite
 
@@ -176,9 +185,10 @@ in this optional example.
   task, status, and stop tools to Claude Code, Codex, Cursor, and other stdio
   MCP clients.
 - **Optional LIBERO validation.** [benchmarks/libero](benchmarks/libero/README.md)
-  runs LIBERO-Object tasks with high-level pick/place skills, multiple initial
-  states, a scripted control, and harness metrics, reusing the same engine,
-  safety gate, and model interface without adding dependencies to the core.
+  runs LIBERO-Object and LIBERO-PRO Object perturbation tasks with high-level
+  pick/place skills, multiple initial states, a scripted control, and harness
+  metrics, reusing the same engine, safety gate, and model interface without
+  adding dependencies to the core.
 - **A complete offline development path.** `rualite demo`, `rualite replay`, and
   the whole test suite need no network, model key, or hardware.
 

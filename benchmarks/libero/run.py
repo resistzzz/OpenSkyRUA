@@ -8,7 +8,10 @@ and a LIBERO source checkout; see ``benchmarks/libero/README.md``.
 The runner is deliberately provider-agnostic.  DeepSeek-V4.1-Flash is the
 default example (``--provider deepseek:deepseek-flash``); any provider in
 ``rua_lite.providers`` can be selected with ``--provider``, ``--base-url`` and
-``--api-key-env``.  API keys are read from environment variables only.
+``--api-key-env``.  API keys are read from environment variables only.  A
+LIBERO source checkout is used by default; ``--libero-mode package`` selects
+an installed ``libero-pro-benchmark`` distribution instead, and
+``--instruction-source bddl`` reads the task sentence from the BDDL scene.
 
 The demo skill layer exposes a planar hover/grasp/release abstraction; these
 runs validate the harness and model planning on real LIBERO simulator episodes,
@@ -46,20 +49,30 @@ DEFAULT_RUNS_DIR = BENCH_DIR / "runs"
 
 
 # -- LIBERO environment setup ------------------------------------------------
-def prepare_libero(libero_root: Path, mujoco_gl: str | None) -> None:
-    """Make the LIBERO checkout importable and prepare its config file.
+def prepare_libero(libero_root: Path, mujoco_gl: str | None, mode: str = "source") -> None:
+    """Prepare either a LIBERO source checkout or an installed LIBERO package.
 
-    LIBERO's top-level git repository has a namespace-style layout
-    (``LIBERO/libero/libero``); its setup.py does not reliably install that
-    namespace, so the benchmark runner puts the checkout on sys.path directly.
+    Source mode supports the original LIBERO checkout (and its namespace-style
+    layout). Package mode is for ``libero-pro-benchmark`` or another installed
+    distribution that provides ``libero.libero`` and its bundled resources.
     """
+    if mode == "package":
+        # Installed packages manage their own resource paths. Do not point
+        # LIBERO at the source checkout or overwrite a caller-provided config.
+        if mujoco_gl:
+            os.environ["MUJOCO_GL"] = mujoco_gl
+        else:
+            os.environ.setdefault("MUJOCO_GL", "osmesa")
+        return
+
     repo = libero_root.expanduser().resolve()
     package_root = repo / "libero" / "libero"
     if not package_root.is_dir():
         raise SystemExit(
             f"LIBERO checkout not found at {repo}. Clone "
             "https://github.com/Lifelong-Robot-Learning/LIBERO and pass --libero-root "
-            "or set LIBERO_ROOT."
+            "or set LIBERO_ROOT; alternatively use --libero-mode package with an installed "
+            "libero-pro-benchmark distribution."
         )
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
@@ -148,6 +161,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--env-seed", type=int, default=0, help="seed passed to env.seed before applying the init state")
     parser.add_argument("--list-tasks", action="store_true", help="print the suite's task ids/languages and exit")
     parser.add_argument("--libero-root", default=os.environ.get("LIBERO_ROOT", str(Path.home() / "rua-bench" / "LIBERO")))
+    parser.add_argument(
+        "--libero-mode",
+        choices=["source", "package"],
+        default="source",
+        help="use a LIBERO source checkout (default) or an installed libero-pro-benchmark package",
+    )
+    parser.add_argument(
+        "--instruction-source",
+        choices=["task", "bddl"],
+        default="task",
+        help=(
+            "use the benchmark metadata task.language (default) or the BDDL (:language ...) "
+            "text; select bddl for LIBERO-PRO language/task perturbation suites"
+        ),
+    )
     parser.add_argument("--mujoco-gl", default=None, choices=["osmesa", "egl"], help="rendering backend (default: osmesa)")
     parser.add_argument("--provider", default=DEFAULT_PROVIDER, help="model provider as vendor:model")
     parser.add_argument("--base-url", default=None, help="override provider base URL")
@@ -199,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     warnings.filterwarnings("ignore", category=UserWarning)
 
     # Imported only after the checkout path/config has been prepared.
-    prepare_libero(Path(args.libero_root), args.mujoco_gl)
+    prepare_libero(Path(args.libero_root), args.mujoco_gl, args.libero_mode)
     try:
         import numpy as np
         from libero.libero import benchmark, get_libero_path
@@ -207,7 +235,8 @@ def main(argv: list[str] | None = None) -> int:
     except ImportError as exc:
         sys.stderr.write(
             "Could not import LIBERO. Use a Python 3.10 environment with LIBERO's simulator dependencies "
-            f"installed (see benchmarks/libero/README.md). Original import error: {exc}\n"
+            "installed (see benchmarks/libero/README.md); for installed-package mode pass "
+            f"--libero-mode package. Original import error: {exc}\n"
         )
         return 2
 
@@ -241,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     from adapter import LiberoAdapter
-    from bddl_goal import UnsupportedGoal, parse_simple_goal
+    from bddl_goal import UnsupportedGoal, bddl_language, parse_simple_goal
     from metrics import aggregate_results, collect_timings, collect_trace, render_markdown
 
     header = [
@@ -249,19 +278,32 @@ def main(argv: list[str] | None = None) -> int:
         f"suite: {args.suite}  task ids: {task_ids}  init states: {init_state_ids}  "
         f"cases: {len(task_ids) * len(init_state_ids)}",
         f"provider: {args.provider}  vision: {args.vision}  render: {not args.no_render}",
-        f"libero root: {Path(args.libero_root).expanduser().resolve()}",
+        f"libero mode: {args.libero_mode}  instruction source: {args.instruction_source}  "
+        f"source root: {Path(args.libero_root).expanduser().resolve()}",
     ]
     print("\n".join(header))
     print("")
 
     def run_case(task_id: int, task: Any, init_state_id: int) -> dict[str, Any]:
         started = time.monotonic()
-        print(f"=== LIBERO task {task_id} state {init_state_id}: {task.language} ===", flush=True)
+        bddl_path = Path(
+            os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
+        )
+        bddl_text = ""
+        try:
+            bddl_text = bddl_path.read_text(encoding="utf-8")
+        except OSError:
+            pass
+        instruction = task.language
+        if args.instruction_source == "bddl":
+            instruction = bddl_language(bddl_text) or task.language
+        print(f"=== LIBERO task {task_id} state {init_state_id}: {instruction} ===", flush=True)
         record: dict[str, Any] = {
             "suite": args.suite,
             "task_id": task_id,
             "task_name": task.name,
-            "language": task.language,
+            "language": instruction,
+            "instruction_source": args.instruction_source,
             "init_state": init_state_id,
             "env_seed": args.env_seed,
             "success": False,
@@ -278,9 +320,6 @@ def main(argv: list[str] | None = None) -> int:
             init_states = suite.get_task_init_states(task_id)
             if not (0 <= init_state_id < len(init_states)):
                 raise RuaError(f"init state {init_state_id} is outside 0..{len(init_states) - 1}")
-            bddl_path = Path(
-                os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
-            )
             env = OffScreenRenderEnv(
                 bddl_file_name=str(bddl_path),
                 use_camera_obs=False,
@@ -294,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
             env.set_init_state(init_states[init_state_id])
             initial_obs, _reward, _done, _info = env.step(np.zeros(7))
             raw_env = getattr(env, "env", env)
-            goal = parse_simple_goal(bddl_path.read_text(encoding="utf-8"), raw_env.objects_dict.keys())
+            goal = parse_simple_goal(bddl_text, raw_env.objects_dict.keys())
             if f"{goal.zone_object}_pos" not in initial_obs:
                 raise RuaError(f"zone object {goal.zone_object!r} has no position in LIBERO observations")
             if goal.target_object not in raw_env.objects_dict:
@@ -308,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
                 suite_name=args.suite,
                 task_id=task_id,
                 task_name=task.name,
-                language=task.language,
+                language=instruction,
                 zone_object=goal.zone_object,
                 target_object=goal.target_object,
                 init_state_id=init_state_id,
@@ -325,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
             }
             if not args.no_run_log:
                 logger = RunRecorder(
-                    task=task.language,
+                    task=instruction,
                     meta=meta,
                     runs_dir=args.runs_dir,
                 )
@@ -336,7 +375,7 @@ def main(argv: list[str] | None = None) -> int:
                 timeout_s=args.http_timeout,
             )
             config = RunConfig(
-                task=task.language,
+                task=instruction,
                 dry_run=False,
                 max_turns=args.max_turns,
                 max_commands=args.max_commands,
@@ -442,6 +481,8 @@ def main(argv: list[str] | None = None) -> int:
         "env_seed": args.env_seed,
         "provider": args.provider,
         "model_override": args.base_url,
+        "libero_mode": args.libero_mode,
+        "instruction_source": args.instruction_source,
         "vision": args.vision,
         "max_turns": args.max_turns,
         "max_commands": args.max_commands,

@@ -17,6 +17,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 _GOAL_RELATION = re.compile(r"\((In|On)\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\)")
+_LANGUAGE = re.compile(r"\(:language\s+(.*?)\)", re.S)
 
 
 class UnsupportedGoal(ValueError):
@@ -39,6 +40,20 @@ def label_from_name(name: str) -> str:
     """``alphabet_soup_1`` -> ``alphabet soup``; keeps other names readable."""
     base = re.sub(r"_\d+$", "", name)
     return base.replace("_", " ").strip() or name
+
+
+def bddl_language(bddl_text: str) -> str:
+    """Return the task language embedded in a BDDL file.
+
+    LIBERO-PRO's language and task perturbation suites store the perturbed
+    instruction in ``(:language ...)`` while their benchmark metadata can
+    still expose the unperturbed ``task.language``. Use this helper when the
+    instruction should follow the BDDL scene definition.
+    """
+    match = _LANGUAGE.search(bddl_text)
+    if not match:
+        return ""
+    return " ".join(match.group(1).split())
 
 
 def parse_simple_goal(bddl_text: str, known_objects: Iterable[str]) -> GoalSpec:
@@ -65,4 +80,4 @@ def parse_simple_goal(bddl_text: str, known_objects: Iterable[str]) -> GoalSpec:
     return GoalSpec(relation=relation, target_object=target, zone_object=zone, region_symbol=region)
 
 
-__all__ = ["GoalSpec", "UnsupportedGoal", "label_from_name", "parse_simple_goal"]
+__all__ = ["GoalSpec", "UnsupportedGoal", "bddl_language", "label_from_name", "parse_simple_goal"]

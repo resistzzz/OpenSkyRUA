@@ -1,0 +1,5 @@
+# Installed-package mode for LIBERO and LIBERO-PRO.
+# Use a separate virtualenv from the LIBERO source checkout: both provide the
+# `libero` import package and cannot coexist in one environment.
+libero-pro-benchmark[compatible]==0.1.1
+pillow

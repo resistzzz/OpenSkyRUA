@@ -6,6 +6,12 @@ DeepSeek-V4.1-Flash and compares it with RUA Lite's offline scripted planner
 observations, command grammar, safety gate, and high-level pick/place skills,
 but no language model and no network.
 
+> **Later expansion:** [the cross-benchmark summary](cross-benchmark/benchmark-summary.md)
+> re-runs this Object suite with BDDL-native instructions and the updated skill
+> layer, alongside LIBERO-Spatial, a supported LIBERO-Goal subset, and four
+> LIBERO-PRO Object perturbation suites. This file remains the detailed
+> timing/wall-accounting and demo analysis of the earlier Object run.
+
 ## Protocol
 
 - **Suite:** `libero_object`, all 10 tasks.

@@ -16,6 +16,7 @@ _SPEC.loader.exec_module(_MODULE)
 
 GoalSpec = _MODULE.GoalSpec
 UnsupportedGoal = _MODULE.UnsupportedGoal
+bddl_language = _MODULE.bddl_language
 label_from_name = _MODULE.label_from_name
 parse_simple_goal = _MODULE.parse_simple_goal
 
@@ -72,6 +73,16 @@ class GoalParserTests(unittest.TestCase):
     def test_label_from_name(self):
         self.assertEqual(label_from_name("alphabet_soup_1"), "alphabet soup")
         self.assertEqual(label_from_name("basket"), "basket")
+
+    def test_bddl_language_extracts_perturbed_instruction(self):
+        text = """
+        (define (problem X)
+          (:language grab alphabet soup and put it into basket)
+          (:goal (And (In alphabet_soup_1 basket_1_contain_region)))
+        )
+        """
+        self.assertEqual(bddl_language(text), "grab alphabet soup and put it into basket")
+        self.assertEqual(bddl_language("(define (problem X) (:goal (And (On a_1 b_1))))"), "")
 
 
 if __name__ == "__main__":
