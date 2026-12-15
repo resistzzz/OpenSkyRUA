@@ -111,7 +111,7 @@ rualite run "Pick up the red cube and place it in the drop zone." \
 限制，**示例桥接并未在 CI 中用真实 ROS 2 环境验证**。真实硬件执行前必须先接好
 硬件急停，并从小步动作开始。
 
-模拟器也接受自定义场景 JSON 文件：
+模拟器也接受[自定义场景 JSON 文件](docs/simulator.md)：
 
 ```bash
 rualite demo --scene examples/worlds/warehouse.json
@@ -229,7 +229,7 @@ rualite run "..." --provider openai:YOUR_MODEL
 | `ollama:MODEL` | `http://127.0.0.1:11434/v1` | 可选 `OLLAMA_API_KEY` |
 | `lmstudio:MODEL` | `http://127.0.0.1:1234/v1` | 不需要 |
 | `vllm:MODEL` | `http://127.0.0.1:8000/v1` | 可选 `VLLM_API_KEY` |
-| `openai-compatible:MODEL` | `--base-url` 或 `RUA_LITE_BASE_URL` | 可选 `RUA_LITE_API_KEY` / `OPENAI_API_KEY` |
+| `openai-compatible:MODEL` | `--base-url` 或 `RUA_LITE_BASE_URL` | 可选 `RUA_LITE_API_KEY` |
 | `demo` | 离线脚本化规划器 | 不需要 |
 
 每个提供方都是标准库 HTTP 客户端，使用 SSE 流式响应。可以用 `--api-key-env NAME`
@@ -347,6 +347,7 @@ Codex、Cursor 等客户端的配置示例、工具参数、并发和停止语�
 - [架构](docs/architecture.md) — 组件、回合生命周期、事件与模式
 - [命令语法](docs/command-grammar.md) — 语法、别名、流式解析与错误语义
 - [机器人适配器与桥接协议](docs/robot-adapters.md) — Python 接口、`RobotSpec`、JSONL 协议
+- [仿真器与自定义场景](docs/simulator.md) — 场景 JSON、动作语义、相机渲染
 - [安全模型](docs/safety.md) — 检查规则、确认、停止与威胁模型
 - [模型提供方](docs/providers.md) — 提供方、key、流式细节和排错
 - [MCP](docs/mcp.md) — 客户端配置、工具和协议行为

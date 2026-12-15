@@ -16,7 +16,7 @@ calling, tool-use APIs, or a vendor SDK. A provider string looks like
 | `ollama:MODEL` | `http://127.0.0.1:11434/v1` | optional `OLLAMA_API_KEY` |
 | `lmstudio:MODEL` | `http://127.0.0.1:1234/v1` | no key required |
 | `vllm:MODEL` | `http://127.0.0.1:8000/v1` | optional `VLLM_API_KEY` |
-| `openai-compatible:MODEL` | your own base URL | optional `RUA_LITE_API_KEY` / `OPENAI_API_KEY` |
+| `openai-compatible:MODEL` | your own base URL | optional `RUA_LITE_API_KEY` |
 | `demo` (or `demo:auto`) | offline scripted planner, no network | none |
 
 - `openai-compatible` needs `--base-url` or `RUA_LITE_BASE_URL`; the URL should

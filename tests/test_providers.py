@@ -93,6 +93,14 @@ class ProviderSpecTests(unittest.TestCase):
             provider = build_provider("openai-compatible:m", base_url="http://example.test/v1/")
             self.assertEqual(provider.base_url, "http://example.test/v1")
 
+    def test_openai_key_is_not_forwarded_to_a_custom_compatible_endpoint(self):
+        env = {"OPENAI_API_KEY": "openai-only-key", "RUA_LITE_BASE_URL": "http://example.test/v1"}
+        with patch.dict(os.environ, env, clear=True):
+            provider = build_provider("openai-compatible:m")
+            self.assertIsNone(provider._api_key)
+            with self.assertRaises(ProviderError):
+                build_provider("openai-compatible:m", api_key_env="MISSING_KEY")
+
 
 class OpenAIStreamTests(unittest.TestCase):
     def make_provider(self, server, vendor="openai", key="sk-test1234567890"):

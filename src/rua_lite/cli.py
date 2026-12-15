@@ -336,8 +336,8 @@ def _print_result(result: RunResult, *, frames: int, console: Console) -> None:
         print(f"run: {result.run_dir}")
     if frames:
         print(f"frames: {frames} saved in {Path(result.run_dir, 'frames')}")
-    if result.status == "dry_run":
-        print("note: nothing was actuated; pass --live to send accepted commands to the robot.")
+    if result.mode == "dry-run":
+        print("note: dry run; nothing was actuated. Pass --live to send accepted commands to the robot.")
     if result.status == "max_turns":
         print("note: pass --max-turns N to allow more planning turns.")
 

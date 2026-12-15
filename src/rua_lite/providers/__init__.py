@@ -61,7 +61,10 @@ INFOS: dict[str, ProviderInfo] = {
     "openai-compatible": ProviderInfo(
         "openai-compatible",
         "Any OpenAI-compatible server",
-        ("RUA_LITE_API_KEY", "OPENAI_API_KEY"),
+        # Deliberately do not fall back to OPENAI_API_KEY here: that key must
+        # not be sent to an arbitrary custom base URL by accident. Use
+        # RUA_LITE_API_KEY or --api-key-env NAME.
+        ("RUA_LITE_API_KEY",),
         False,
         None,
     ),

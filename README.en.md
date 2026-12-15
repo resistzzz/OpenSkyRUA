@@ -111,7 +111,8 @@ For a ROS 2 / Nav2 robot, see [docs/ros2.md](docs/ros2.md). Its example bridge
 is **not verified in CI against a live ROS 2 graph**. Wire a hardware e-stop
 and start with small motions before running it on hardware.
 
-Custom simulator worlds are plain JSON files:
+Custom simulator worlds are plain JSON files; see
+[Simulator and custom worlds](docs/simulator.md) for the schema and semantics:
 
 ```bash
 rualite demo --scene examples/worlds/warehouse.json
@@ -233,7 +234,7 @@ rualite run "..." --provider openai:YOUR_MODEL
 | `ollama:MODEL` | `http://127.0.0.1:11434/v1` | optional `OLLAMA_API_KEY` |
 | `lmstudio:MODEL` | `http://127.0.0.1:1234/v1` | none |
 | `vllm:MODEL` | `http://127.0.0.1:8000/v1` | optional `VLLM_API_KEY` |
-| `openai-compatible:MODEL` | `--base-url` or `RUA_LITE_BASE_URL` | optional `RUA_LITE_API_KEY` / `OPENAI_API_KEY` |
+| `openai-compatible:MODEL` | `--base-url` or `RUA_LITE_BASE_URL` | optional `RUA_LITE_API_KEY` |
 | `demo` | offline scripted planner | none |
 
 All providers are standard-library streaming SSE clients. Use
@@ -377,6 +378,8 @@ adapters, and benchmark support.
 - [Command grammar](docs/command-grammar.md) — syntax, aliases, streaming, errors
 - [Robot adapters and bridge protocol](docs/robot-adapters.md) — Python interface,
   `RobotSpec`, JSONL protocol
+- [Simulator and custom worlds](docs/simulator.md) — scene JSON, action semantics,
+  camera rendering
 - [Safety](docs/safety.md) — checks, confirmation, stop paths, threat model
 - [Providers](docs/providers.md) — vendors, keys, streaming details, debugging
 - [MCP](docs/mcp.md) — client configs, tools, protocol behavior

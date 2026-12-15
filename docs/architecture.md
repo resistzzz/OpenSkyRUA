@@ -166,7 +166,9 @@ make the gate auditable.
 
 ## Finite state of a run
 
-The final status is one of:
+The final status is one of the following. Status and mode are separate: a
+dry-run whose plan calls `done` has status `done` and mode `dry-run`; check the
+mode and the CLI note, not the status alone.
 
 | Status | Meaning |
 |---|---|
