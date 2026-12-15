@@ -13,7 +13,7 @@ offline).
 ```bash
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -t . -v
-python -m ruff check src tests examples
+python -m ruff check src tests examples benchmarks/libero
 ```
 
 If you are on Windows, use the same commands in PowerShell or Git Bash. Child
@@ -123,7 +123,7 @@ New commands must be in the fixed vocabulary. Unknown verbs stay prose.
 
 ## Style
 
-- Ruff config lives in `pyproject.toml`. Run `python -m ruff check src tests examples`.
+- Ruff config lives in `pyproject.toml`. Run `python -m ruff check src tests examples benchmarks/libero`.
 - Keep functions focused and comments explaining *why*, not restating code.
 - Keep public error messages plain, actionable, and free of secrets.
 - Prefer ASCII in terminal tables; the simulator and observation text may use

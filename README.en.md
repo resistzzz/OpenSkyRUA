@@ -118,15 +118,34 @@ Custom simulator worlds are plain JSON files; see
 rualite demo --scene examples/worlds/warehouse.json
 ```
 
+## Optional LIBERO benchmark validation
+
+[benchmarks/libero](benchmarks/libero/README.md) validates the harness on real
+[LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) environments and
+task definitions, using the same engine, safety gate, streamed commands, and
+provider interface. A LIBERO adapter executes high-level pick/place skills.
+DeepSeek-V4.1-Flash (API model id `deepseek-flash`) reached LIBERO's
+`task_success` on **6/6** selected `libero_object` tasks (tasks 0/1/5/6/8/9,
+fixed initial state 0). See the [results JSON](benchmarks/libero/results/libero_object-0-1-5-6-8-9-deepseek-v4.1-flash.json)
+and the [integration guide](benchmarks/libero/README.md) for setup and flags.
+
+![LIBERO-Object task: the alphabet soup is moved from the table into the basket](benchmarks/libero/results/alphabet_soup_before_after.png)
+
+This is a demo validation, not a leaderboard result: object/zone coordinates
+come from privileged simulator observations, and `move_to` / `gripper close` /
+`gripper open` are high-level pick/place skills. It covers only simple
+single-goal `In`/`On` tasks. The core package remains dependency-free; LIBERO
+runtime dependencies are used only in this optional example.
+
 ## Why RUA Lite
 
 - **Zero runtime dependencies.** Parsing, streaming HTTP, MCP stdio, the
   simulator, the PNG camera renderer, and event logging use only the Python
   standard library. It runs offline, in CI, and on small edge machines.
 - **Model-agnostic.** The harness only needs streamed text. It supports
-  OpenAI-compatible endpoints (OpenAI, OpenRouter, Ollama, LM Studio, vLLM, any
-  compatible server), Anthropic, Gemini, and an offline demo planner. Tool
-  calling is not required.
+  OpenAI-compatible endpoints (OpenAI, OpenRouter, DeepSeek, Ollama, LM Studio,
+  vLLM, any compatible server), Anthropic, Gemini, and an offline demo planner.
+  Tool calling is not required.
 - **Line commands, streamed execution.** A line is parsed, checked, and
   executed as soon as its newline arrives, while the model is still writing.
 - **A deterministic safety gate.** Capability, per-command step/rotation/wait
@@ -149,6 +168,10 @@ rualite demo --scene examples/worlds/warehouse.json
 - **MCP for other agents.** `rualite mcp` exposes observe, act, background
   task, status, and stop tools to Claude Code, Codex, Cursor, and other stdio
   MCP clients.
+- **Optional LIBERO validation.** [benchmarks/libero](benchmarks/libero/README.md)
+  runs selected LIBERO-Object tasks with high-level pick/place skills, reusing
+  the same engine, safety gate, and model interface without adding dependencies
+  to the core.
 - **A complete offline development path.** `rualite demo`, `rualite replay`, and
   the whole test suite need no network, model key, or hardware.
 
@@ -157,7 +180,7 @@ rualite demo --scene examples/worlds/warehouse.json
 ```mermaid
 flowchart LR
     T[Task / CLI / MCP] --> E[Engine]
-    E --> P[Chat provider<br/>OpenAI-compatible / Anthropic / Gemini / demo]
+    E --> P[Chat provider<br/>OpenAI-compatible / DeepSeek / Anthropic / Gemini / demo]
     P -->|line stream| C[Line parser]
     C --> G[Deterministic safety gate]
     G -->|allowed / confirmed| A[RobotAdapter]
@@ -220,15 +243,20 @@ error semantics: [docs/command-grammar.md](docs/command-grammar.md).
 # Any OpenAI-compatible server.
 rualite run "..." --provider openai-compatible:my-model --base-url http://127.0.0.1:8000/v1
 
-# OpenAI / Anthropic / Gemini / OpenRouter.
+# OpenAI / Anthropic / Gemini / OpenRouter / DeepSeek.
 export OPENAI_API_KEY=...
 rualite run "..." --provider openai:YOUR_MODEL
+
+# DeepSeek-V4.1-Flash (the API model id is deepseek-flash).
+export DEEPSEEK_API_KEY=...
+rualite run "..." --provider deepseek:deepseek-flash
 ```
 
 | Provider string | Default URL | Key environment variable(s) |
 |---|---|---|
 | `openai:MODEL` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
 | `openrouter:MODEL` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `deepseek:deepseek-flash` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` |
 | `anthropic:MODEL` | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` |
 | `gemini:MODEL` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
 | `ollama:MODEL` | `http://127.0.0.1:11434/v1` | optional `OLLAMA_API_KEY` |
@@ -242,7 +270,9 @@ All providers are standard-library streaming SSE clients. Use
 set the HTTP read timeout, and `--vision` to attach the newest camera frame.
 Model requests are **not retried automatically**, since a retry could duplicate
 a command. Keys are read from the environment at request time and are not
-written to disk. Details: [docs/providers.md](docs/providers.md).
+written to disk. A display name such as `deepseek:DeepSeek-V4.1-Flash` is
+normalised to DeepSeek's API model id `deepseek-flash`; any other provider can
+be selected with `--provider`. Details: [docs/providers.md](docs/providers.md).
 
 ## Safety
 
@@ -355,8 +385,11 @@ at the time of writing; read each project's own docs for current details.
 
 ## Limitations
 
-- Planar action vocabulary only (`move_to`, `rotate`, `gripper`, etc.). No code
-  generation, skill library, 3D grasping, force control, or motion planning.
+- The core exposes planar actions only (`move_to`, `rotate`, `gripper`, etc.);
+  no code generation, skill library, force control, or motion planning. The
+  optional LIBERO example adds a high-level pick/place skill layer on top, but
+  does not expose 3D end-effector control, side grasps, or rotation to the
+  model.
 - The simulator is a deterministic kinematic world with no collisions or
   dynamics. It is not a physics-fidelity benchmark.
 - `--yes` pre-approves every action the adapter marks as requiring
@@ -366,11 +399,14 @@ at the time of writing; read each project's own docs for current details.
 - Only the newest observation's images are attached; the prompt does not carry
   historical images.
 - The ROS 2 example needs a real ROS 2 / Nav2 graph to run; CI only lints it.
+- The LIBERO example needs Linux/WSL, Python 3.10, and a substantial optional
+  dependency stack. It covers simple single-goal pick/place tasks, is not a
+  leaderboard result, and is not part of the core test suite.
 - Not a safety-certified, medical, or industrial control system.
 
 The roadmap contains exploratory ideas, not promises: richer simulated tasks,
 declarative safety policy files, cancellation/timeout-aware bridges, more robot
-adapters, and benchmark support.
+adapters, and broader benchmark coverage.
 
 ## Documentation
 
@@ -384,6 +420,7 @@ adapters, and benchmark support.
 - [Providers](docs/providers.md) — vendors, keys, streaming details, debugging
 - [MCP](docs/mcp.md) — client configs, tools, protocol behavior
 - [ROS 2 example](docs/ros2.md) — Nav2 bridge usage and limits
+- [LIBERO example](benchmarks/libero/README.md) — optional simulation benchmark, setup, results, limits
 - [Telemetry and replay](docs/telemetry.md) — run directories, events, timings, privacy
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
@@ -392,7 +429,7 @@ adapters, and benchmark support.
 ```bash
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -t . -v
-python -m ruff check src tests examples
+python -m ruff check src tests examples benchmarks/libero
 ```
 
 The tests are fully offline: no network, no real input, no hardware. CI covers

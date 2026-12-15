@@ -2,8 +2,8 @@
 
 A model replies with command lines, one per line. There is no JSON action
 format and no tool-calling API to configure, so the same prompt works with
-local models, chat-completion endpoints, Anthropic, Gemini, and the offline
-demo planner.
+local models, chat-completion endpoints (including DeepSeek), Anthropic,
+Gemini, and the offline demo planner.
 
 ## Commands
 

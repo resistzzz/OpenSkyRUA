@@ -29,6 +29,8 @@ class ProviderSpecTests(unittest.TestCase):
         self.assertEqual(parse_provider_spec("demo"), ("demo", "auto"))
         self.assertEqual(parse_provider_spec("demo:"), ("demo", "auto"))
         self.assertEqual(parse_provider_spec("google:gemini-x"), ("gemini", "gemini-x"))
+        self.assertEqual(parse_provider_spec("deepseek:deepseek-flash"), ("deepseek", "deepseek-flash"))
+        self.assertEqual(parse_provider_spec("deepseek:DeepSeek-V4.1-Flash"), ("deepseek", "deepseek-flash"))
         self.assertEqual(parse_provider_spec("openai_compatible:my-model"), ("openai-compatible", "my-model"))
         self.assertEqual(parse_provider_spec("lm-studio:local-model"), ("lmstudio", "local-model"))
         self.assertEqual(parse_provider_spec("fake"), ("demo", "auto"))
@@ -61,6 +63,7 @@ class ProviderSpecTests(unittest.TestCase):
         env = {
             "OPENAI_API_KEY": "openai-key",
             "OPENROUTER_API_KEY": "openrouter-key",
+            "DEEPSEEK_API_KEY": "deepseek-key",
             "ANTHROPIC_API_KEY": "anthropic-key",
             "GOOGLE_API_KEY": "google-key",
             "RUA_LITE_API_KEY": "compat-key",
@@ -73,6 +76,11 @@ class ProviderSpecTests(unittest.TestCase):
             openrouter = build_provider("openrouter:m")
             self.assertEqual(openrouter.base_url, "https://openrouter.ai/api/v1")
             self.assertIn("X-Title", openrouter._extra_headers)
+            deepseek = build_provider("deepseek:DeepSeek-V4.1-Flash")
+            self.assertIsInstance(deepseek, OpenAICompatibleProvider)
+            self.assertEqual(deepseek.name, "deepseek:deepseek-flash")
+            self.assertEqual(deepseek.base_url, "https://api.deepseek.com")
+            self.assertEqual(deepseek._api_key, "deepseek-key")
             self.assertIsInstance(build_provider("anthropic:m"), AnthropicProvider)
             self.assertIsInstance(build_provider("gemini:m"), GeminiProvider)
             self.assertEqual(build_provider("gemini:m")._api_key, "google-key")
@@ -155,6 +163,24 @@ class OpenAIStreamTests(unittest.TestCase):
             self.assertEqual(user["content"][0], {"type": "text", "text": "hello"})
             self.assertEqual(user["content"][1]["type"], "image_url")
             self.assertTrue(user["content"][1]["image_url"]["url"].startswith("data:image/png;base64,"))
+
+    def test_deepseek_vendor_uses_max_tokens_and_bearer_auth(self):
+        def responder(_request):
+            return 200, "text/event-stream", [
+                sse({"choices": [{"delta": {"content": "ok"}, "finish_reason": "stop"}]}),
+                SSE_DONE,
+            ]
+
+        request = ChatRequest(system="", messages=(ChatMessage("user", "hi"),), max_tokens=40)
+        with patch.dict(os.environ, NO_PROXY_ENV), LocalModelServer(responder) as server:
+            provider = self.make_provider(server, vendor="deepseek", key="deepseek-test-key")
+            events = list(provider.stream(request))
+            self.assertEqual("".join(event.text for event in events), "ok")
+            recorded = server.requests[0]
+            self.assertEqual(recorded["headers"]["authorization"], "Bearer deepseek-test-key")
+            body = recorded["body"]
+            self.assertEqual(body["max_tokens"], 40)
+            self.assertNotIn("max_completion_tokens", body)
 
     def test_other_vendors_use_max_tokens_without_stream_options(self):
         def responder(_request):

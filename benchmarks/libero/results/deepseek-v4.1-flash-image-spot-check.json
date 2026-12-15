@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-15T16:20:12+00:00",
+  "provider": "deepseek:deepseek-flash",
+  "source_frame": "benchmarks/libero/results/alphabet_soup_before.png",
+  "question": "What single word is printed on the red carton? Reply with only that word.",
+  "answer": "Milk",
+  "usage": {
+    "input_tokens": 240,
+    "output_tokens": 317,
+    "total_tokens": 557
+  },
+  "finish_reason": "stop",
+  "note": "Direct provider image-input spot check; not a LIBERO benchmark run."
+}

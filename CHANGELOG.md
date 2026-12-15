@@ -6,6 +6,28 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- First-class DeepSeek provider (`deepseek:MODEL`, default base URL
+  `https://api.deepseek.com`, `DEEPSEEK_API_KEY`), using the OpenAI-compatible
+  streaming path. Display names such as `deepseek:DeepSeek-V4.1-Flash` normalise
+  to the API model id `deepseek-flash`. DeepSeek keys are scrubbed from logs and
+  errors.
+- Optional LIBERO benchmark demo integration under `benchmarks/libero/`: a
+  high-level pick/place adapter, BDDL goal reader, provider-agnostic runner,
+  setup requirements, report, and tests. A DeepSeek-V4.1-Flash run completed
+  6/6 selected LIBERO-Object tasks with the same RUA Lite engine and safety
+  gate.
+- A before/after LIBERO frame montage and a machine-readable benchmark report.
+
+### Known limitations
+
+- The LIBERO demo uses privileged simulator object positions and a top-down
+  grasp skill; it is not a leaderboard result and does not cover every LIBERO
+  suite or goal type.
+- The optional LIBERO runtime needs Linux/WSL, Python 3.10, and large optional
+  dependencies; it is not part of the zero-dependency core or CI.
+
 ## [0.1.0] - 2026-12-15
 
 First public-ready implementation.

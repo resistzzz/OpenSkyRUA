@@ -29,6 +29,7 @@ flowchart LR
     L --> P2[rualite replay]
     subgraph Providers
       P --- OC[OpenAI-compatible]
+      P --- DS[DeepSeek]
       P --- AN[Anthropic]
       P --- GM[Gemini]
       P --- DM[Offline demo]

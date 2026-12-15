@@ -117,13 +117,29 @@ rualite run "Pick up the red cube and place it in the drop zone." \
 rualite demo --scene examples/worlds/warehouse.json
 ```
 
+## 可选：LIBERO 仿真 benchmark 验证
+
+[benchmarks/libero](benchmarks/libero/README.md) 用 [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO)
+的真实环境和任务定义验证这条 harness：同一套引擎、安全闸门、流式命令和模型提供方接口，
+由模型规划，由 LIBERO 适配器执行高层抓放技能。示例使用 DeepSeek-V4.1-Flash
+（API 模型 id `deepseek-flash`）在 `libero_object` 的 6 个选定任务（task 0/1/5/6/8/9，
+固定初始状态 0）上 **6/6** 达到 LIBERO 的 `task_success`；完整报告见
+[results JSON](benchmarks/libero/results/libero_object-0-1-5-6-8-9-deepseek-v4.1-flash.json)，
+安装与运行方式见[集成说明](benchmarks/libero/README.md)。
+
+![LIBERO-Object 任务：alphabet soup 从桌面被放入篮子](benchmarks/libero/results/alphabet_soup_before_after.png)
+
+这是对 harness 的演示性验证，不是排行榜结果：对象/区域坐标来自仿真观察（特权状态），
+`move_to` / `gripper close` / `gripper open` 是高层抓放技能，只覆盖简单单目标的
+`In`/`On` 任务。核心包仍是零依赖，LIBERO 的运行时依赖只用于这个可选示例。
+
 ## 为什么是 RUA Lite
 
 - **0 个运行时依赖。** 解析、HTTP 流式请求、MCP stdio、仿真、PNG 相机渲染、事件日志
   都只依赖 Python 标准库。装好就能在离线环境、CI 或边缘设备上跑。
 - **模型无关。** 只需要模型能流式输出文本。支持 OpenAI 兼容接口（OpenAI、
-  OpenRouter、Ollama、LM Studio、vLLM、任意兼容服务）、Anthropic、Gemini，以及
-  零网络、零 key 的离线 demo 规划器。不要求模型支持工具调用。
+  OpenRouter、DeepSeek、Ollama、LM Studio、vLLM、任意兼容服务）、Anthropic、Gemini，
+  以及零网络、零 key 的离线 demo 规划器。不要求模型支持工具调用。
 - **一行一条命令，流式执行。** 模型一边写，harness 一边在完整换行到达后解析、检查并
   执行当前行；不是等整段回复结束才动。
 - **确定性的安全闸门。** 每条机器人指令都在代码里按适配器声明的能力、步长、
@@ -142,7 +158,10 @@ rualite demo --scene examples/worlds/warehouse.json
   脱敏。
 - **为其他 agent 提供 MCP。** `rualite mcp` 把观察、执行、后台任务、状态查询和停止
   作为 MCP 工具暴露给 Claude Code、Codex、Cursor 等支持 stdio MCP 的客户端。
-- **完整的离线开发路径。** `rualite demo`、`rualite replay` 和整个测试套件都不需要
+- **可选的 LIBERO 仿真验证。** [benchmarks/libero](benchmarks/libero/README.md) 在
+  真实 LIBERO 环境中用高层抓放技能运行选定的 LIBERO-Object 任务；同一套引擎、安全闸门
+  和模型接口，不向核心增加依赖。
+- **完整的离线开发路径。** `rualite demo`、`rualite replay` 和整个离线测试套件都不需要
   网络、模型 key 或真实硬件。
 
 ## 工作方式
@@ -150,7 +169,7 @@ rualite demo --scene examples/worlds/warehouse.json
 ```mermaid
 flowchart LR
     T[任务 / CLI / MCP] --> E[Engine]
-    E --> P[聊天模型提供方<br/>OpenAI-compatible / Anthropic / Gemini / demo]
+    E --> P[聊天模型提供方<br/>OpenAI-compatible / DeepSeek / Anthropic / Gemini / demo]
     P -->|逐行文本| C[行命令解析器]
     C --> G[确定性安全闸门]
     G -->|允许 / 已确认| A[RobotAdapter]
@@ -215,15 +234,20 @@ gripper close
 # 兼容 OpenAI 的任意服务
 rualite run "..." --provider openai-compatible:my-model --base-url http://127.0.0.1:8000/v1
 
-# OpenAI / Anthropic / Gemini / OpenRouter
+# OpenAI / Anthropic / Gemini / OpenRouter / DeepSeek
 export OPENAI_API_KEY=...
 rualite run "..." --provider openai:YOUR_MODEL
+
+# DeepSeek-V4.1-Flash（API 模型 id 是 deepseek-flash）
+export DEEPSEEK_API_KEY=...
+rualite run "..." --provider deepseek:deepseek-flash
 ```
 
 | 提供方字符串 | 默认地址 | 读取的 key 环境变量 |
 |---|---|---|
 | `openai:MODEL` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
 | `openrouter:MODEL` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `deepseek:deepseek-flash` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` |
 | `anthropic:MODEL` | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` |
 | `gemini:MODEL` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` 或 `GOOGLE_API_KEY` |
 | `ollama:MODEL` | `http://127.0.0.1:11434/v1` | 可选 `OLLAMA_API_KEY` |
@@ -235,7 +259,9 @@ rualite run "..." --provider openai:YOUR_MODEL
 每个提供方都是标准库 HTTP 客户端，使用 SSE 流式响应。可以用 `--api-key-env NAME`
 从别的环境变量读 key；用 `--http-timeout` 设置 HTTP 读超时；用 `--vision` 把最新
 相机帧附给支持视觉的模型。**不会自动重试**模型请求，因为重试可能重复执行命令。
-API key 在请求时从环境读取，不写入磁盘。完整说明见 [docs/providers.md](docs/providers.md)。
+API key 在请求时从环境读取，不写入磁盘。`deepseek:DeepSeek-V4.1-Flash` 这类显示名
+会被规范化为 API 模型 id `deepseek-flash`；也可以用 `--provider` 换任何其他提供方。
+完整说明见 [docs/providers.md](docs/providers.md)。
 
 ## 安全
 
@@ -329,18 +355,21 @@ Codex、Cursor 等客户端的配置示例、工具参数、并发和停止语�
 
 ## 限制
 
-- 只支持平面动作词汇（`move_to`、`rotate`、`gripper` 等）；没有代码生成、技能库、
-  3D 抓取、力控或运动学规划。
+- 核心只支持平面动作词汇（`move_to`、`rotate`、`gripper` 等）；没有代码生成、技能库、
+  力控或运动学规划。可选的 LIBERO 示例在其上增加了高层抓放技能层，但没有向模型暴露
+  3D 末端控制、侧向抓取或旋转。
 - 仿真器是确定性的运动学世界：无碰撞、无动力学。不要把它当作物理真实性测试平台。
 - `--yes` 会预先批准所有被适配器标记为需要确认的动作；只在受控环境使用。
 - 同步动作不可抢占；桥接进程阻塞期间的 `stop` 无法到达。硬件急停仍是必要的。
 - 观察图像只发送最新一份；视觉模型会收到可选的相机帧，但文本提示词里不会出现历史
   图像。
 - ROS 2 示例需要真实的 ROS 2 / Nav2 环境才能运行，CI 只做静态检查。
+- LIBERO 示例需要 Linux/WSL、Python 3.10 和较大的可选依赖；它只运行简单的单目标
+  抓放任务，结果不是排行榜成绩，也不在核心测试套件中。
 - 不是安全认证、医疗或工业控制系统。
 
 路线图（探索性问题，不是承诺）包括：更丰富的仿真任务、可声明的安全策略文件、
-取消/超时感知的桥接、更多机器人适配器和 benchmark 支持。
+取消/超时感知的桥接、更多机器人适配器和更完整的 benchmark 适配。
 
 ## 文档
 
@@ -352,6 +381,7 @@ Codex、Cursor 等客户端的配置示例、工具参数、并发和停止语�
 - [模型提供方](docs/providers.md) — 提供方、key、流式细节和排错
 - [MCP](docs/mcp.md) — 客户端配置、工具和协议行为
 - [ROS 2 示例](docs/ros2.md) — Nav2 桥接的用法和限制
+- [LIBERO 示例](benchmarks/libero/README.md) — 可选仿真 benchmark、安装、结果与限制
 - [遥测与回放](docs/telemetry.md) — 运行目录、事件、计时和隐私
 - 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md) · 安全漏洞：[SECURITY.md](SECURITY.md)
 
@@ -360,7 +390,7 @@ Codex、Cursor 等客户端的配置示例、工具参数、并发和停止语�
 ```bash
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -t . -v
-python -m ruff check src tests examples
+python -m ruff check src tests examples benchmarks/libero
 ```
 
 测试完全离线：不联网、不驱动真实输入或硬件。CI 在 Linux、Windows 和 macOS 上覆盖

@@ -11,6 +11,7 @@ calling, tool-use APIs, or a vendor SDK. A provider string looks like
 |---|---|---|
 | `openai:MODEL` | `https://api.openai.com/v1` Chat Completions | `OPENAI_API_KEY` |
 | `openrouter:MODEL` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `deepseek:MODEL` | `https://api.deepseek.com` Chat Completions | `DEEPSEEK_API_KEY` |
 | `anthropic:MODEL` | `https://api.anthropic.com/v1/messages` | `ANTHROPIC_API_KEY` |
 | `gemini:MODEL` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
 | `ollama:MODEL` | `http://127.0.0.1:11434/v1` | optional `OLLAMA_API_KEY` |
@@ -54,8 +55,8 @@ calling, tool-use APIs, or a vendor SDK. A provider string looks like
 
 ### OpenAI-compatible family
 
-This one adapter serves `openai`, `openrouter`, `ollama`, `lmstudio`, `vllm`,
-and `openai-compatible`.
+This one adapter serves `openai`, `openrouter`, `deepseek`, `ollama`,
+`lmstudio`, `vllm`, and `openai-compatible`.
 
 - The request is always `POST {base_url}/chat/completions` with `stream: true`.
 - For `openai`, the output limit field is `max_completion_tokens` and
@@ -68,6 +69,21 @@ and `openai-compatible`.
   If it returns non-2xx, the status and a bounded, redacted error body are shown.
 - `openai-compatible` with an API key sends `Authorization: Bearer ...`; if you
   leave the key unset, no Authorization header is sent.
+- `deepseek` uses the same Chat Completions shape and `/chat/completions` path
+  under `https://api.deepseek.com`. The API key is read from
+  `DEEPSEEK_API_KEY`.
+  - The registry name `DeepSeek-V4.1-Flash` corresponds to the API model id
+    `deepseek-flash`. RUA Lite accepts either string; for example
+    `deepseek:DeepSeek-V4.1-Flash` normalises to `deepseek:deepseek-flash`.
+  - The API is OpenAI-compatible; RUA Lite sends `max_tokens` and does not
+    depend on extra reasoning parameters. Reasoning output, if any, is not
+    treated as commands.
+  - A direct check with DeepSeek-V4.1-Flash (`deepseek-flash`) accepted an image
+    in the standard `image_url` payload and answered a question about a rendered
+    LIBERO frame ([check artifact](../benchmarks/libero/results/deepseek-v4.1-flash-image-spot-check.json)).
+    `--vision` uses that same payload; `--vision` was off for the reported
+    benchmark run. A deployment/model variant that rejects images should be
+    used with `--vision` off.
 
 ### Anthropic
 
@@ -104,6 +120,10 @@ for real robot tasks. It makes no network requests.
 # OpenAI
 export OPENAI_API_KEY=...
 rualite run "Pick up the red cube." --provider openai:YOUR_MODEL --live
+
+# DeepSeek (V4.1 Flash's API id is deepseek-flash)
+export DEEPSEEK_API_KEY=...
+rualite run "Pick up the red cube." --provider deepseek:deepseek-flash --live
 
 # Anthropic
 export ANTHROPIC_API_KEY=...

@@ -26,7 +26,7 @@ create the public GitHub repository and make the first release.
 
   ```bash
   python -m pip install -e ".[dev]"
-  python -m ruff check src tests examples
+  python -m ruff check src tests examples benchmarks/libero
   python -m unittest discover -s tests -t . -v
   rualite demo --no-render
   ```

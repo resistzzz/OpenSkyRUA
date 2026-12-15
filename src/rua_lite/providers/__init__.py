@@ -36,6 +36,9 @@ INFOS: dict[str, ProviderInfo] = {
     "openrouter": ProviderInfo(
         "openrouter", "OpenRouter", ("OPENROUTER_API_KEY",), True, "https://openrouter.ai/api/v1"
     ),
+    "deepseek": ProviderInfo(
+        "deepseek", "DeepSeek", ("DEEPSEEK_API_KEY",), True, "https://api.deepseek.com"
+    ),
     "anthropic": ProviderInfo(
         "anthropic", "Anthropic Messages", ("ANTHROPIC_API_KEY",), True, "https://api.anthropic.com/v1"
     ),
@@ -84,6 +87,19 @@ ALIASES: dict[str, str] = {
 
 PROVIDER_NAMES: tuple[str, ...] = tuple(INFOS)
 
+# The public display name of DeepSeek's Flash model is not necessarily the
+# API model id.  Accept the display name so `deepseek:DeepSeek-V4.1-Flash`
+# works, while still sending the API id on the wire.
+DEEPSEEK_MODEL_ALIASES: dict[str, str] = {
+    "deepseek-v4.1-flash": "deepseek-flash",
+    "deepseek-v4-1-flash": "deepseek-flash",
+    "deepseek v4.1 flash": "deepseek-flash",
+    "deepseek v4-1 flash": "deepseek-flash",
+    "deepseek flash": "deepseek-flash",
+    "deepseek_flash": "deepseek-flash",
+    "deepseek-flash": "deepseek-flash",
+}
+
 
 def parse_provider_spec(spec: str) -> tuple[str, str]:
     """Return ``(vendor, model)`` from ``vendor:model``.
@@ -112,6 +128,9 @@ def parse_provider_spec(spec: str) -> tuple[str, str]:
     if vendor not in INFOS:
         choices = ", ".join(name for name in PROVIDER_NAMES if name != "demo")
         raise ProviderError(f"unknown provider {vendor!r}; supported: {choices}, demo")
+    if vendor == "deepseek":
+        alias = model.lower().strip()
+        model = DEEPSEEK_MODEL_ALIASES.get(alias, model)
     return vendor, model
 
 
@@ -168,7 +187,7 @@ def build_provider(
         )
     resolved = _validate_base_url(resolved)
 
-    if vendor in {"openai", "openrouter", "ollama", "lmstudio", "vllm", "openai-compatible"}:
+    if vendor in {"openai", "openrouter", "deepseek", "ollama", "lmstudio", "vllm", "openai-compatible"}:
         extra = {"X-Title": "RUA Lite"} if vendor == "openrouter" else None
         return OpenAICompatibleProvider(
             model,
@@ -196,6 +215,7 @@ __all__ = [
     "ChatMessage",
     "ChatProvider",
     "ChatRequest",
+    "DEEPSEEK_MODEL_ALIASES",
     "INFOS",
     "PROVIDER_NAMES",
     "ProviderInfo",
