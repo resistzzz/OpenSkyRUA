@@ -1,0 +1,11 @@
+include README.md
+include README.en.md
+include LICENSE
+include CHANGELOG.md
+include CONTRIBUTING.md
+include SECURITY.md
+include CODE_OF_CONDUCT.md
+recursive-include docs *.md *.png *.svg
+recursive-include examples *.py *.json *.md
+recursive-include tests *.py
+recursive-include assets *.svg *.png

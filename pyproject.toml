@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rua-lite"
+version = "0.1.0"
+description = "A small, safe, model-agnostic robot-use agent (RUA) harness."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "RUA Lite contributors" }]
+keywords = [
+  "robot-use-agent",
+  "robot-use-agent-harness",
+  "RUA",
+  "computer-use-agent",
+  "robotics",
+  "LLM",
+  "agent",
+  "ROS 2",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: System :: Hardware",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# The core has no third-party runtime dependencies. These are only for
+# contributors. The MCP server itself is implemented with the standard library;
+# no MCP SDK is needed to run it.
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+rualite = "rua_lite.cli:main"
+rua-lite = "rua_lite.cli:main"
+
+# NOTE: add [project.urls] once the public repository exists.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["rua_lite"]

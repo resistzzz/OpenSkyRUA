@@ -1,0 +1,376 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="RUA Lite" width="640">
+</p>
+
+<p align="center">
+  <b>让任何模型，通过同一道安全闸门，控制真实或仿真机器人。</b><br/>
+  一个轻量、离线可跑、可审计的开源 Robot-Use Agent（RUA）harness。
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB.svg" alt="Python 3.10+"></a>
+  <img src="https://img.shields.io/badge/runtime%20dependencies-0-2ea44f.svg" alt="Zero runtime dependencies">
+</p>
+
+<p align="center">
+  中文 · <a href="README.en.md">English</a> ·
+  <a href="docs/architecture.md">架构</a> ·
+  <a href="docs/safety.md">安全</a> ·
+  <a href="docs/mcp.md">MCP</a>
+</p>
+
+RUA（Robot-Use Agent）让机器人像 CUA 使用电脑一样被使用。**RUA Lite** 是一个刻意做小的
+harness：你用一句任务、一个机器人适配器和任意流式聊天模型，得到一个完整的
+`观察 → 规划 → 安全检查 → 执行 → 再观察` 闭环。
+
+它受 [Freefall](https://github.com/walidboulanouar/freefall) 的模型无关 CUA harness
+设计启发，并借用 [OpenRUA](https://github.com/terminalworld/OpenRUA) 的 robot-use-agent
+视角。它的取舍是：**不要代码工作区、不要容器编排、不要模型工具调用 API**，只保留一条
+可审计的动作通路。核心仅使用 Python 标准库（Python 3.10+），没有任何运行时依赖。
+
+![RUA Lite 离线演示：左边是任务开始时的仿真场景，右边是红色方块被放入投放区后的场景](assets/demo-before-after.png)
+
+## 60 秒上手
+
+不需要 API key，不需要联网，不需要安装第三方依赖：
+
+```bash
+python -m pip install -e .
+rualite demo
+rualite demo "Pick up the blue cube and place it in the drop zone."
+rualite demo --scene examples/worlds/warehouse.json
+```
+
+`rualite demo` 使用内置的脚本化规划器（不是语言模型）和平面仿真器，完整走一遍
+流式命令、安全闸门、夹爪、投放区和本地日志。核心输出像这样：
+
+```text
+[  0.11s] > move_to 0.4427 0.2214
+[  0.11s]   ok: moved to (0.443, 0.221)
+[  0.11s] > move_to 0.8 0.4
+[  0.11s]   ok: moved to (0.800, 0.400)
+[  0.11s] > gripper close
+[  0.11s]   ok: grasped red_cube
+[  0.14s] observation 1: robot at (0.80, 0.40), yaw 0.0°, gripper closed, holding red_cube
+[  0.14s] turn 2: planning
+...
+[  0.14s] done: Placed red cube in drop zone.
+...
+result: done
+summary: Placed red cube in drop zone.
+turns: 2  commands: 7  refused: 0  errors: 0
+```
+
+每次运行都会创建一个本地目录，包含逐事件 JSONL、相机帧、系统提示词和
+`summary.json`：
+
+```text
+runs/20261215-234337-pick-up-the-red-cube-and-place-it-in/
+├── task.txt
+├── system_prompt.txt
+├── events.jsonl
+├── summary.json
+└── frames/
+    ├── frame-0000.png
+    ├── frame-0001.png
+    └── frame-0002.png
+```
+
+用下面的命令查看可读的时间线、每个模型回合的延迟、每条命令的结果和安全闸门耗时：
+
+```bash
+rualite replay
+```
+
+## 接真实模型
+
+默认是 **dry-run**：模型会收到机器人说明、安全规则和当前观察，然后输出一行行命令；
+命令经过解析和安全检查，但**不会发给机器人**。确认预览后再加 `--live`。
+
+```bash
+# 先预览第一版计划
+export OPENAI_API_KEY=...
+rualite run "Pick up the red cube and place it in the drop zone." \
+  --provider openai:YOUR_MODEL
+
+# 确认后，让仿真器真正执行
+rualite run "Pick up the red cube and place it in the drop zone." \
+  --provider openai:YOUR_MODEL --live
+```
+
+用外部进程作为机器人桥接（内置仿真器也可以这样接）：
+
+```bash
+rualite doctor --robot-cmd "python examples/sim_bridge.py --no-render"
+rualite run "Pick up the red cube and place it in the drop zone." \
+  --provider demo --robot-cmd "python examples/sim_bridge.py --no-render" --live
+```
+
+接了 ROS 2 / Nav2 的机器人可以看 [docs/ros2.md](docs/ros2.md)，但请先阅读它的
+限制，**示例桥接并未在 CI 中用真实 ROS 2 环境验证**。真实硬件执行前必须先接好
+硬件急停，并从小步动作开始。
+
+模拟器也接受自定义场景 JSON 文件：
+
+```bash
+rualite demo --scene examples/worlds/warehouse.json
+```
+
+## 为什么是 RUA Lite
+
+- **0 个运行时依赖。** 解析、HTTP 流式请求、MCP stdio、仿真、PNG 相机渲染、事件日志
+  都只依赖 Python 标准库。装好就能在离线环境、CI 或边缘设备上跑。
+- **模型无关。** 只需要模型能流式输出文本。支持 OpenAI 兼容接口（OpenAI、
+  OpenRouter、Ollama、LM Studio、vLLM、任意兼容服务）、Anthropic、Gemini，以及
+  零网络、零 key 的离线 demo 规划器。不要求模型支持工具调用。
+- **一行一条命令，流式执行。** 模型一边写，harness 一边在完整换行到达后解析、检查并
+  执行当前行；不是等整段回复结束才动。
+- **确定性的安全闸门。** 每条机器人指令都在代码里按适配器声明的能力、步长、
+  旋转/等待上限、工作区和当前位姿检查。是否危险由代码决定，不交给语言模型判断。
+  适配器还可以声明哪些动作需要人工确认；确认永远不会放宽硬上限。
+- **内置离线仿真器和相机。** 俯视平面世界，无第三方图像库，支持 0.5 m 网格、工作区
+  边框、物体/区域标签和逐帧 PNG；自定义 JSON 场景可直接加载。
+- **明确的停止路径。** CLI 的 Ctrl+C（第一次请求停止，第二次立即退出）、
+  `--estop-file`、MCP 的 `rua_stop`，以及模型输出的 `stop` 行。异常结束时引擎还会
+  尽力向适配器发送一次 `stop`。这些都不能替代硬件急停，细节见
+  [安全模型](docs/safety.md)。
+- **外部机器人桥接。** 机器人驱动可以是一个独立进程，通过每行一个 JSON 对象的标准
+  输入/输出与 harness 通信；不限制语言，不需要把 ROS 或硬件 SDK 装进 harness。
+- **本地可审计。** 每次运行的模型输入输出、命令、闸门判决、动作结果、观察、耗时和
+  相机帧都存在本地 `runs/` 下；模型 API key 和常见凭据形状在日志与错误信息中会被
+  脱敏。
+- **为其他 agent 提供 MCP。** `rualite mcp` 把观察、执行、后台任务、状态查询和停止
+  作为 MCP 工具暴露给 Claude Code、Codex、Cursor 等支持 stdio MCP 的客户端。
+- **完整的离线开发路径。** `rualite demo`、`rualite replay` 和整个测试套件都不需要
+  网络、模型 key 或真实硬件。
+
+## 工作方式
+
+```mermaid
+flowchart LR
+    T[任务 / CLI / MCP] --> E[Engine]
+    E --> P[聊天模型提供方<br/>OpenAI-compatible / Anthropic / Gemini / demo]
+    P -->|逐行文本| C[行命令解析器]
+    C --> G[确定性安全闸门]
+    G -->|允许 / 已确认| A[RobotAdapter]
+    A --> R[机器人或仿真器]
+    R -->|观察| E
+    E --> L[RunRecorder<br/>JSONL + frames + summary]
+    L --> Y[rualite replay]
+```
+
+1. **观察。** 引擎调用 `robot.observe()`，得到 `pose`、夹爪状态、手持物体、适配器自定义
+   `state`，可能还有相机图像和一个文本视图。
+2. **规划。** 系统提示词告诉模型机器人规格、可用命令、各项上限和回复格式。模型每轮
+   输出一行行命令。
+3. **流式检查与执行。** 每个完整换行到达后立即解析该行。合法执行命令逐个通过
+   `SafetyGate`；live 模式下通过后立刻调用 `robot.act()`，并把最新位姿回填给下一条
+   命令的步长检查。
+4. **反馈。** 一行被拒绝、确认被拒绝、行格式错误或动作失败后，当前回复的剩余行全部
+   跳过。下一轮收到 `EXECUTION_REPORT` 和新的观察，再重新规划。
+5. **结束。** 模型调用 `done`、只说话不动作、或达到轮数/命令数/时间/连续问题预算时
+   结束。
+
+模式：
+
+- `rualite run` 和 `rualite mcp` 默认是 **dry-run**。命令会走过同一套解析和安全检查，
+  但不会调用执行器。dry-run 在第一个包含执行命令的模型回合后结束（除非该回合调用了
+  `done`），不会假装机器人状态已经改变。
+- 加 `--live` 才会真正向适配器发送通过检查的命令。
+- `rualite demo` 面向内置仿真器，使用 live 仿真执行；它没有人身或硬件风险，不需要
+  API key 或网络。
+
+更多内部细节见 [docs/architecture.md](docs/architecture.md)。
+
+## 命令语法
+
+| 命令 | 含义 |
+|---|---|
+| `move_to X Y` | 在工作平面内移动到绝对坐标（米）；每次不得超过 `limits.max_step_m` |
+| `rotate DEG` | 原地旋转相对角度（度，逆时针为正） |
+| `gripper open\|close` | 打开或闭合夹爪 |
+| `wait MS` | 等待毫秒 |
+| `home` | 回到适配器声明的原点 |
+| `stop` | 请求立即停止；live 模式下成功的 `stop` 会结束当前运行 |
+| `observe` | 请求一份新的观察（只读） |
+| `say "TEXT"` | 给人类显示一条短消息，不动机器人 |
+| `done "SUMMARY"` | 结束任务并给出总结 |
+
+解析器宽松地接受列表符号、编号、行内反引号、代码围栏、函数式写法
+（`move_to(0.5, 0.2)`）、智能引号和命令别名，例如 `move`、`turn`、`sleep`、
+`finish`。不认识的第一个词会被当作旁白忽略；已知命令但参数非法会成为
+`RejectedLine` 并停止当前回复的剩余部分。完整语法、别名和错误语义见
+[docs/command-grammar.md](docs/command-grammar.md)。
+
+```text
+move_to 0.4419 0.2209
+move_to 0.8 0.4
+gripper close
+```
+
+## 模型提供方
+
+```bash
+# 兼容 OpenAI 的任意服务
+rualite run "..." --provider openai-compatible:my-model --base-url http://127.0.0.1:8000/v1
+
+# OpenAI / Anthropic / Gemini / OpenRouter
+export OPENAI_API_KEY=...
+rualite run "..." --provider openai:YOUR_MODEL
+```
+
+| 提供方字符串 | 默认地址 | 读取的 key 环境变量 |
+|---|---|---|
+| `openai:MODEL` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
+| `openrouter:MODEL` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `anthropic:MODEL` | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` |
+| `gemini:MODEL` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` 或 `GOOGLE_API_KEY` |
+| `ollama:MODEL` | `http://127.0.0.1:11434/v1` | 可选 `OLLAMA_API_KEY` |
+| `lmstudio:MODEL` | `http://127.0.0.1:1234/v1` | 不需要 |
+| `vllm:MODEL` | `http://127.0.0.1:8000/v1` | 可选 `VLLM_API_KEY` |
+| `openai-compatible:MODEL` | `--base-url` 或 `RUA_LITE_BASE_URL` | 可选 `RUA_LITE_API_KEY` / `OPENAI_API_KEY` |
+| `demo` | 离线脚本化规划器 | 不需要 |
+
+每个提供方都是标准库 HTTP 客户端，使用 SSE 流式响应。可以用 `--api-key-env NAME`
+从别的环境变量读 key；用 `--http-timeout` 设置 HTTP 读超时；用 `--vision` 把最新
+相机帧附给支持视觉的模型。**不会自动重试**模型请求，因为重试可能重复执行命令。
+API key 在请求时从环境读取，不写入磁盘。完整说明见 [docs/providers.md](docs/providers.md)。
+
+## 安全
+
+RUA Lite 是给研究、原型和有人监督的机器人任务用的 harness，**不是认证过的安全系统**。
+碰撞、物体滑落、地图/定位误差、驱动故障都不可能靠一个模型输出解析器消除。机器人
+本身的安全控制器和物理急停永远应是最后一道防线。
+
+框架内置的防线：
+
+- **代码里的确定性检查。** 能力、步长、旋转/等待上限、工作区、位姿；缺失任何所需声明
+  都会拒绝命令。确认仅适用于适配器显式声明的动作，绝不放宽硬上限。
+- **默认 dry-run。** `run` 和 `mcp` 不加 `--live` 不会驱动执行器。
+- **人工确认。** 适配器可以用 `confirm_actions` 指定需要确认的动作。无交互终端或 MCP
+  会话默认拒绝这些动作；`--yes` 才会自动批准（仍然不能绕过硬上限）。
+- **停止路径。** CLI 第一次 Ctrl+C 请求优雅停止；`--estop-file PATH` 监听文件存在；
+  MCP `rua_stop`；模型输出 `stop`；异常结束时引擎尽力发送 `stop`。
+- **不要把观察当成指令。** 提示词明确把机器人观察视为不可信传感器数据。安全不依赖
+  模型是否遵守这一点。
+- **本地数据。** key 和常见凭据形状会从日志/错误中脱敏；没有遥测上传；图像只发给
+  你选择的模型提供方。
+
+已知边界：适配器调用是同步阻塞的，正在执行的长动作无法被另一个请求立刻抢占；
+`BridgeAdapter` 在阻塞等待时收不到新的 `stop` 请求。需要异步取消的硬件必须自己提供
+取消接口和硬件急停。完整威胁模型见 [docs/safety.md](docs/safety.md)。
+
+## 机器人适配器
+
+适配器只需实现 `describe`、`observe`、`act`、`close`。`describe` 返回 `RobotSpec`：
+能力和安全边界。声明了 `move_to` 就必须给 `max_step_m`、`workspace`，且观察里必须
+有 `pose`；否则安全闸门会 fail closed。更详细的字段见
+[docs/robot-adapters.md](docs/robot-adapters.md)。
+
+外部进程桥接协议（每行一个 JSON 对象）：
+
+```json
+{"id": 1, "method": "describe", "params": {}}
+{"id": 2, "method": "observe", "params": {}}
+{"id": 3, "method": "act", "params": {"command": "move_to", "args": {"x": 0.2, "y": 0.0}}}
+```
+
+成功回复 `{"id": N, "result": ...}`；失败回复 `{"id": N, "error": "..."}`。stdout 只写
+协议，日志写 stderr。`examples/sim_bridge.py` 是完整的参考实现。 
+
+```bash
+rualite doctor --robot-cmd "python examples/sim_bridge.py --no-render"
+```
+
+ROS 2 / Nav2 的示例桥接在 [examples/ros2_bridge.py](examples/ros2_bridge.py)，说明和
+已知限制见 [docs/ros2.md](docs/ros2.md)。
+
+## 给其他 agent 用：MCP
+
+`rualite mcp` 通过 stdio 提供 MCP 工具，复用同一个安全闸门和引擎：
+
+```bash
+claude mcp add rua-lite -- rualite mcp --scene tabletop
+```
+
+- `rua_observe`：获取机器人规格、最新观察和相机图像。
+- `rua_act`：按行执行命令，返回每行结果和新的观察；默认 dry-run。
+- `rua_run_task`：用启动服务器时配置的模型运行一个后台任务，立即返回任务 id。
+- `rua_task_status` / `rua_tasks`：查询任务状态或列表。
+- `rua_stop`：请求停止正在运行的任务；live 且空闲时向机器人发送 `stop`。
+
+服务器始终通过 stdio 通信，日志只写 stderr；默认 dry-run，`--live` 才允许驱动执行器。
+Codex、Cursor 等客户端的配置示例、工具参数、并发和停止语义见 [docs/mcp.md](docs/mcp.md)。
+本仓库用手写协议测试和官方 Python MCP SDK 2.3.0 都做过验证。
+
+## 遥测、回放和隐私
+
+- 每次运行：`events.jsonl`（模型请求/响应、每行命令、闸门、动作、观察、耗时）、
+  `summary.json`、`system_prompt.txt`、`task.txt`、`frames/`。
+- `rualite replay`：打印模型回合表、机器人命令时间线、各项时钟和最终观察。
+- 提供方 key 和常见凭据形状会在写入前脱敏；不自动上传任何数据。模拟器和 demo 规划器
+  完全离线。
+- 事件日志是应用日志，不是防篡改审计记录。详情见 [docs/telemetry.md](docs/telemetry.md)。
+
+## 和 Freefall、OpenRUA 的关系
+
+| | RUA Lite | Freefall | OpenRUA |
+|---|---|---|---|
+| 领域 | 动作级 Robot-Use Agent harness | macOS 上的 CUA harness（屏幕 + 语音） | 让 coding agent 通过 ROS 2 使用机器人 |
+| 模型接口 | 固定行命令语法 + 流式文本 | 屏幕/语音 + 多提供方，含实时/计算机使用模型 | 原生 coding agent（Claude Code、Codex 等） |
+| 运行时 | 单进程、纯标准库 | Python brain + Swift macOS app | Docker 环境、ROS 2、沙箱和 benchmark |
+| 安全思路 | 确定性闸门 + dry-run + 仿真 + 确认 | 安全闸门 + 模式 + macOS 权限 | 沙箱/容器、环境与人工设置流程 |
+| 擅长 | 小型任务、教学、原型、自定义机器人 | macOS 桌面自动化 | 长时程机器人项目、复杂环境、benchmark |
+
+这些项目是**互补**的，不是直接替代：RUA Lite 不提供代码工作区和容器编排；它用固定命令
+语法换取很小的攻击面与审计性。设计思想受上述项目启发，但本仓库不包含它们的代码，也
+与其维护者无隶属关系。对比仅描述撰写时的公开定位，详见各项目自己的文档。
+
+## 限制
+
+- 只支持平面动作词汇（`move_to`、`rotate`、`gripper` 等）；没有代码生成、技能库、
+  3D 抓取、力控或运动学规划。
+- 仿真器是确定性的运动学世界：无碰撞、无动力学。不要把它当作物理真实性测试平台。
+- `--yes` 会预先批准所有被适配器标记为需要确认的动作；只在受控环境使用。
+- 同步动作不可抢占；桥接进程阻塞期间的 `stop` 无法到达。硬件急停仍是必要的。
+- 观察图像只发送最新一份；视觉模型会收到可选的相机帧，但文本提示词里不会出现历史
+  图像。
+- ROS 2 示例需要真实的 ROS 2 / Nav2 环境才能运行，CI 只做静态检查。
+- 不是安全认证、医疗或工业控制系统。
+
+路线图（探索性问题，不是承诺）包括：更丰富的仿真任务、可声明的安全策略文件、
+取消/超时感知的桥接、更多机器人适配器和 benchmark 支持。
+
+## 文档
+
+- [架构](docs/architecture.md) — 组件、回合生命周期、事件与模式
+- [命令语法](docs/command-grammar.md) — 语法、别名、流式解析与错误语义
+- [机器人适配器与桥接协议](docs/robot-adapters.md) — Python 接口、`RobotSpec`、JSONL 协议
+- [安全模型](docs/safety.md) — 检查规则、确认、停止与威胁模型
+- [模型提供方](docs/providers.md) — 提供方、key、流式细节和排错
+- [MCP](docs/mcp.md) — 客户端配置、工具和协议行为
+- [ROS 2 示例](docs/ros2.md) — Nav2 桥接的用法和限制
+- [遥测与回放](docs/telemetry.md) — 运行目录、事件、计时和隐私
+- 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md) · 安全漏洞：[SECURITY.md](SECURITY.md)
+
+## 开发与测试
+
+```bash
+python -m pip install -e ".[dev]"
+python -m unittest discover -s tests -t . -v
+python -m ruff check src tests examples
+```
+
+测试完全离线：不联网、不驱动真实输入或硬件。CI 在 Linux、Windows 和 macOS 上覆盖
+Python 3.10、3.12、3.13，运行同一套测试。GitHub Actions 定义见
+[.github/workflows/ci.yml](.github/workflows/ci.yml)。
+
+## 许可与致谢
+
+RUA Lite 使用 MIT 许可证，见 [LICENSE](LICENSE)。
+
+感谢 [Freefall](https://github.com/walidboulanouar/freefall) 展示了一个以流式命令、
+安全闸门和模型无关适配器为核心的 CUA harness；感谢
+[OpenRUA](https://github.com/terminalworld/OpenRUA) 推动并明确了 robot-use agent
+这一方向。两者均为独立维护的开源项目，具体许可见各自仓库。

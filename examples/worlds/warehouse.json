@@ -1,0 +1,47 @@
+{
+  "id": "warehouse",
+  "title": "Warehouse transfer",
+  "description": "A custom example world: start at the left aisle, move the red crate to the shipping zone.",
+  "default_task": "Pick up the red crate and place it in the shipping zone.",
+  "robot": {
+    "name": "sim://warehouse",
+    "start": {"x": -1.8, "y": 0.0, "yaw_deg": 0.0},
+    "home": {"x": -1.8, "y": 0.0, "yaw_deg": 0.0},
+    "radius_m": 0.16
+  },
+  "workspace": {"x": [-2.4, 2.4], "y": [-1.4, 1.4]},
+  "limits": {"max_step_m": 0.6, "max_rotate_deg": 180.0, "max_wait_ms": 5000},
+  "speed_mps": 0.8,
+  "rotate_dps": 100.0,
+  "grab_margin_m": 0.05,
+  "objects": [
+    {
+      "id": "red_crate",
+      "label": "red crate",
+      "x": -0.8,
+      "y": 0.8,
+      "radius": 0.11,
+      "color": "#c2410c",
+      "movable": true
+    },
+    {
+      "id": "blue_crate",
+      "label": "blue crate",
+      "x": -0.7,
+      "y": -0.8,
+      "radius": 0.11,
+      "color": "#2563eb",
+      "movable": true
+    }
+  ],
+  "zones": [
+    {
+      "id": "shipping_zone",
+      "label": "shipping zone",
+      "x": 1.8,
+      "y": 0.0,
+      "radius": 0.3,
+      "color": "#15803d"
+    }
+  ]
+}

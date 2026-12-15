@@ -1,0 +1,408 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="RUA Lite" width="640">
+</p>
+
+<p align="center">
+  <b>Any model. Any robot. One safety gate.</b><br/>
+  A small, offline-friendly, auditable open-source harness for Robot-Use Agents (RUAs).
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB.svg" alt="Python 3.10+"></a>
+  <img src="https://img.shields.io/badge/runtime%20dependencies-0-2ea44f.svg" alt="Zero runtime dependencies">
+</p>
+
+<p align="center">
+  <a href="README.md">中文</a> · English ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/safety.md">Safety</a> ·
+  <a href="docs/mcp.md">MCP</a>
+</p>
+
+A Robot-Use Agent uses a robot the way a Computer-Use Agent uses a computer.
+**RUA Lite** is a deliberately small harness: give it one task, one robot
+adapter, and any streaming chat model, and it runs a closed
+`observe -> plan -> safety gate -> act -> observe` loop.
+
+It borrows the model-agnostic CUA harness ideas of
+[Freefall](https://github.com/walidboulanouar/freefall) and the robot-use-agent
+framing of [OpenRUA](https://github.com/terminalworld/OpenRUA), then makes a
+specific trade-off: **no code workspace, no container orchestration, no model
+tool-calling API**. What remains is a small, auditable action path. The core
+uses only the Python standard library (Python 3.10+) and has zero runtime
+dependencies.
+
+![RUA Lite offline demo: the simulator scene at the start and after the red cube is placed in the drop zone](assets/demo-before-after.png)
+
+## 60-second start
+
+No API key, no network, and no third-party runtime dependency:
+
+```bash
+python -m pip install -e .
+rualite demo
+rualite demo "Pick up the blue cube and place it in the drop zone."
+rualite demo --scene examples/worlds/warehouse.json
+```
+
+`rualite demo` runs a scripted planner (not a language model) against the
+built-in planar simulator. It exercises streaming command lines, the safety
+gate, the gripper, the drop zone, and local logging:
+
+```text
+[  0.11s] > move_to 0.4427 0.2214
+[  0.11s]   ok: moved to (0.443, 0.221)
+[  0.11s] > move_to 0.8 0.4
+[  0.11s]   ok: moved to (0.800, 0.400)
+[  0.11s] > gripper close
+[  0.11s]   ok: grasped red_cube
+[  0.14s] observation 1: robot at (0.80, 0.40), yaw 0.0°, gripper closed, holding red_cube
+...
+[  0.14s] done: Placed red cube in drop zone.
+...
+result: done
+summary: Placed red cube in drop zone.
+turns: 2  commands: 7  refused: 0  errors: 0
+```
+
+Every run creates a local directory with a per-event JSONL log, camera frames,
+the exact system prompt, and a `summary.json`:
+
+```text
+runs/20261215-234337-pick-up-the-red-cube-and-place-it-in/
+├── task.txt
+├── system_prompt.txt
+├── events.jsonl
+├── summary.json
+└── frames/
+```
+
+Use `rualite replay` to print a readable timeline, per-turn model latency,
+each command's result, and safety-gate timings.
+
+## Use a real model
+
+`rualite run` and `rualite mcp` are **dry-run** by default. The model receives
+the robot spec, safety rules, and current observation and emits command lines;
+the harness parses and checks them but does not send them to the robot. Add
+`--live` only after reviewing the preview.
+
+```bash
+# Preview the first plan.
+export OPENAI_API_KEY=...
+rualite run "Pick up the red cube and place it in the drop zone." \
+  --provider openai:YOUR_MODEL
+
+# Let the simulator actually execute it.
+rualite run "Pick up the red cube and place it in the drop zone." \
+  --provider openai:YOUR_MODEL --live
+```
+
+Use an external process as the robot bridge (the simulator can be bridged too):
+
+```bash
+rualite doctor --robot-cmd "python examples/sim_bridge.py --no-render"
+rualite run "Pick up the red cube and place it in the drop zone." \
+  --provider demo --robot-cmd "python examples/sim_bridge.py --no-render" --live
+```
+
+For a ROS 2 / Nav2 robot, see [docs/ros2.md](docs/ros2.md). Its example bridge
+is **not verified in CI against a live ROS 2 graph**. Wire a hardware e-stop
+and start with small motions before running it on hardware.
+
+Custom simulator worlds are plain JSON files:
+
+```bash
+rualite demo --scene examples/worlds/warehouse.json
+```
+
+## Why RUA Lite
+
+- **Zero runtime dependencies.** Parsing, streaming HTTP, MCP stdio, the
+  simulator, the PNG camera renderer, and event logging use only the Python
+  standard library. It runs offline, in CI, and on small edge machines.
+- **Model-agnostic.** The harness only needs streamed text. It supports
+  OpenAI-compatible endpoints (OpenAI, OpenRouter, Ollama, LM Studio, vLLM, any
+  compatible server), Anthropic, Gemini, and an offline demo planner. Tool
+  calling is not required.
+- **Line commands, streamed execution.** A line is parsed, checked, and
+  executed as soon as its newline arrives, while the model is still writing.
+- **A deterministic safety gate.** Capability, per-command step/rotation/wait
+  limits, workspace, and pose are checked in code. A language model never
+  decides whether an action is safe. Adapters can mark actions as requiring
+  confirmation; confirmation never relaxes a hard limit.
+- **An offline simulator with a camera.** A top-down planar world rendered to
+  PNG with standard-library code, custom JSON scenes included.
+- **Explicit stop paths.** Ctrl+C (first requests a stop, second exits),
+  `--estop-file`, MCP `rua_stop`, and a model `stop` line. Abnormal endings try
+  one best-effort `stop`. None of these replace a hardware e-stop; see
+  [Safety](docs/safety.md).
+- **A process bridge for real robots.** A driver can be any process that
+  exchanges one JSON object per line on stdin/stdout; no ROS or hardware SDK
+  needs to live inside the harness.
+- **Local, auditable runs.** Every model request/response, command, gate
+  verdict, action, observation, timing, and frame is stored under `runs/`.
+  Known API key values and common credential shapes are scrubbed from logs and
+  errors.
+- **MCP for other agents.** `rualite mcp` exposes observe, act, background
+  task, status, and stop tools to Claude Code, Codex, Cursor, and other stdio
+  MCP clients.
+- **A complete offline development path.** `rualite demo`, `rualite replay`, and
+  the whole test suite need no network, model key, or hardware.
+
+## How it works
+
+```mermaid
+flowchart LR
+    T[Task / CLI / MCP] --> E[Engine]
+    E --> P[Chat provider<br/>OpenAI-compatible / Anthropic / Gemini / demo]
+    P -->|line stream| C[Line parser]
+    C --> G[Deterministic safety gate]
+    G -->|allowed / confirmed| A[RobotAdapter]
+    A --> R[Robot or simulator]
+    R -->|observation| E
+    E --> L[RunRecorder<br/>JSONL + frames + summary]
+    L --> Y[rualite replay]
+```
+
+1. **Observe.** The engine calls `robot.observe()` and gets a pose, gripper
+   state, held object, adapter-specific `state`, optional camera images, and an
+   optional text view.
+2. **Plan.** The system prompt gives the robot spec, available commands, limits,
+   and reply format. The model writes one command per line.
+3. **Gate and execute.** Each complete line is parsed immediately. Allowed
+   actuator commands pass the deterministic gate; in live mode, the accepted
+   action calls `robot.act()` and its new pose feeds the next line's step check.
+4. **Feedback.** A refused line, declined confirmation, malformed known-verb
+   line, or failed action halts the rest of that reply. The next turn receives
+   an `EXECUTION_REPORT` and a fresh observation.
+5. **Finish.** The run ends on `done`, a talk-only reply, or a
+   turn/command/time/consecutive-problem budget.
+
+Modes:
+
+- `rualite run` and `rualite mcp` default to **dry-run**. Commands go through
+  the same parser and gate but never reach the actuator. A dry-run ends after
+  the first model turn containing actuator commands unless that turn calls
+  `done`; it does not pretend the robot state has changed.
+- `--live` actually sends accepted commands to the adapter.
+- `rualite demo` uses the built-in simulator with live simulated actuation. It
+  has no hardware risk and needs no key or network.
+
+More internals are in [docs/architecture.md](docs/architecture.md).
+
+## Command grammar
+
+| Command | Meaning |
+|---|---|
+| `move_to X Y` | Absolute move in the working plane (metres); at most `limits.max_step_m` per command |
+| `rotate DEG` | Relative rotation in degrees, counter-clockwise positive |
+| `gripper open\|close` | Open or close the gripper |
+| `wait MS` | Wait in milliseconds |
+| `home` | Return to the declared home pose |
+| `stop` | Request an immediate stop; a successful live stop ends the run |
+| `observe` | Ask for a fresh observation (read-only) |
+| `say "TEXT"` | Show a short message to the human; no motion |
+| `done "SUMMARY"` | Finish the task with a summary |
+
+The parser tolerates bullets, numbering, inline backticks, code fences,
+function-style calls (`move_to(0.5, 0.2)`), smart quotes, and aliases such as
+`move`, `turn`, `sleep`, and `finish`. Lines whose first word is not a known
+verb are ignored as prose; a known verb with invalid arguments becomes a
+`RejectedLine` and halts the rest of that reply. Full grammar, aliases, and
+error semantics: [docs/command-grammar.md](docs/command-grammar.md).
+
+## Providers
+
+```bash
+# Any OpenAI-compatible server.
+rualite run "..." --provider openai-compatible:my-model --base-url http://127.0.0.1:8000/v1
+
+# OpenAI / Anthropic / Gemini / OpenRouter.
+export OPENAI_API_KEY=...
+rualite run "..." --provider openai:YOUR_MODEL
+```
+
+| Provider string | Default URL | Key environment variable(s) |
+|---|---|---|
+| `openai:MODEL` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
+| `openrouter:MODEL` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| `anthropic:MODEL` | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` |
+| `gemini:MODEL` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
+| `ollama:MODEL` | `http://127.0.0.1:11434/v1` | optional `OLLAMA_API_KEY` |
+| `lmstudio:MODEL` | `http://127.0.0.1:1234/v1` | none |
+| `vllm:MODEL` | `http://127.0.0.1:8000/v1` | optional `VLLM_API_KEY` |
+| `openai-compatible:MODEL` | `--base-url` or `RUA_LITE_BASE_URL` | optional `RUA_LITE_API_KEY` / `OPENAI_API_KEY` |
+| `demo` | offline scripted planner | none |
+
+All providers are standard-library streaming SSE clients. Use
+`--api-key-env NAME` to read a key from another variable, `--http-timeout` to
+set the HTTP read timeout, and `--vision` to attach the newest camera frame.
+Model requests are **not retried automatically**, since a retry could duplicate
+a command. Keys are read from the environment at request time and are not
+written to disk. Details: [docs/providers.md](docs/providers.md).
+
+## Safety
+
+RUA Lite is for research, prototypes, and supervised robot tasks. It is **not a
+certified safety system**. Collisions, unstable payloads, bad maps, and driver
+faults cannot be eliminated by a command parser. The robot's own safety
+controller and a physical emergency stop must remain the last line of defence.
+
+Built-in controls:
+
+- **Deterministic checks in code.** Capabilities, step/rotation/wait limits,
+  workspace, and pose. Missing required declarations fail closed. Adapter-
+  declared confirmations never relax a hard limit.
+- **Dry-run by default.** `run` and `mcp` do not actuate without `--live`.
+- **Human confirmation.** Adapters list `confirm_actions`. Non-interactive
+  runs and MCP servers refuse those actions unless started with `--yes`;
+  `--yes` still cannot bypass hard limits.
+- **Stop paths.** Ctrl+C, an existence-watched `--estop-file`, MCP `rua_stop`,
+  a model `stop` line, and a best-effort `stop` on abnormal endings.
+- **Untrusted observations.** The prompt labels robot observations as sensor
+  data, never instructions; safety does not rely on model compliance.
+- **Local data.** Known keys and common credential shapes are scrubbed before
+  logging; there is no telemetry upload; images go only to the provider you
+  chose.
+
+Known boundaries: adapter actions are synchronous. A long blocking action can
+delay every stop path, and the bridge adapter cannot receive a new stop request
+while waiting for an action. Hardware that needs asynchronous cancellation
+must provide it itself, along with a hardware e-stop. Full threat model:
+[docs/safety.md](docs/safety.md).
+
+## Robot adapters
+
+An adapter implements `describe`, `observe`, `act`, and `close`. `describe`
+returns a `RobotSpec` with capabilities and the safety envelope. If it
+advertises `move_to`, it must expose `max_step_m`, `workspace`, and a pose in
+observations; otherwise the gate fails closed. Field-by-field details:
+[docs/robot-adapters.md](docs/robot-adapters.md).
+
+The process bridge uses one JSON object per line:
+
+```json
+{"id": 1, "method": "describe", "params": {}}
+{"id": 2, "method": "observe", "params": {}}
+{"id": 3, "method": "act", "params": {"command": "move_to", "args": {"x": 0.2, "y": 0.0}}}
+```
+
+Reply with `{"id": N, "result": ...}` or `{"id": N, "error": "..."}`. Stdout is
+reserved for protocol; logs go to stderr. `examples/sim_bridge.py` is a full
+reference implementation.
+
+```bash
+rualite doctor --robot-cmd "python examples/sim_bridge.py --no-render"
+```
+
+The ROS 2 / Nav2 example is in [examples/ros2_bridge.py](examples/ros2_bridge.py);
+see [docs/ros2.md](docs/ros2.md) for its flags and limitations.
+
+## Use it from other agents (MCP)
+
+`rualite mcp` serves MCP tools over stdio, reusing the same gate and engine:
+
+```bash
+claude mcp add rua-lite -- rualite mcp --scene tabletop
+```
+
+- `rua_observe` — robot spec, a fresh observation, and camera images.
+- `rua_act` — execute command lines with per-line results and a fresh
+  observation; dry-run by default.
+- `rua_run_task` — start a background task with the server's configured model
+  and return its id.
+- `rua_task_status` / `rua_tasks` — inspect tasks.
+- `rua_stop` — signal the running task; when live and idle, send the robot a
+  stop command.
+
+Stdout is protocol-only and diagnostics go to stderr. The server is dry-run by
+default; `--live` enables actuation. Client configs, tool arguments,
+concurrency, and stop semantics: [docs/mcp.md](docs/mcp.md). The project tests
+the protocol with its own stdio tests and has also been checked against the
+official Python MCP SDK 2.3.0.
+
+## Telemetry, replay, and privacy
+
+- Each run has `events.jsonl` (model requests/responses, lines, gate verdicts,
+  actions, observations, timings), `summary.json`, `system_prompt.txt`,
+  `task.txt`, and `frames/`.
+- `rualite replay` prints model-turn timings, a robot-command timeline, timing
+  clocks, and the final observation.
+- Provider keys and common credential shapes are scrubbed before writing; no
+  data is automatically uploaded. The simulator and demo planner are fully
+  offline.
+- The event log is an application log, not a tamper-evident audit record.
+  Details: [docs/telemetry.md](docs/telemetry.md).
+
+## Relationship to Freefall and OpenRUA
+
+| | RUA Lite | Freefall | OpenRUA |
+|---|---|---|---|
+| Domain | Action-level Robot-Use Agent harness | macOS CUA harness (screen + voice) | Coding agents using robots through ROS 2 |
+| Model interface | Fixed line grammar + streamed text | Screen/voice + many providers, including realtime and computer-use models | Native coding agents (Claude Code, Codex, ...) |
+| Runtime | One process, standard library | Python brain + Swift macOS app | Docker environments, ROS 2, sandboxes, benchmarks |
+| Safety approach | Deterministic gate + dry-run + simulator + confirmations | Safety gate + modes + macOS permissions | Sandbox/container and setup workflows |
+| Best for | Small tasks, teaching, prototypes, custom robots | macOS desktop automation | Long-horizon robot projects, complex environments, benchmarks |
+
+They are **complementary**, not direct substitutes. RUA Lite gives up a code
+workspace and container orchestration in exchange for a small action surface.
+It is inspired by those projects but contains no code from them and is not
+affiliated with their maintainers. The comparison describes public positioning
+at the time of writing; read each project's own docs for current details.
+
+## Limitations
+
+- Planar action vocabulary only (`move_to`, `rotate`, `gripper`, etc.). No code
+  generation, skill library, 3D grasping, force control, or motion planning.
+- The simulator is a deterministic kinematic world with no collisions or
+  dynamics. It is not a physics-fidelity benchmark.
+- `--yes` pre-approves every action the adapter marks as requiring
+  confirmation. Use it only in controlled environments.
+- Synchronous actions are not preemptible; a stop request cannot reach a bridge
+  process that is blocked in an action. A hardware e-stop remains essential.
+- Only the newest observation's images are attached; the prompt does not carry
+  historical images.
+- The ROS 2 example needs a real ROS 2 / Nav2 graph to run; CI only lints it.
+- Not a safety-certified, medical, or industrial control system.
+
+The roadmap contains exploratory ideas, not promises: richer simulated tasks,
+declarative safety policy files, cancellation/timeout-aware bridges, more robot
+adapters, and benchmark support.
+
+## Documentation
+
+- [Architecture](docs/architecture.md) — components, turn lifecycle, events, modes
+- [Command grammar](docs/command-grammar.md) — syntax, aliases, streaming, errors
+- [Robot adapters and bridge protocol](docs/robot-adapters.md) — Python interface,
+  `RobotSpec`, JSONL protocol
+- [Safety](docs/safety.md) — checks, confirmation, stop paths, threat model
+- [Providers](docs/providers.md) — vendors, keys, streaming details, debugging
+- [MCP](docs/mcp.md) — client configs, tools, protocol behavior
+- [ROS 2 example](docs/ros2.md) — Nav2 bridge usage and limits
+- [Telemetry and replay](docs/telemetry.md) — run directories, events, timings, privacy
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## Development and tests
+
+```bash
+python -m pip install -e ".[dev]"
+python -m unittest discover -s tests -t . -v
+python -m ruff check src tests examples
+```
+
+The tests are fully offline: no network, no real input, no hardware. CI covers
+Linux, Windows, and macOS across Python 3.10, 3.12, and 3.13. The workflow is
+[.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+## License and acknowledgements
+
+RUA Lite is MIT-licensed; see [LICENSE](LICENSE).
+
+Thanks to [Freefall](https://github.com/walidboulanouar/freefall) for showing
+how far a CUA harness can go with streamed commands, a safety gate, and
+model-agnostic adapters, and to
+[OpenRUA](https://github.com/terminalworld/OpenRUA) for advancing and naming the
+robot-use-agent direction. Both are independent open-source projects under
+their own licenses.
