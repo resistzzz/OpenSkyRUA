@@ -121,15 +121,20 @@ rualite demo --scene examples/worlds/warehouse.json
 
 [benchmarks/libero](benchmarks/libero/README.md) 用 [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO)
 的真实环境和任务定义验证这条 harness：同一套引擎、安全闸门、流式命令和模型提供方接口，
-由模型规划，由 LIBERO 适配器执行高层抓放技能。示例使用 DeepSeek-V4.1-Flash
-（API 模型 id `deepseek-flash`）在 `libero_object` 的 6 个选定任务（task 0/1/5/6/8/9，
-固定初始状态 0）上 **6/6** 达到 LIBERO 的 `task_success`；完整报告见
-[results JSON](benchmarks/libero/results/libero_object-0-1-5-6-8-9-deepseek-v4.1-flash.json)，
-安装与运行方式见[集成说明](benchmarks/libero/README.md)。
+由模型规划，由 LIBERO 适配器执行高层抓放技能。扩展评估覆盖 `libero_object` 全部 10 个任务 ×
+3 个固定初始状态（30 case），并用离线脚本规划器作同技能层对照。DeepSeek-V4.1-Flash
+（API 模型 id `deepseek-flash`）与脚本对照均为 **27/30（90.0%，95% Wilson CI
+74.4%–96.5%）**，逐 case 成败完全一致；3 个共同失败来自当前抓放技能的释放层，而不是模型
+规划或引擎错误。DeepSeek 共消耗 574,090 tokens，平均 engine 时间 6.52s/case；
+60 个 episode 中无基础设施错误、0 次安全闸门拒绝。完整分析、逐任务表和原始报告见
+[评估报告](benchmarks/libero/results/evaluation.md)，图见
+[evaluation-overview.png](benchmarks/libero/results/evaluation-overview.png)、
+[demo GIF](benchmarks/libero/results/demo.gif) 和
+[分镜图](benchmarks/libero/results/demo-storyboard.png)。
 
-![LIBERO-Object 任务：alphabet soup 从桌面被放入篮子](benchmarks/libero/results/alphabet_soup_before_after.png)
+![LIBERO 30 case 评估总览：任务成功、时间分布、逐案例结果与成本散点](benchmarks/libero/results/evaluation-overview.png)
 
-这是对 harness 的演示性验证，不是排行榜结果：对象/区域坐标来自仿真观察（特权状态），
+这不是排行榜结果：对象/区域坐标来自仿真观察（特权状态），
 `move_to` / `gripper close` / `gripper open` 是高层抓放技能，只覆盖简单单目标的
 `In`/`On` 任务。核心包仍是零依赖，LIBERO 的运行时依赖只用于这个可选示例。
 
@@ -159,8 +164,8 @@ rualite demo --scene examples/worlds/warehouse.json
 - **为其他 agent 提供 MCP。** `rualite mcp` 把观察、执行、后台任务、状态查询和停止
   作为 MCP 工具暴露给 Claude Code、Codex、Cursor 等支持 stdio MCP 的客户端。
 - **可选的 LIBERO 仿真验证。** [benchmarks/libero](benchmarks/libero/README.md) 在
-  真实 LIBERO 环境中用高层抓放技能运行选定的 LIBERO-Object 任务；同一套引擎、安全闸门
-  和模型接口，不向核心增加依赖。
+  真实 LIBERO 环境中用高层抓放技能运行 LIBERO-Object 任务，含多初始状态、脚本对照和
+  Harness 指标；同一套引擎、安全闸门和模型接口，不向核心增加依赖。
 - **完整的离线开发路径。** `rualite demo`、`rualite replay` 和整个离线测试套件都不需要
   网络、模型 key 或真实硬件。
 

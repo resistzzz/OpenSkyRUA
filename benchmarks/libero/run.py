@@ -86,8 +86,11 @@ def prepare_libero(libero_root: Path, mujoco_gl: str | None) -> None:
         os.environ.setdefault("MUJOCO_GL", "osmesa")
 
 
-def parse_task_ids(value: str, count: int) -> list[int]:
+def _parse_selection(value: str, count: int | None, label: str) -> list[int]:
+    """Parse ``0,1,2-4`` (and ``all`` when a count is known) into unique ids."""
     if value.strip().lower() == "all":
+        if count is None:
+            raise SystemExit(f"{label} 'all' is not supported for this option; use explicit ids")
         return list(range(count))
     ids: list[int] = []
     for part in value.split(","):
@@ -95,16 +98,30 @@ def parse_task_ids(value: str, count: int) -> list[int]:
         if not part:
             continue
         try:
-            number = int(part)
+            if "-" in part:
+                start_text, end_text = part.split("-", 1)
+                start, end = int(start_text), int(end_text)
+                if start > end:
+                    raise ValueError("range start is greater than end")
+                numbers = range(start, end + 1)
+            else:
+                numbers = range(int(part), int(part) + 1)
         except ValueError as exc:
-            raise SystemExit(f"task id {part!r} is not an integer") from exc
-        if not 0 <= number < count:
-            raise SystemExit(f"task id {number} is out of range 0..{count - 1}")
-        if number not in ids:
-            ids.append(number)
+            raise SystemExit(f"{label} {part!r} is not an integer or integer range") from exc
+        for number in numbers:
+            if number < 0:
+                raise SystemExit(f"{label} {number} must be non-negative")
+            if count is not None and not 0 <= number < count:
+                raise SystemExit(f"{label} {number} is out of range 0..{count - 1}")
+            if number not in ids:
+                ids.append(number)
     if not ids:
-        raise SystemExit("no task ids were selected")
+        raise SystemExit(f"no {label}s were selected")
     return ids
+
+
+def parse_task_ids(value: str, count: int) -> list[int]:
+    return _parse_selection(value, count, "task id")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -113,15 +130,21 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "examples:\n"
-            "  python benchmarks/libero/run.py --suite libero_object --tasks 0,1,5 \\\n"
+            "  python benchmarks/libero/run.py --suite libero_object --tasks all --init-state 0-2 \\\n"
             "      --provider deepseek:deepseek-flash --report benchmarks/libero/results/deepseek.json\n"
             "  python benchmarks/libero/run.py --list-tasks --suite libero_object\n"
             "  python benchmarks/libero/run.py --suite libero_object --tasks 0 --provider openai:YOUR_MODEL\n"
         ),
     )
     parser.add_argument("--suite", default="libero_object", help="LIBERO suite key (e.g. libero_object, libero_spatial)")
-    parser.add_argument("--tasks", default=DEFAULT_TASKS, help="comma-separated task ids, or 'all' (default: 0)")
-    parser.add_argument("--init-state", type=int, default=0, help="index of the task's official fixed initial state")
+    parser.add_argument("--tasks", default=DEFAULT_TASKS, help="comma-separated task ids, ranges, or 'all' (default: 0)")
+    parser.add_argument(
+        "--init-state",
+        "--init-states",
+        dest="init_state",
+        default="0",
+        help="fixed initial-state index/indices from the task's init file, e.g. 0 or 0,1,2 or 0-2 (default: 0)",
+    )
     parser.add_argument("--env-seed", type=int, default=0, help="seed passed to env.seed before applying the init state")
     parser.add_argument("--list-tasks", action="store_true", help="print the suite's task ids/languages and exit")
     parser.add_argument("--libero-root", default=os.environ.get("LIBERO_ROOT", str(Path.home() / "rua-bench" / "LIBERO")))
@@ -139,14 +162,22 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-render", action="store_true", help="do not render agentview frames")
     parser.add_argument("--runs-dir", default=str(DEFAULT_RUNS_DIR), help="directory for RUA Lite run logs")
     parser.add_argument("--no-run-log", action="store_true", help="do not create run logs")
-    parser.add_argument("--report", default=None, help="write a JSON report with per-task results here")
+    parser.add_argument("--report", default=None, help="write a JSON report with per-case results here")
+    parser.add_argument(
+        "--no-markdown-report",
+        action="store_true",
+        help="do not write the human-readable sidecar next to --report",
+    )
     return parser
 
 
 # -- per-task execution ------------------------------------------------------
-def _printer(task_id: int, started: float):
+def _printer(task_id: int, init_state_id: int, started: float):
     def printer(message: str) -> None:
-        print(f"    [task {task_id} {time.monotonic() - started:6.2f}s] {message}", flush=True)
+        print(
+            f"    [task {task_id} state {init_state_id} {time.monotonic() - started:6.2f}s] {message}",
+            flush=True,
+        )
 
     return printer
 
@@ -160,57 +191,6 @@ def _display_run_dir(value: str | None) -> str | None:
         return path.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
     except ValueError:
         return path.name
-
-
-def _collect_trace(run_dir: str | None) -> list[dict[str, Any]]:
-    """Collect actuator commands and their results from a run's event log.
-
-    ``observe`` lines are omitted here; the full turn text stays in
-    ``events.jsonl``. This is a compact, report-friendly plan trace.
-    """
-    if not run_dir:
-        return []
-    events_path = Path(run_dir) / "events.jsonl"
-    if not events_path.is_file():
-        return []
-    trace: list[dict[str, Any]] = []
-    try:
-        lines = events_path.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return []
-    for line in lines:
-        if not line.strip():
-            continue
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        kind = event.get("event")
-        if kind == "turn_end":
-            for item in event.get("commands") or []:
-                if not isinstance(item, (list, tuple)) or len(item) < 3:
-                    continue
-                status, command, message = (str(item[0]), str(item[1]), str(item[2]))
-                if command.strip().lower().startswith("observe"):
-                    continue
-                trace.append(
-                    {
-                        "turn": event.get("turn"),
-                        "status": status,
-                        "command": command,
-                        "result": message,
-                    }
-                )
-        elif kind == "done":
-            trace.append(
-                {
-                    "turn": event.get("turn"),
-                    "status": "DONE",
-                    "command": "done",
-                    "result": event.get("summary", ""),
-                }
-            )
-    return trace
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -247,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     task_ids = parse_task_ids(args.tasks, suite.get_num_tasks())
-    provider = None
+    init_state_ids = _parse_selection(args.init_state, None, "init state")
     try:
         provider_probe = build_provider(
             args.provider,
@@ -262,33 +242,33 @@ def main(argv: list[str] | None = None) -> int:
 
     from adapter import LiberoAdapter
     from bddl_goal import UnsupportedGoal, parse_simple_goal
+    from metrics import aggregate_results, collect_timings, collect_trace, render_markdown
 
     header = [
         "RUA Lite x LIBERO demo runner",
-        f"suite: {args.suite}  task ids: {task_ids}  init-state: {args.init_state}",
+        f"suite: {args.suite}  task ids: {task_ids}  init states: {init_state_ids}  "
+        f"cases: {len(task_ids) * len(init_state_ids)}",
         f"provider: {args.provider}  vision: {args.vision}  render: {not args.no_render}",
         f"libero root: {Path(args.libero_root).expanduser().resolve()}",
     ]
     print("\n".join(header))
     print("")
 
-    results: list[dict[str, Any]] = []
-    started_all = time.monotonic()
-    for task_id in task_ids:
-        task = suite.get_task(task_id)
-        print(f"=== LIBERO task {task_id}: {task.language} ===", flush=True)
+    def run_case(task_id: int, task: Any, init_state_id: int) -> dict[str, Any]:
         started = time.monotonic()
+        print(f"=== LIBERO task {task_id} state {init_state_id}: {task.language} ===", flush=True)
         record: dict[str, Any] = {
             "suite": args.suite,
             "task_id": task_id,
             "task_name": task.name,
             "language": task.language,
-            "init_state": args.init_state,
+            "init_state": init_state_id,
             "env_seed": args.env_seed,
             "success": False,
             "status": "setup_error",
             "provider": args.provider,
             "error": None,
+            "setup_s": None,
         }
         env = None
         logger: RunRecorder | None = None
@@ -296,8 +276,8 @@ def main(argv: list[str] | None = None) -> int:
         provider = None
         try:
             init_states = suite.get_task_init_states(task_id)
-            if not (0 <= args.init_state < len(init_states)):
-                raise RuaError(f"init state {args.init_state} is outside 0..{len(init_states) - 1}")
+            if not (0 <= init_state_id < len(init_states)):
+                raise RuaError(f"init state {init_state_id} is outside 0..{len(init_states) - 1}")
             bddl_path = Path(
                 os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
             )
@@ -311,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             env.seed(args.env_seed)
             env.reset()
-            env.set_init_state(init_states[args.init_state])
+            env.set_init_state(init_states[init_state_id])
             initial_obs, _reward, _done, _info = env.step(np.zeros(7))
             raw_env = getattr(env, "env", env)
             goal = parse_simple_goal(bddl_path.read_text(encoding="utf-8"), raw_env.objects_dict.keys())
@@ -331,7 +311,7 @@ def main(argv: list[str] | None = None) -> int:
                 language=task.language,
                 zone_object=goal.zone_object,
                 target_object=goal.target_object,
-                init_state_id=args.init_state,
+                init_state_id=init_state_id,
                 render=not args.no_render,
             )
             meta = {
@@ -340,7 +320,7 @@ def main(argv: list[str] | None = None) -> int:
                 "libero_suite": args.suite,
                 "libero_task_id": task_id,
                 "libero_task_name": task.name,
-                "libero_init_state": args.init_state,
+                "libero_init_state": init_state_id,
                 "vision": args.vision,
             }
             if not args.no_run_log:
@@ -371,8 +351,9 @@ def main(argv: list[str] | None = None) -> int:
                 robot=robot,
                 config=config,
                 recorder=logger,
-                printer=_printer(task_id, started),
+                printer=_printer(task_id, init_state_id, started),
             )
+            record["setup_s"] = round(time.monotonic() - started, 3)
             result = engine.run()
             try:
                 success = bool(env.check_success())
@@ -394,7 +375,8 @@ def main(argv: list[str] | None = None) -> int:
                     "run_dir": _display_run_dir(result.run_dir),
                     "env_steps": robot.env_steps,
                     "holding": robot.holding,
-                    "trace": _collect_trace(result.run_dir),
+                    "trace": collect_trace(result.run_dir),
+                    "timings": collect_timings(result.run_dir, result.elapsed_s),
                     "final_observation": result.final_observation,
                 }
             )
@@ -404,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
         except (RuaError, ProviderError) as exc:
             record.update({"error": str(exc)})
             print(f"    setup/transport error: {exc}")
-        except Exception as exc:  # keep going to the next task after an unexpected failure
+        except Exception as exc:  # keep going to the next case after an unexpected failure
             record.update({"error": f"{type(exc).__name__}: {exc}"})
             print(f"    unexpected error: {type(exc).__name__}: {exc}")
         finally:
@@ -429,46 +411,74 @@ def main(argv: list[str] | None = None) -> int:
                     env.close()
                 except Exception:
                     pass
+            if record.get("setup_s") is None:
+                record["setup_s"] = round(time.monotonic() - started, 3)
             record["elapsed_s"] = record.get("elapsed_s") or round(time.monotonic() - started, 3)
-            results.append(record)
-        print(
-            f"    result: success={str(bool(record.get('success'))).lower()} "
-            f"status={record.get('status')} turns={record.get('turns', '-')} "
-            f"commands={record.get('commands', '-')}",
-            flush=True,
-        )
-        print("", flush=True)
+        return record
 
-    successes = sum(1 for item in results if item.get("success"))
+    results: list[dict[str, Any]] = []
+    started_all = time.monotonic()
+    for task_id in task_ids:
+        task = suite.get_task(task_id)
+        for init_state_id in init_state_ids:
+            record = run_case(task_id, task, init_state_id)
+            results.append(record)
+            print(
+                f"    result: success={str(bool(record.get('success'))).lower()} "
+                f"status={record.get('status')} turns={record.get('turns', '-')} "
+                f"commands={record.get('commands', '-')} env_steps={record.get('env_steps', '-')}",
+                flush=True,
+            )
+            print("", flush=True)
+
+    metrics = aggregate_results(results)
+    successes = metrics["successes"]
     report = {
-        "schema": "rua-lite.libero-demo-report.v1",
+        "schema": "rua-lite.libero-demo-report.v2",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "suite": args.suite,
-        "init_state": args.init_state,
+        "task_ids": task_ids,
+        "init_states": init_state_ids,
         "env_seed": args.env_seed,
         "provider": args.provider,
         "model_override": args.base_url,
         "vision": args.vision,
+        "max_turns": args.max_turns,
+        "max_commands": args.max_commands,
+        "max_seconds": args.max_seconds,
+        "max_tokens": args.max_tokens,
+        "temperature": args.temperature,
         "platform": platform.platform(),
         "python": platform.python_version(),
         "results": results,
+        "metrics": metrics,
         "summary": {
-            "tasks": len(results),
+            "cases": len(results),
+            "tasks": metrics["tasks"],
             "successes": successes,
-            "success_rate": round(successes / len(results), 4) if results else 0.0,
+            "success_rate": metrics["success_rate"],
+            "success_rate_ci95": metrics["success_rate_ci95"],
         },
         "wall_clock_s": round(time.monotonic() - started_all, 2),
     }
     print(
-        f"Summary: {successes}/{len(results)} tasks achieved LIBERO task_success "
-        f"(engine runs: {', '.join(str(item.get('status')) for item in results)})",
+        f"Summary: {successes}/{len(results)} cases achieved LIBERO task_success; "
+        f"engine statuses: {metrics['engine_status_counts']}",
         flush=True,
     )
     if args.report:
         report_path = Path(args.report).expanduser()
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        report_path.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         print(f"report: {report_path}", flush=True)
+        if not args.no_markdown_report:
+            markdown_path = report_path.with_suffix(".md")
+            markdown_path.write_text(render_markdown(report), encoding="utf-8", newline="\n")
+            print(f"report (markdown): {markdown_path}", flush=True)
     return 0 if results and successes == len(results) else 1
 
 

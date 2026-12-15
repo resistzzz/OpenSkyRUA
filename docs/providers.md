@@ -82,7 +82,7 @@ This one adapter serves `openai`, `openrouter`, `deepseek`, `ollama`,
     in the standard `image_url` payload and answered a question about a rendered
     LIBERO frame ([check artifact](../benchmarks/libero/results/deepseek-v4.1-flash-image-spot-check.json)).
     `--vision` uses that same payload; `--vision` was off for the reported
-    benchmark run. A deployment/model variant that rejects images should be
+    benchmark runs. A deployment/model variant that rejects images should be
     used with `--vision` off.
 
 ### Anthropic

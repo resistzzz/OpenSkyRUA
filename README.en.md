@@ -124,18 +124,25 @@ rualite demo --scene examples/worlds/warehouse.json
 [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) environments and
 task definitions, using the same engine, safety gate, streamed commands, and
 provider interface. A LIBERO adapter executes high-level pick/place skills.
-DeepSeek-V4.1-Flash (API model id `deepseek-flash`) reached LIBERO's
-`task_success` on **6/6** selected `libero_object` tasks (tasks 0/1/5/6/8/9,
-fixed initial state 0). See the [results JSON](benchmarks/libero/results/libero_object-0-1-5-6-8-9-deepseek-v4.1-flash.json)
-and the [integration guide](benchmarks/libero/README.md) for setup and flags.
+The expanded evaluation covers all 10 `libero_object` tasks × 3 fixed initial
+states (30 cases), with an offline scripted planner as a same-skill control.
+DeepSeek-V4.1-Flash (API model id `deepseek-flash`) and the control both reach
+**27/30 (90.0%, 95% Wilson CI 74.4%–96.5%)**, with identical case-level
+outcomes. The three shared failures come from the current pick/place
+release skill, not from model planning or infrastructure errors. DeepSeek used
+574,090 tokens and averaged 6.52 s engine time per case; there were no
+infrastructure errors or safety-gate denials across 60 episodes. See the
+[evaluation report](benchmarks/libero/results/evaluation.md), the
+[metrics overview](benchmarks/libero/results/evaluation-overview.png), and the
+[demo GIF](benchmarks/libero/results/demo.gif) / [storyboard](benchmarks/libero/results/demo-storyboard.png).
 
-![LIBERO-Object task: the alphabet soup is moved from the table into the basket](benchmarks/libero/results/alphabet_soup_before_after.png)
+![LIBERO 30-case evaluation overview: task success, timing split, case outcomes, and cost](benchmarks/libero/results/evaluation-overview.png)
 
-This is a demo validation, not a leaderboard result: object/zone coordinates
-come from privileged simulator observations, and `move_to` / `gripper close` /
-`gripper open` are high-level pick/place skills. It covers only simple
-single-goal `In`/`On` tasks. The core package remains dependency-free; LIBERO
-runtime dependencies are used only in this optional example.
+This is not a leaderboard result: object/zone coordinates come from privileged
+simulator observations, and `move_to` / `gripper close` / `gripper open` are
+high-level pick/place skills covering simple single-goal `In`/`On` tasks. The
+core package remains dependency-free; LIBERO runtime dependencies are used only
+in this optional example.
 
 ## Why RUA Lite
 
@@ -169,9 +176,9 @@ runtime dependencies are used only in this optional example.
   task, status, and stop tools to Claude Code, Codex, Cursor, and other stdio
   MCP clients.
 - **Optional LIBERO validation.** [benchmarks/libero](benchmarks/libero/README.md)
-  runs selected LIBERO-Object tasks with high-level pick/place skills, reusing
-  the same engine, safety gate, and model interface without adding dependencies
-  to the core.
+  runs LIBERO-Object tasks with high-level pick/place skills, multiple initial
+  states, a scripted control, and harness metrics, reusing the same engine,
+  safety gate, and model interface without adding dependencies to the core.
 - **A complete offline development path.** `rualite demo`, `rualite replay`, and
   the whole test suite need no network, model key, or hardware.
 

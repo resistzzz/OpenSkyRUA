@@ -1,4 +1,4 @@
-# RUA Lite × LIBERO demo validation
+# RUA Lite × LIBERO benchmark validation
 
 This directory is an **optional** benchmark integration for RUA Lite. It runs
 real [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) manipulation
@@ -20,48 +20,56 @@ It is a **demo validation**, not a leaderboard submission:
 The integration is kept outside the zero-dependency core and is not included
 in the `rua-lite` wheel.
 
-## Reported run
+## Evaluation
 
-**Provider:** DeepSeek-V4.1-Flash (DeepSeek API model id `deepseek-flash`)
-**Provider string:** `deepseek:deepseek-flash` (the display name
-`deepseek:DeepSeek-V4.1-Flash` is normalised to the same API id)
-**Suite:** `libero_object` · **Initial state:** index 0 of each task ·
-**Env seed:** 0 · **Vision:** off · **Temperature:** 0.0
+The expanded 30-case validation and full analysis are in
+[results/evaluation.md](results/evaluation.md). In short:
+
+- **Matrix:** all 10 `libero_object` tasks × fixed initial states 0, 1, 2 =
+  30 cases per provider, 60 simulated episodes including the control.
+- **Providers:** DeepSeek-V4.1-Flash (`deepseek:deepseek-flash`; API model id
+  `deepseek-flash`) and the offline scripted control (`demo:auto`, not an LLM).
+  Both use the same adapter, safety gate, and command grammar.
+- **Task success:** 27/30 (90.0%, 95% Wilson CI 74.4%–96.5%) for both; case-level
+  outcome agreement is 30/30.
+- **Failures:** the same three cases fail for both providers (task 2 state 2,
+  task 4 state 1, task 4 state 2). Since the scripted control fails them as
+  well, they point at the current top-down release skill, not at model planning
+  or infrastructure.
+- **Reliability:** 0 provider/robot/engine infrastructure errors;
+  270/270 safety-gate checks allowed; 0 provider response errors. The 4 failed
+  adapter actions are recovery attempts in those three shared failures.
+- **Cost:** 574,090 tokens for DeepSeek (mean 19,136 per case); engine time
+  6.515 s/case vs 1.542 s/case for the scripted control. Simulator setup is
+  about 3.2 s/case and is reported separately.
+- **Budget per case:** `max_turns=8`, `max_commands=30`, `max_seconds=120`,
+  `max_tokens=2048`, temperature 0.0, `env_seed=0`, no vision.
+
+Artifacts:
+
+- [DeepSeek report JSON](results/libero_object-10tasks-3states-deepseek-v4.1-flash.json)
+  ([metrics Markdown](results/libero_object-10tasks-3states-deepseek-v4.1-flash.md))
+  and [scripted control JSON](results/libero_object-10tasks-3states-demo-planner.json)
+  ([metrics Markdown](results/libero_object-10tasks-3states-demo-planner.md)).
+- [Evaluation analysis](results/evaluation.md),
+  [metrics overview](results/evaluation-overview.png),
+  [demo animation](results/demo.gif), and [storyboard](results/demo-storyboard.png).
+
+![Evaluation overview: task success, wall-clock split, case outcomes, and cost scatter](results/evaluation-overview.png)
+
+An earlier 6-case smoke run (state 0 only, 6/6 success) is retained at
+[results/libero_object-0-1-5-6-8-9-deepseek-v4.1-flash.json](results/libero_object-0-1-5-6-8-9-deepseek-v4.1-flash.json).
 
 A direct provider spot check with one rendered LIBERO frame and
 DeepSeek-V4.1-Flash accepted image input and answered a visible-text question
 correctly (`"Milk"` on the red carton; see
 [the check artifact](results/deepseek-v4.1-flash-image-spot-check.json)). The
-benchmark run above did not enable `--vision`; the model planned from the text
-observation. The image frames were still rendered and recorded locally.
-
-| Task | Instruction | Success | Turns | Engine commands | Env steps | Total tokens |
-|---:|---|:---:|---:|---:|---:|---:|
-| 0 | pick up the alphabet soup and place it in the basket | yes | 5 | 4 | 125 | 17,466 |
-| 1 | pick up the cream cheese and place it in the basket | yes | 5 | 5 | 129 | 17,629 |
-| 5 | pick up the tomato sauce and place it in the basket | yes | 5 | 4 | 124 | 17,493 |
-| 6 | pick up the butter and place it in the basket | yes | 5 | 4 | 132 | 17,455 |
-| 8 | pick up the chocolate pudding and place it in the basket | yes | 5 | 4 | 128 | 17,657 |
-| 9 | pick up the orange juice and place it in the basket | yes | 4 | 4 | 191 | 12,754 |
-
-**Result:** 6/6 tasks achieved LIBERO's `env.check_success()`. The complete
-report, including per-task provider usage, engine status, run metadata, compact
-actuator-command traces, and final observations, is at
-[results/libero_object-0-1-5-6-8-9-deepseek-v4.1-flash.json](results/libero_object-0-1-5-6-8-9-deepseek-v4.1-flash.json).
-Total model usage across the six tasks was 100,454 tokens; total wall time for
-the run invocation was 45.48 s including simulator setup.
-
-![LIBERO-Object task 0 before and after: the alphabet soup is in the basket](results/alphabet_soup_before_after.png)
-
-These six tasks were selected for this demo because they are within the reach
-of the current top-down grasp skill. LIBERO-Object tasks 2, 3, 4 and 7 (salad
-dressing, BBQ sauce, ketchup and milk) did not succeed in the authoring sweep
-with the same skill layer; they are not included in the reported run. See
-[Limitations](#limitations).
+30-case run above did not enable `--vision`; the model planned from the text
+observation. Image frames were still rendered and recorded locally.
 
 ## Environment setup
 
-The reported run used WSL2 Ubuntu 26.04, Python 3.10.22, and CPU MuJoCo
+The reported runs used WSL2 Ubuntu 26.04, Python 3.10.22, and CPU MuJoCo
 rendering through OSMesa. A GPU is not needed for this runner.
 
 ### 1. System libraries and LIBERO checkout
@@ -116,12 +124,14 @@ export DEEPSEEK_API_KEY=...          # or use --api-key-env for another variable
 
 "$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/run.py \
   --suite libero_object \
-  --tasks 0,1,5,6,8,9 \
+  --tasks all \
+  --init-state 0-2 \
   --provider deepseek:deepseek-flash \
   --report benchmarks/libero/results/my-run.json
 ```
 
-`--vision` is opt-in (the reported run left it off).
+`--vision` is opt-in (the reported runs left it off). `--report` writes both the
+JSON report and a human-readable `.md` metrics sidecar.
 
 `run.py` adds `src/` to `sys.path` itself, so installing RUA Lite into the
 LIBERO environment is optional. It creates its own LIBERO config under
@@ -133,12 +143,15 @@ works. Run logs are written under `benchmarks/libero/runs/` unless
 Useful flags:
 
 - `--list-tasks --suite libero_object` prints task ids and languages.
-- `--tasks all` selects the whole suite.
-- `--init-state N` picks a different fixed initial state from the task's
-  `.pruned_init` file.
+- `--tasks` accepts comma-separated ids, ranges, or `all`.
+- `--init-state` (alias `--init-states`) accepts one fixed initial-state index,
+  a comma list, or a range (for example `0`, `0,1,2`, or `0-2`). Each task's
+  `.pruned_init` file is used.
 - `--max-turns`, `--max-commands`, `--max-seconds`, `--max-tokens`,
   `--temperature`, `--vision`, and `--no-render` mirror the harness limits.
-- `--no-run-log` disables RUA Lite run logs. This report run did not use it.
+- `--no-run-log` disables RUA Lite run logs; timing metrics then have less
+  detail. The reported runs used run logs.
+- `--no-markdown-report` suppresses the Markdown sidecar.
 
 The runner sets `dry_run=False` only because its robot is the LIBERO simulator;
 the core `rualite run`/`rualite mcp` dry-run defaults are unchanged.
@@ -150,15 +163,15 @@ code is DeepSeek-specific. Examples:
 
 ```bash
 # OpenAI (or any OpenAI-compatible endpoint)
-python benchmarks/libero/run.py --suite libero_object --tasks 0 \
+python benchmarks/libero/run.py --suite libero_object --tasks 0 --init-state 0-2 \
   --provider openai:YOUR_MODEL
 
 # Anthropic
-python benchmarks/libero/run.py --suite libero_object --tasks 0 \
+python benchmarks/libero/run.py --suite libero_object --tasks 0 --init-state 0-2 \
   --provider anthropic:YOUR_MODEL
 
 # A local OpenAI-compatible server
-python benchmarks/libero/run.py --suite libero_object --tasks 0 \
+python benchmarks/libero/run.py --suite libero_object --tasks 0 --init-state 0-2 \
   --provider openai-compatible:my-model \
   --base-url http://127.0.0.1:8000/v1
 ```
@@ -190,13 +203,61 @@ as the rest of RUA Lite. Coordinates in the observation are privileged
 simulator state, not vision estimates; the agentview image is rendered and
 attached only when `--vision` is enabled.
 
+## Metrics
+
+Each result in the JSON report contains its actuator `trace`, timing counters,
+usage, engine status, and final observation. The runner aggregates all cases
+into `report["metrics"]` and writes the Markdown sidecar automatically.
+
+- **Task success:** `env.check_success()` at the end of a model-driven episode,
+  one run per case (pass@1), with a Wilson 95% confidence interval over cases.
+- **Reliability:** engine status counts (`done`, `max_turns`, `no_action`, ...),
+  infrastructure-error cases, cases whose engine budget ran out, failed adapter
+  actions, provider response errors, safety-gate checks/verdicts/denials, and
+  output-token-limit (`finish_reason=length`) counts.
+- **Effort:** turns, engine commands, simulator env steps, and tokens per case
+  (mean, median, p90, p95, max); tokens per successful case.
+- **Per-call latency:** provider request duration, first-token latency, adapter
+  action duration, observation capture, and safety-gate check duration.
+- **Wall accounting:** provider/harness overlap and wall buckets are computed
+  from event timestamps with interval unions. Engine wall time is partitioned
+  into provider-only wait, provider/harness overlap, harness-only work, and
+  unaccounted time. A provider request window is measured from request start to
+  response end and can include inline command execution because RUA Lite runs
+  complete lines while the response streams; it is not pure network-generation
+  time. The raw work totals should not be added to the wall buckets. See
+  [results/evaluation.md](results/evaluation.md#harness-reliability-and-timing)
+  and the auto-generated reports for the measured values.
+
+The timing counters are read from the per-run `events.jsonl` logs. After a
+metrics-definition change, or for reports moved from another machine,
+`analyze.py` can refresh the timings and Markdown sidecar from the run logs:
+
+```bash
+python benchmarks/libero/analyze.py benchmarks/libero/results/my-run.json
+```
+
+`showcase.py` renders the charts and demo assets from a report plus its run
+logs:
+
+```bash
+python benchmarks/libero/showcase.py \
+  --report benchmarks/libero/results/my-run.json \
+  --baseline-report benchmarks/libero/results/my-control.json \
+  --task-id 0 --init-state 0 \
+  --output-dir benchmarks/libero/results
+```
+
 ## Limitations
 
-- **Selected demos only.** The reported six tasks were chosen for a demo that
-  the current top-down skill can complete. This is not a result for the full
-  LIBERO-Object suite or for LIBERO-Spatial/Goal/100. The four tasks named
-  above require a different grasp strategy (or a stronger low-level policy)
-  and failed in authoring tests.
+- **Sample scope.** The expanded result covers LIBERO-Object only, 3 of each
+  task's 50 fixed initial states, and one run per case. This is a 30-case
+  validation sample, not the full suite or a leaderboard submission.
+- **Shared skill-layer failures.** The scripted control and DeepSeek both fail
+  task 2 state 2 and task 4 states 1 and 2 (release at the basket center still
+  leaves `check_success()` false). DeepSeek spends its remaining budget trying
+  to recover, but the failures are shared with the control and point at the
+  current top-down release skill rather than model planning or infrastructure.
 - **Privileged state.** Object and zone positions come from LIBERO
   observations. This is not a vision-only agent, and the camera observation is
   not required to solve the tasks.
@@ -206,9 +267,9 @@ attached only when `--vision` is enabled.
 - **No dynamics or force control.** The top-down skill is a scripted,
   closed-loop end-effector controller; it does not expose rotation, side
   grasps, or general 3D planning to the model.
-- **Stochastic model results.** One initial state, one environment seed, and
-  one run per task were used. DeepSeek's hosted model can change; repeat runs
-  are not guaranteed to reproduce the exact table.
+- **Stochastic model results.** DeepSeek's hosted model can change; budgets,
+  prompt, and provider routing matter. One run per case is not enough to claim
+  tight population-level estimates.
 - **No demonstration data.** "Demo" here means selected LIBERO task scenarios,
   not the human demonstration trajectories. The runner does not download
   LIBERO datasets.
@@ -220,10 +281,16 @@ attached only when `--vision` is enabled.
 
 - [adapter.py](adapter.py) — LIBERO adapter and deterministic top-down skills.
 - [bddl_goal.py](bddl_goal.py) — minimal reader for single `In`/`On` goals.
-- [run.py](run.py) — suite/task runner, provider wiring, reports, and setup.
+- [run.py](run.py) — task/initial-state runner, provider wiring, reports, and setup.
+- [metrics.py](metrics.py) — timing/aggregate metrics and Markdown rendering.
+- [analyze.py](analyze.py) — refresh timings/metrics from existing run logs.
+- [showcase.py](showcase.py) — metrics chart, demo GIF, and storyboard rendering.
 - [requirements-libero.txt](requirements-libero.txt) — tested simulation stack.
-- [results](results/) — the DeepSeek report and before/after montage.
+- [results/evaluation.md](results/evaluation.md) — expanded evaluation and demo.
+- [results](results/) — reports, charts, GIF, storyboard, and earlier smoke artifact.
 - `tests/test_bddl_goal.py` — offline unit tests for the goal reader.
+- `tests/test_libero_metrics.py` — offline tests for timing/aggregate metrics.
+- `tests/test_libero_analyze.py` — offline test for refreshing report timings.
 - `tests/test_providers.py` — includes the DeepSeek provider tests.
 
 To run the same smoke test without a model or API key, use the offline demo
