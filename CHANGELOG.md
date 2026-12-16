@@ -20,7 +20,13 @@ to follow [Semantic Versioning](https://semver.org/).
   messages; the offline demo planner follows the newest directive.
 - Live-mode tests for streamed action overlap, background sensing during a
   model request and an action, steering that abandons the old generation and
-  drops queued commands, and gate-denial replanning.
+  drops queued commands, gate-denial replanning, and steering while a
+  confirmation is pending.
+- An offline full-duplex showcase (`examples/duplex_demo.py`) with an
+  end-to-end test: it keeps the first model generation open while a slow move
+  runs, has a scripted operator switch from the red cube to the blue cube,
+  and displays the queued-command count, sensor samples during the action, and
+  final result.
 - First-class DeepSeek provider (`deepseek:MODEL`, default base URL
   `https://api.deepseek.com`, `DEEPSEEK_API_KEY`), using the OpenAI-compatible
   streaming path. Display names such as `deepseek:DeepSeek-V4.1-Flash` normalise

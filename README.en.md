@@ -148,6 +148,19 @@ steering. Because stdin is reserved for steering, actions that require adapter
 confirmation are refused unless `--yes` is passed. Use `--no-stdin` (or regular
 `rualite run`) if you need interactive confirmation instead.
 
+**Reproducible offline showcase:**
+
+```bash
+python examples/duplex_demo.py
+```
+
+The example deliberately slows the first actuator call so you can watch the full
+sequence: an open model generation, an already-running move, background sensor
+samples, an operator switch to the blue cube, the dropped queued command, and a
+completed new plan. It prints the actual result, sample counts, and dropped
+command count. Source:
+[examples/duplex_demo.py](examples/duplex_demo.py).
+
 **Model-layer boundary:** the built-in OpenAI-compatible, DeepSeek, Anthropic,
 Gemini, and offline demo providers are request/response chat APIs. A model does
 not receive new observations or action results while one HTTP response is being

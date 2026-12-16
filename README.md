@@ -139,6 +139,17 @@ Live 会话使用与普通 `run` 相同的命令语法、安全闸门和预算�
 提供交互式确认，请使用 `--no-stdin`（或改用普通 `run`），否则这些动作在没有
 `--yes` 时会被拒绝。
 
+**可复现的离线展示：**
+
+```bash
+python examples/duplex_demo.py
+```
+
+脚本故意放慢第一次动作，让“模型生成仍打开 → 执行已经开始 → 后台传感器持续采样 →
+操作员切换到蓝方块 → 排队命令被丢弃 → 新计划完成”完整走一遍，并在末尾打印实际
+结果、采样数和被丢弃命令数。源码见
+[examples/duplex_demo.py](examples/duplex_demo.py)。
+
 **模型层边界：** 本仓库内置的 OpenAI-compatible、DeepSeek、Anthropic、Gemini 和
 离线 demo 提供方都是请求/响应式聊天接口。一次 HTTP 生成期间，模型收不到新的观察或
 动作结果；操作员插话的实现是**中断并重新请求**。因此这里的“全双工”指的是 agent

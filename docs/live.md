@@ -78,6 +78,42 @@ operator steering: Wait, use the blue cube instead.
 
 `rualite duplex` is an alias for `rualite live`.
 
+### Reproducible showcase
+
+For a deterministic, offline demonstration that does not require timing a
+terminal keystroke, run:
+
+```bash
+python examples/duplex_demo.py
+```
+
+The example uses the offline planner and a simulator whose first actuator call
+is deliberately slow. A scripted operator submits a new task while that first
+generation is still open. The output shows the model stream waiting, a
+background sensor sampling during the slow move, the operator switch to the
+blue cube, and the queued second command being dropped. It finishes with the
+blue cube in the drop zone and prints a summary like:
+
+```text
+[  0.06s] [model] first actuator call is running; this generation is still open
+[  0.27s] [sensor] background sample 1 while an actuator call is in flight
+[  0.45s] [operator] Pick up the blue cube and place it in the drop zone.
+[  0.47s] operator steering: Pick up the blue cube and place it in the drop zone.
+
+Showcase summary
+  final status: done
+  final summary: Placed blue cube in drop zone.
+  operator directives accepted: 1
+  queued commands dropped when steering arrived: 1
+  background sensor samples: 10
+  sensor samples while an actuator call was in flight: 9
+  blue cube in drop zone: True
+```
+
+The exact sample counts depend on the configured `observation_interval_s`.
+The script is covered by an offline end-to-end test. Its source is
+[examples/duplex_demo.py](../examples/duplex_demo.py).
+
 Useful options:
 
 | Option | Effect |

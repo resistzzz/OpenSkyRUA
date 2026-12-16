@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -15,7 +18,7 @@ from rua_lite.providers.demo import DemoProvider
 from rua_lite.replay import format_replay
 from rua_lite.sim import get_scene
 from rua_lite.telemetry import RunRecorder, read_events
-from tests.helpers import DEFAULT_TASK, ScriptedProvider
+from tests.helpers import DEFAULT_TASK, REPO_ROOT, ScriptedProvider, child_env
 
 
 class InstrumentedRobot:
@@ -402,6 +405,40 @@ class DuplexSafetyTests(unittest.TestCase):
         self.assertEqual(robot.actions, [])
         self.assertEqual(len(provider.requests), 2)
         self.assertIn("REFUSED", provider.requests[1].messages[-1].text)
+
+
+class DuplexShowcaseTests(unittest.TestCase):
+    def test_offline_showcase_steers_and_completes(self):
+        with tempfile.TemporaryDirectory(prefix="rua-lite-duplex-showcase-") as tmp:
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    str(REPO_ROOT / "examples" / "duplex_demo.py"),
+                    "--runs-dir",
+                    tmp,
+                ],
+                input="",
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                capture_output=True,
+                timeout=60,
+                cwd=str(REPO_ROOT),
+                env=child_env(),
+            )
+            self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+            self.assertIn("final summary: Placed blue cube in drop zone.", completed.stdout)
+            self.assertIn("queued commands dropped when steering arrived: 1", completed.stdout)
+            self.assertIn("sensor samples while an actuator call was in flight:", completed.stdout)
+            run_dirs = [path for path in Path(tmp).iterdir() if path.is_dir()]
+            self.assertEqual(len(run_dirs), 1)
+            summary = json.loads((run_dirs[0] / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["result"]["status"], "done")
+            self.assertEqual(
+                summary["result"]["final_observation"]["payload"]["state"]["objects_in_zones"]["blue_cube"],
+                ["drop_zone"],
+            )
+            self.assertEqual(summary["meta"]["runtime"], "full-duplex")
 
 
 if __name__ == "__main__":
