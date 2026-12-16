@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import platform
 import sys
@@ -38,6 +39,7 @@ for _path in (str(SRC_DIR), str(BENCH_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+from rua_lite.duplex import DuplexConfig, DuplexEngine  # noqa: E402
 from rua_lite.engine import Engine, RunConfig  # noqa: E402
 from rua_lite.providers import build_provider  # noqa: E402
 from rua_lite.telemetry import RunRecorder  # noqa: E402
@@ -137,6 +139,16 @@ def parse_task_ids(value: str, count: int) -> list[int]:
     return _parse_selection(value, count, "task id")
 
 
+def _positive_float(value: str) -> float:
+    try:
+        number = float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"expected a number, got {value!r}") from exc
+    if not math.isfinite(number) or number <= 0:
+        raise argparse.ArgumentTypeError("expected a finite number greater than zero")
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Run selected LIBERO tasks through RUA Lite (optional benchmark integration).",
@@ -181,6 +193,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--base-url", default=None, help="override provider base URL")
     parser.add_argument("--api-key-env", default=None, help="read the provider API key from this environment variable")
     parser.add_argument("--http-timeout", type=float, default=120.0, help="provider HTTP read timeout in seconds")
+    parser.add_argument(
+        "--runtime",
+        choices=["engine", "live"],
+        default="engine",
+        help="use the synchronous turn-based Engine (default) or the full-duplex Live runtime",
+    )
+    parser.add_argument(
+        "--observe-interval",
+        type=_positive_float,
+        default=0.5,
+        help="background observation interval in seconds for --runtime live (default: 0.5)",
+    )
     parser.add_argument("--max-turns", type=int, default=8, help="maximum planning turns per task")
     parser.add_argument("--max-commands", type=int, default=30, help="maximum high-level robot commands per task")
     parser.add_argument("--max-seconds", type=float, default=300.0, help="wall-clock limit per task")
@@ -278,6 +302,12 @@ def main(argv: list[str] | None = None) -> int:
         f"suite: {args.suite}  task ids: {task_ids}  init states: {init_state_ids}  "
         f"cases: {len(task_ids) * len(init_state_ids)}",
         f"provider: {args.provider}  vision: {args.vision}  render: {not args.no_render}",
+        f"runtime: {args.runtime}"
+        + (
+            f" (background observation every {args.observe_interval:g}s)"
+            if args.runtime == "live"
+            else ""
+        ),
         f"libero mode: {args.libero_mode}  instruction source: {args.instruction_source}  "
         f"source root: {Path(args.libero_root).expanduser().resolve()}",
     ]
@@ -309,6 +339,8 @@ def main(argv: list[str] | None = None) -> int:
             "success": False,
             "status": "setup_error",
             "provider": args.provider,
+            "runtime": args.runtime,
+            "observe_interval_s": args.observe_interval if args.runtime == "live" else None,
             "error": None,
             "setup_s": None,
         }
@@ -356,12 +388,15 @@ def main(argv: list[str] | None = None) -> int:
             meta = {
                 "llm_provider": args.provider,
                 "task_type": "libero_demo",
+                "runtime": args.runtime,
                 "libero_suite": args.suite,
                 "libero_task_id": task_id,
                 "libero_task_name": task.name,
                 "libero_init_state": init_state_id,
                 "vision": args.vision,
             }
+            if args.runtime == "live":
+                meta["observation_interval_s"] = args.observe_interval
             if not args.no_run_log:
                 logger = RunRecorder(
                     task=instruction,
@@ -374,24 +409,45 @@ def main(argv: list[str] | None = None) -> int:
                 api_key_env=args.api_key_env,
                 timeout_s=args.http_timeout,
             )
-            config = RunConfig(
-                task=instruction,
-                dry_run=False,
-                max_turns=args.max_turns,
-                max_commands=args.max_commands,
-                max_seconds=args.max_seconds,
-                max_tokens=args.max_tokens,
-                temperature=args.temperature,
-                vision=args.vision,
-                auto_confirm=False,
-            )
-            engine = Engine(
-                provider=provider,
-                robot=robot,
-                config=config,
-                recorder=logger,
-                printer=_printer(task_id, init_state_id, started),
-            )
+            if args.runtime == "live":
+                config = DuplexConfig(
+                    task=instruction,
+                    dry_run=False,
+                    max_turns=args.max_turns,
+                    max_commands=args.max_commands,
+                    max_seconds=args.max_seconds,
+                    max_tokens=args.max_tokens,
+                    temperature=args.temperature,
+                    vision=args.vision,
+                    auto_confirm=False,
+                    observation_interval_s=args.observe_interval,
+                )
+                engine = DuplexEngine(
+                    provider=provider,
+                    robot=robot,
+                    config=config,
+                    recorder=logger,
+                    printer=_printer(task_id, init_state_id, started),
+                )
+            else:
+                config = RunConfig(
+                    task=instruction,
+                    dry_run=False,
+                    max_turns=args.max_turns,
+                    max_commands=args.max_commands,
+                    max_seconds=args.max_seconds,
+                    max_tokens=args.max_tokens,
+                    temperature=args.temperature,
+                    vision=args.vision,
+                    auto_confirm=False,
+                )
+                engine = Engine(
+                    provider=provider,
+                    robot=robot,
+                    config=config,
+                    recorder=logger,
+                    printer=_printer(task_id, init_state_id, started),
+                )
             record["setup_s"] = round(time.monotonic() - started, 3)
             result = engine.run()
             try:
@@ -480,6 +536,8 @@ def main(argv: list[str] | None = None) -> int:
         "init_states": init_state_ids,
         "env_seed": args.env_seed,
         "provider": args.provider,
+        "runtime": args.runtime,
+        "observe_interval_s": args.observe_interval if args.runtime == "live" else None,
         "model_override": args.base_url,
         "libero_mode": args.libero_mode,
         "instruction_source": args.instruction_source,

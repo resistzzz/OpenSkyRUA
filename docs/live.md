@@ -164,6 +164,13 @@ streaming. The recorded GIF is at
 
 ![RUA Lite Live operator steering in LIBERO](../benchmarks/libero/results/live-demo/demo.gif)
 
+The LIBERO runner also supports an Engine-vs-Live A/B on the same case set
+(`--runtime engine|live`). In a 30-case offline-control comparison without
+operator directives, both runtimes scored 27/30; mean engine time was
+1.551 s vs 1.547 s, and Live added background observation samples (4.27 vs
+3.00 per case). See the
+[comparison report](../benchmarks/libero/results/live-vs-engine/comparison.md).
+
 Useful options:
 
 | Option | Effect |

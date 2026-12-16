@@ -46,6 +46,34 @@ raw reports next to it. The new rows use BDDL instructions:
   LIBERO-90 are not included in this pass; LIBERO-PRO covers only the four
   Object perturbation variants. New rows used `--no-render`.
 
+### Engine vs full-duplex Live (30 cases, offline control)
+
+The same 30 LIBERO-Object cases (10 tasks × fixed initial states 0, 1, 2) were
+run with both `--runtime engine` and `--runtime live` using the offline
+`demo:auto` planner, `--observe-interval 0.5`, the same `max_turns`,
+`max_commands`, `max_seconds`, `max_tokens`, temperature, seed, and rendering
+settings. The Live run injected no operator directives.
+
+| Runtime | LIBERO success | Mean engine s/case | 30-case runner wall s |
+|---|---:|---:|---:|
+| `engine` | 27/30 (90.0%) | 1.551 | 144.54 |
+| `live` | 27/30 (90.0%) | 1.547 | 145.56 |
+
+- **Outcomes:** 30/30 paired case outcomes agree (27 both success, 3 both
+  failure). The three shared failures are the same as in the original Object
+  evaluation: task 2 state 2 and task 4 states 1 and 2.
+- **Time:** mean engine time differs by -0.004 s/case; median 1.677 vs
+  1.610 s; p90 1.867 vs 1.913 s. Runner wall time is 1.02 s higher for Live.
+  Live was faster in 14/30 cases, slower in 15/30, with one tie.
+- **Runtime behavior:** turns (2.00/case), commands (4.00/case), environment
+  steps (164.3/case), the 120 safety-gate checks, and zero denials/infrastructure
+  errors are identical. Live produced 128 observation samples versus 90 for the
+  regular engine (4.27 vs 3.00 per case) because of background sensing.
+- **Scope:** the provider is the offline scripted planner, not an LLM, and no
+  operator steering was exercised. This isolates runtime overhead; it is not a
+  model-quality comparison. Full tables and paired per-case timings are in
+  [results/live-vs-engine/comparison.md](results/live-vs-engine/comparison.md).
+
 ### Original LIBERO-Object evaluation (30 cases)
 
 This earlier, deeper analysis used the benchmark metadata instruction and
@@ -212,6 +240,9 @@ Useful flags:
   `.pruned_init` file is used.
 - `--libero-mode source|package` selects the checkout or installed package.
 - `--instruction-source task|bddl` selects benchmark metadata or BDDL language.
+- `--runtime engine|live` selects the synchronous `Engine` (default) or the
+  full-duplex `DuplexEngine`; `--observe-interval` sets the background
+  observation interval for Live (default: 0.5 s).
 - `--max-turns`, `--max-commands`, `--max-seconds`, `--max-tokens`,
   `--temperature`, `--vision`, and `--no-render` mirror the harness limits.
 - `--no-run-log` disables RUA Lite run logs; timing metrics then have less
@@ -220,6 +251,35 @@ Useful flags:
 
 The runner sets `dry_run=False` only because its robot is the LIBERO simulator;
 the core `rualite run`/`rualite mcp` dry-run defaults are unchanged.
+
+#### Runtime A/B
+
+The same runner can evaluate the full-duplex runtime on the same case set:
+
+```bash
+"$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/run.py \
+  --suite libero_object --tasks all --init-state 0-2 \
+  --provider demo:auto \
+  --runtime live --observe-interval 0.5 \
+  --max-seconds 120 \
+  --report benchmarks/libero/results/live-vs-engine/object-30cases-demo-live.json
+```
+
+Unlike `live_demo.py`, this benchmark path does not inject operator directives;
+it measures task success, runtime time, and overhead on the same tasks. For an
+A/B comparison, run once with `--runtime engine` and once with `--runtime live`,
+then compare the two JSON reports:
+
+```bash
+python benchmarks/libero/compare_runtimes.py \
+  --engine benchmarks/libero/results/live-vs-engine/object-30cases-demo-engine.json \
+  --live benchmarks/libero/results/live-vs-engine/object-30cases-demo-live.json \
+  --out benchmarks/libero/results/live-vs-engine/comparison.md
+```
+
+The comparison requires matching providers and matching `(suite, task, initial
+state)` cases. Both runs should use the same `--max-*`, `--vision`, and
+`--no-render` flags.
 
 ### 5. Full-duplex Live demo
 
@@ -417,7 +477,8 @@ python benchmarks/libero/showcase.py \
 
 - [adapter.py](adapter.py) — LIBERO adapter and deterministic top-down skills.
 - [bddl_goal.py](bddl_goal.py) — minimal reader for single `In`/`On` goals and BDDL language.
-- [run.py](run.py) — task/initial-state runner, provider wiring, reports, and setup.
+- [run.py](run.py) — task/initial-state runner, provider wiring, reports, and setup; supports `--runtime engine|live`.
+- [compare_runtimes.py](compare_runtimes.py) — paired Engine-vs-Live report comparison and timing tables.
 - [live_demo.py](live_demo.py) — full-duplex Live session with operator steering in LIBERO.
 - [results/live-demo/demo.gif](results/live-demo/demo.gif) — recorded LIBERO Live steering demo.
 - [requirements-libero-pro.txt](requirements-libero-pro.txt) — installed LIBERO/LIBERO-PRO package environment.
@@ -428,9 +489,12 @@ python benchmarks/libero/showcase.py \
 - [results/evaluation.md](results/evaluation.md) — 30-case LIBERO-Object evaluation and demo.
 - [results/cross-benchmark/benchmark-summary.md](results/cross-benchmark/benchmark-summary.md)
   — cross-suite/LIBERO-PRO results table, coverage notes, and raw-report links.
+- [results/live-vs-engine/comparison.md](results/live-vs-engine/comparison.md)
+  — 30-case offline Engine-vs-Live success/timing comparison with raw reports.
 - [results](results/) — reports, charts, GIF, storyboard, cross-benchmark data, and earlier smoke artifact.
 - `tests/test_bddl_goal.py` — offline unit tests for the goal reader.
 - `tests/test_libero_metrics.py` — offline tests for timing/aggregate metrics.
+- `tests/test_libero_compare.py` — offline tests for the runtime comparison helper.
 - `tests/test_libero_analyze.py` — offline test for refreshing report timings.
 - `tests/test_providers.py` — includes the DeepSeek provider tests and demo-planner matching tests.
 

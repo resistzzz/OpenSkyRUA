@@ -30,6 +30,13 @@ to follow [Semantic Versioning](https://semver.org/).
 - Architecture and Live-runtime flow diagrams under `docs/diagrams/`, with
   editable Mermaid sources and a short regeneration guide. They show the two
   runtimes sharing the core components and the Live plan/steer/drain lifecycle.
+- Runtime A/B support in the LIBERO benchmark runner: `--runtime engine|live`,
+  `--observe-interval`, and `benchmarks/libero/compare_runtimes.py` for paired
+  success and timing comparisons. On the same 30 LIBERO-Object cases with the
+  offline `demo:auto` control and no operator directives, both runtimes scored
+  27/30; mean engine time was 1.551 s vs 1.547 s, 30-case wall time was
+  144.54 s vs 145.56 s, and Live added 38 background observations. The report
+  is under `benchmarks/libero/results/live-vs-engine/`.
 - A LIBERO simulator Live demo (`benchmarks/libero/live_demo.py`) using the real
   LIBERO-Object simulator and high-level pick/place adapter. It demonstrates a
   scripted operator completing an initial incomplete request while a paced

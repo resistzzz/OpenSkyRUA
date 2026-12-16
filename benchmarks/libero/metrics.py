@@ -640,6 +640,12 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Generated: {report.get('generated_at', '-')}",
         f"- Suite(s): {', '.join(metrics.get('suites') or []) or '-'}",
         f"- Provider: {report.get('provider', '-')}",
+        f"- Runtime: {report.get('runtime', 'engine')}"
+        + (
+            f" (background observation every {report.get('observe_interval_s'):g}s)"
+            if report.get("runtime") == "live"
+            else ""
+        ),
         f"- Cases: {metrics.get('cases', 0)} "
         f"({metrics.get('tasks', 0)} tasks × {len(metrics.get('init_states') or [])} initial states: "
         f"{metrics.get('init_states', [])})",

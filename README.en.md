@@ -232,6 +232,13 @@ operator's completion of an initial request while the first LIBERO action is
 in flight. See [benchmarks/libero/README.md](benchmarks/libero/README.md) for
 the command, result, and recorded GIF.
 
+An offline Engine-vs-Live A/B on the same 30 LIBERO-Object cases (`demo:auto`,
+no operator directives) also matched at **27/30** in both runtimes. Mean engine
+time was **1.551 s vs 1.547 s**, 30-case runner wall time was **144.54 s vs
+145.56 s**, and Live raised observations from 3.00 to 4.27 per case through
+background sensing. See the [runtime A/B comparison](benchmarks/libero/results/live-vs-engine/comparison.md)
+for the full table and per-case timings.
+
 ## Why RUA Lite
 
 - **Zero runtime dependencies.** Parsing, streaming HTTP, MCP stdio, the

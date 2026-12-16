@@ -206,6 +206,11 @@ Object-Object / Object-Swap / Object-Task（各 10 个任务 × 状态 0）。De
 操作员补全的官方任务并完成它，运行方式、结果和录屏见
 [benchmarks/libero/README.md](benchmarks/libero/README.md)。
 
+同一批 30 个 LIBERO-Object case 也做了同步 Engine 与全双工 Live 的离线控制 A/B（`demo:auto`、
+无操作员插话）：两者都是 **27/30**，平均引擎时间 **1.551 s vs 1.547 s**，30-case runner wall
+time **144.54 s vs 145.56 s**；Live 的平均观察次数从 3.00 增至 4.27/case。完整结论和逐 case
+时间见 [运行时的 A/B 对比报告](benchmarks/libero/results/live-vs-engine/comparison.md)。
+
 ## 为什么是 RUA Lite
 
 - **0 个运行时依赖。** 解析、HTTP 流式请求、MCP stdio、仿真、PNG 相机渲染、事件日志
