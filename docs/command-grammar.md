@@ -91,8 +91,27 @@ VIEW:
 ~~~~
 
 At the end of a reply, every valid line has one of these report outcomes:
-`OK`, `DRY-RUN`, `REFUSED`, `FAILED`, `SAID`, `OBSERVED`. Dry-run previews are
-marked `DRY-RUN`; nothing is sent to the robot.
+`OK`, `DRY-RUN`, `REFUSED`, `FAILED`, `SAID`, `OBSERVED`; a Live job cancelled
+before actuation by steering or stop can be reported as `CANCELLED`. Dry-run
+previews are marked `DRY-RUN`; nothing is sent to the robot.
+
+## Live-mode differences
+
+`rualite live` uses the same lines and report format, but the execution model
+is concurrent:
+
+- A complete command line is queued for the shared serialized actuator worker
+  rather than executed by the parser thread.
+- A queued line whose plan is interrupted before it starts is discarded. A job
+  that passed the gate but was waiting for confirmation when steering arrived
+  reports `CANCELLED` instead of actuating.
+- `observe` is queued like an observation job, behind earlier actuator jobs; the
+  background sensor thread also samples independently.
+- `done` stops further lines in that reply, but the final result waits for
+  commands queued before it. A `done` line can therefore be logged before an
+  earlier command's `action` event.
+- New operator directives appear as `LIVE USER DIRECTIVE` user messages and
+  interrupt the current generation. See [live.md](live.md).
 
 ## Parsing vs. safety
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import math
 import signal
 import sys
 import threading
@@ -24,6 +25,7 @@ from .doctor import (
     provider_checks,
     robot_checks,
 )
+from .duplex import DuplexConfig, DuplexEngine
 from .engine import Engine, RunConfig, RunResult
 from .providers import build_provider
 from .providers.demo import DemoProvider
@@ -39,6 +41,7 @@ _EPILOG = """examples:
   rualite demo
   rualite demo "Pick up the blue cube and place it in the drop zone."
   rualite run "Pick up the red cube and place it in the drop zone." --provider demo --live
+  rualite live "Pick up the red cube." --provider demo --live
   rualite run "Go to the charging dock." --provider openai:YOUR-MODEL --scene corridor
   rualite doctor --provider openai:YOUR-MODEL --probe
   rualite replay runs/<run-directory>
@@ -121,8 +124,8 @@ def _positive_float(text: str) -> float:
         value = float(text)
     except ValueError as exc:
         raise argparse.ArgumentTypeError(f"expected a number, got {text!r}") from exc
-    if value <= 0:
-        raise argparse.ArgumentTypeError("expected a number greater than zero")
+    if not math.isfinite(value) or value <= 0:
+        raise argparse.ArgumentTypeError("expected a finite number greater than zero")
     return value
 
 
@@ -158,7 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--version", action="version", version=f"rualite {__version__}")
-    sub = parser.add_subparsers(dest="command", required=True, metavar="{demo,run,doctor,replay,mcp}")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="{demo,run,live,doctor,replay,mcp}")
 
     # demo -----------------------------------------------------------------
     demo = sub.add_parser(
@@ -192,6 +195,40 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--http-timeout", type=_positive_float, default=120.0, help="provider HTTP read timeout in seconds")
     run.add_argument("--estop-file", default=None, help="poll this path; when it exists, request a graceful stop")
     run.set_defaults(func=_cmd_run)
+
+    # live / duplex ---------------------------------------------------------
+    live = sub.add_parser(
+        "live",
+        aliases=["duplex"],
+        help="run a full-duplex Live session (dry-run unless --live)",
+        description=(
+            "Run a full-duplex Live session: the robot is sampled while the model streams, commands "
+            "execute through one serialized actuator worker, and new operator directives from stdin "
+            "interrupt the active plan. Like 'run', nothing is actuated unless --live is passed."
+        ),
+    )
+    live.add_argument("task", help="the initial task for the agent")
+    live.add_argument("--provider", required=True, help="model provider as vendor:model (or 'demo')")
+    _add_robot_options(live)
+    live.add_argument("--live", action="store_true", help="actually send accepted commands to the robot")
+    live.add_argument("--yes", action="store_true", help="auto-approve actions the robot marks as needing confirmation")
+    _add_common_engine_options(live)
+    live.add_argument(
+        "--observe-interval",
+        type=_positive_float,
+        default=0.5,
+        help="seconds between background sensor samples in the Live session (default: 0.5)",
+    )
+    live.add_argument(
+        "--no-stdin",
+        action="store_true",
+        help="do not read live operator directives from stdin; if stdin is a terminal, confirmation prompts can use it instead",
+    )
+    live.add_argument("--base-url", default=None, help="override the provider base URL (include the version path)")
+    live.add_argument("--api-key-env", default=None, help="read the provider API key from this environment variable")
+    live.add_argument("--http-timeout", type=_positive_float, default=120.0, help="provider HTTP read timeout in seconds")
+    live.add_argument("--estop-file", default=None, help="poll this path; when it exists, request a graceful stop")
+    live.set_defaults(func=_cmd_live)
 
     # doctor ---------------------------------------------------------------
     doctor = sub.add_parser(
@@ -257,6 +294,43 @@ def _make_config(task: str, args: argparse.Namespace, *, dry_run: bool, demo: bo
     )
 
 
+def _make_duplex_config(task: str, args: argparse.Namespace, *, dry_run: bool) -> DuplexConfig:
+    config = _make_config(task, args, dry_run=dry_run)
+    return DuplexConfig(
+        task=config.task,
+        dry_run=config.dry_run,
+        max_turns=config.max_turns,
+        max_commands=config.max_commands,
+        max_seconds=config.max_seconds,
+        max_problems=config.max_problems,
+        max_tokens=config.max_tokens,
+        temperature=config.temperature,
+        vision=config.vision,
+        auto_confirm=config.auto_confirm,
+        estop_file=config.estop_file,
+        observation_interval_s=float(getattr(args, "observe_interval", 0.5)),
+    )
+
+
+def _operator_input_loop(engine: DuplexEngine, finished: threading.Event) -> None:
+    """Forward stdin lines to a Live session until the session ends."""
+    try:
+        for line in sys.stdin:
+            text = line.strip()
+            if not text:
+                continue
+            while not engine.accepts_user_input:
+                if finished.is_set():
+                    return
+                time.sleep(0.02)
+            if text.lower() in {"/stop", ":stop"}:
+                engine.request_stop("/stop")
+            else:
+                engine.submit_user_text(text)
+    except (OSError, ValueError):
+        return
+
+
 def _execute(
     args: argparse.Namespace,
     *,
@@ -308,6 +382,82 @@ def _execute(
         with _sigint_stop(engine):
             result = engine.run()
     finally:
+        if recorder is not None:
+            recorder.close()
+    frames_count = len(list(Path(result.run_dir, "frames").glob("*"))) if result and result.run_dir else 0
+    if result is not None:
+        _print_result(result, frames=frames_count, console=console)
+    return result
+
+
+def _execute_duplex(
+    args: argparse.Namespace,
+    *,
+    task: str,
+    provider: Any,
+    robot: Any,
+    dry_run: bool,
+    command_name: str,
+    robot_label: str,
+    console: Console,
+) -> RunResult:
+    config = _make_duplex_config(task, args, dry_run=dry_run)
+    recorder: RunRecorder | None = None
+    result: RunResult | None = None
+    finished = threading.Event()
+    try:
+        meta = {
+            "command": command_name,
+            "mode": "dry-run" if dry_run else "live",
+            "provider": provider.name,
+            "robot": robot_label,
+            "vision": config.vision,
+            "runtime": "full-duplex",
+            "observation_interval_s": config.observation_interval_s,
+        }
+        try:
+            recorder = RunRecorder(
+                task=task,
+                meta=meta,
+                runs_dir=getattr(args, "runs_dir", None),
+                run_dir=getattr(args, "run_dir", None),
+            )
+        except FileExistsError as exc:
+            raise RuaError(str(exc)) from exc
+
+        steering_from_stdin = not bool(getattr(args, "no_stdin", False))
+        confirmer = None
+        if not dry_run and not config.auto_confirm:
+            if not steering_from_stdin and sys.stdin.isatty():
+                confirmer = console.confirm
+            else:
+                sys.stderr.write(
+                    "note: Live mode reserves stdin for operator directives; actions that require "
+                    "confirmation will be refused (pass --yes to approve them in advance)\n"
+                )
+                sys.stderr.flush()
+        engine = DuplexEngine(
+            provider=provider,
+            robot=robot,
+            config=config,
+            recorder=recorder,
+            printer=console,
+            confirmer=confirmer,
+        )
+        if steering_from_stdin:
+            if sys.stdin.isatty():
+                print("live input: type a new directive and press Enter; /stop or Ctrl+C stops the run")
+            thread = threading.Thread(
+                target=_operator_input_loop,
+                args=(engine, finished),
+                name="rua-lite-stdin",
+                daemon=True,
+            )
+            thread.start()
+        with _sigint_stop(engine):
+            result = engine.run()
+    finally:
+        finished.set()
         if recorder is not None:
             recorder.close()
     frames_count = len(list(Path(result.run_dir, "frames").glob("*"))) if result and result.run_dir else 0
@@ -406,6 +556,46 @@ def _cmd_run(args: argparse.Namespace) -> int:
             robot=robot,
             dry_run=dry_run,
             command_name="run",
+            robot_label=robot_label,
+            console=console,
+        )
+    finally:
+        if robot is not None:
+            robot.close()
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+    return _exit_code(result)
+
+
+def _cmd_live(args: argparse.Namespace) -> int:
+    dry_run = not args.live
+    console = Console()
+    provider = build_provider(
+        args.provider,
+        base_url=args.base_url,
+        api_key_env=args.api_key_env,
+        timeout_s=args.http_timeout,
+    )
+    robot = None
+    try:
+        if args.robot_cmd:
+            robot = BridgeAdapter(args.robot_cmd)
+            robot_label = "bridge"
+        else:
+            scene = get_scene(args.scene)
+            robot = SimAdapter(scene, render=not args.no_render)
+            robot_label = f"sim:{args.scene}"
+        if not dry_run and args.robot_cmd:
+            print("warning: --live sends accepted commands to the external robot bridge.")
+        _print_banner(args.task)
+        result = _execute_duplex(
+            args,
+            task=args.task,
+            provider=provider,
+            robot=robot,
+            dry_run=dry_run,
+            command_name="live",
             robot_label=robot_label,
             console=console,
         )

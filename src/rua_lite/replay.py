@@ -123,6 +123,9 @@ def format_replay(run_dir: Path) -> str:
     if summary_text:
         lines.append(f"summary:  {summary_text}")
     lines.append(f"mode:     {mode}    robot: {robot}    model: {provider}")
+    runtime = meta.get("runtime")
+    if runtime:
+        lines.append(f"session:  {runtime}")
     lines.append(
         f"turns:    {turns}    robot commands: {commands}    refused: {denied}    errors: {errors}"
     )
@@ -134,6 +137,18 @@ def format_replay(run_dir: Path) -> str:
             + " / output "
             + _fmt_number(usage.get("output_tokens"), 0)
         )
+
+    directive_events = [
+        event
+        for event in events
+        if event.get("event") == "user_input" and event.get("text")
+    ]
+    if directive_events:
+        lines.extend(["", "Operator directives"])
+        for event in directive_events:
+            marker = "interrupted plan" if event.get("interrupted") else "queued"
+            stamp = _fmt_number(event.get("t"), 2, " s")
+            lines.append(f"- {stamp} ({marker}): {event['text']}")
 
     response_events = [event for event in events if event.get("event") == "model_response"]
     if response_events:

@@ -163,6 +163,62 @@ class CliRunTests(unittest.TestCase):
             )
 
 
+class CliLiveTests(unittest.TestCase):
+    def test_live_help_documents_session_controls(self):
+        completed = run_cli("live", "--help")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("full-duplex Live session", completed.stdout)
+        self.assertIn("--observe-interval", completed.stdout)
+        self.assertIn("--no-stdin", completed.stdout)
+        self.assertIn("--live", completed.stdout)
+
+    def test_live_defaults_to_dry_run(self):
+        with tempfile.TemporaryDirectory(prefix="rua-lite-cli-") as tmp:
+            completed = run_cli(
+                "live",
+                DEFAULT_TASK,
+                "--provider",
+                "demo",
+                "--runs-dir",
+                tmp,
+                "--no-render",
+            )
+            self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+            self.assertIn("result: dry_run", completed.stdout)
+            run_dir = first_run_dir(tmp)
+            summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["meta"]["runtime"], "full-duplex")
+            self.assertEqual(summary["result"]["status"], "dry_run")
+
+    def test_live_demo_executes_and_records_the_session(self):
+        with tempfile.TemporaryDirectory(prefix="rua-lite-cli-") as tmp:
+            completed = run_cli(
+                "live",
+                DEFAULT_TASK,
+                "--provider",
+                "demo",
+                "--live",
+                "--runs-dir",
+                tmp,
+                "--no-render",
+                "--max-seconds",
+                "20",
+            )
+            self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+            self.assertIn("result: done", completed.stdout)
+            self.assertIn("Placed red cube in drop zone", completed.stdout)
+            self.assertIn("session: full-duplex Live", completed.stdout)
+            run_dir = first_run_dir(tmp)
+            summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["result"]["status"], "done")
+            self.assertEqual(summary["result"]["mode"], "live")
+            self.assertEqual(summary["result"]["commands"], 7)
+            self.assertEqual(summary["meta"]["runtime"], "full-duplex")
+            events_text = (run_dir / "events.jsonl").read_text(encoding="utf-8")
+            self.assertIn('"event":"duplex_start"', events_text)
+            self.assertIn('"event":"model_request"', events_text)
+
+
 class CliDoctorTests(unittest.TestCase):
     def test_doctor_default_and_demo(self):
         completed = run_cli("doctor")

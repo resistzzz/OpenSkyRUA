@@ -12,7 +12,14 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 
 from .types import Observation, RobotSpec
-from .wire import OBS_HEADER, REPORT_HEADER, SPEC_HEADER, TASK_PREFIX, fenced_json
+from .wire import (
+    DIRECTIVE_PREFIX,
+    OBS_HEADER,
+    REPORT_HEADER,
+    SPEC_HEADER,
+    TASK_PREFIX,
+    fenced_json,
+)
 
 
 def build_system_prompt(spec: RobotSpec, *, dry_run: bool, vision: bool = False) -> str:
@@ -142,6 +149,37 @@ def build_system_prompt(spec: RobotSpec, *, dry_run: bool, vision: bool = False)
     return "\n".join(lines)
 
 
+def build_live_system_prompt(spec: RobotSpec, *, dry_run: bool, vision: bool = False) -> str:
+    """System prompt for a full-duplex Live session.
+
+    The command grammar and safety rules are unchanged from the regular
+    planner.  The extra section tells the model that it is in an interactive
+    operator session: the harness senses continuously, streams its commands,
+    and may deliver an operator directive that supersedes the current plan.
+    """
+    base = build_system_prompt(spec, dry_run=dry_run, vision=vision)
+    lines = [
+        "",
+        "LIVE OPERATOR SESSION",
+        "- This is a continuous two-way session, not a single stateless request. The harness samples the "
+        "robot continuously while you think and while commands are running.",
+        "- Your reply may be interrupted by the operator. An operator message beginning with "
+        f'"{DIRECTIVE_PREFIX.strip()}" is an urgent steering instruction; follow the newest one and treat '
+        "conflicting earlier instructions as superseded.",
+        "- Complete command lines are dispatched to one serialized actuator queue as they stream. A line that "
+        "has already started executing may finish after an interruption, but commands still waiting in the "
+        "queue are discarded. The execution report tells you exactly what happened.",
+        "- You may be called again before an interrupted plan is finished. Do not repeat commands whose "
+        "reports show they already completed. Start from the newest report and observation.",
+        "- The newest observation and execution report are delivered in user messages between replies. "
+        "Use the latest CURRENT_OBSERVATION as the ground truth for the robot state; do not assume that "
+        "earlier observations or your own planned state still hold.",
+        "- Keep plans short and verifiable, especially when the operator is actively steering. Use done only "
+        "for true completion of the current operator objective.",
+    ]
+    return base + "\n" + "\n".join(lines)
+
+
 def observation_section(observation: Observation, *, vision: bool = False) -> str:
     payload = observation.payload()
     text = [f"{OBS_HEADER}", fenced_json(payload)]
@@ -182,9 +220,37 @@ def report_user_message(
     return "\n".join(lines)
 
 
+def live_user_message(
+    directive: str,
+    observation: Observation,
+    *,
+    reports: Sequence[tuple[str, str, str]] = (),
+    notes: Iterable[str] = (),
+    vision: bool = False,
+) -> str:
+    """Build the user-role steering message for an interrupted Live plan."""
+    flat = " ".join(str(directive).split())
+    lines = [
+        f"{DIRECTIVE_PREFIX}{flat}",
+        "The operator sent this instruction during the live session. It overrides conflicting earlier "
+        "instructions; continue from the newest robot state below.",
+    ]
+    if reports:
+        lines.extend(["", f"{REPORT_HEADER} (interrupted plan):"])
+        for status, raw, detail in reports:
+            suffix = f" — {detail}" if detail else ""
+            lines.append(f"- [{status}] {raw}{suffix}")
+    for note in notes:
+        lines.append(f"- NOTE: {note}")
+    lines.extend(["", observation_section(observation, vision=vision)])
+    return "\n".join(lines)
+
+
 __all__ = [
+    "build_live_system_prompt",
     "build_system_prompt",
     "initial_user_message",
+    "live_user_message",
     "observation_section",
     "report_user_message",
 ]

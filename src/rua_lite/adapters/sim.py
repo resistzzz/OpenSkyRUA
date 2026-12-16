@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+
 from ..sim.world import SimWorld
 from ..types import ActionResult, Image, Observation, RobotSpec
 from .base import BaseAdapter
@@ -12,6 +14,8 @@ SIM_CAPABILITIES = ("observe", "move_to", "rotate", "gripper", "wait", "home", "
 class SimAdapter(BaseAdapter):
     """Expose :class:`SimWorld` as a standard robot adapter."""
 
+    supports_concurrent_io = True
+
     def __init__(
         self,
         scene: dict,
@@ -20,6 +24,7 @@ class SimAdapter(BaseAdapter):
     ):
         self.world = SimWorld(scene)
         self.render = bool(render)
+        self._lock = threading.RLock()
         notes = "Built-in deterministic planar simulator (holonomic motion, no collisions)."
         if self.world.description:
             notes += " " + self.world.description
@@ -42,14 +47,16 @@ class SimAdapter(BaseAdapter):
         return self._spec
 
     def observe(self) -> Observation:
-        observation = self.world.observe()
-        if self.render:
-            data = self.world.render_png()
-            observation.images = [Image(data, "image/png", "sim camera")]
-        return observation
+        with self._lock:
+            observation = self.world.observe()
+            if self.render:
+                data = self.world.render_png()
+                observation.images = [Image(data, "image/png", "sim camera")]
+            return observation
 
     def act(self, verb: str, args: dict) -> ActionResult:
-        return self.world.act(verb, args)
+        with self._lock:
+            return self.world.act(verb, args)
 
     def close(self) -> None:
         return None

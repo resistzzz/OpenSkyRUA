@@ -44,6 +44,12 @@ After the first refused line, declined confirmation, invalid known-verb line,
 or failed action, the rest of that reply is not executed. The next turn gets
 the reason and a fresh observation.
 
+In a Live session, command lines are queued and checked by the gate in the
+serialized actuator worker, immediately before each action, using the newest
+known pose. If an operator directive interrupts the plan, commands that have
+not started are dropped; an action that is already executing is allowed to
+finish. See [live.md](live.md).
+
 ## Modes
 
 - **Dry-run** is the default for `rualite run` and `rualite mcp`. It parses and
@@ -51,6 +57,12 @@ the reason and a fresh observation.
   contains actuator commands (unless the model calls `done`), because the
   robot state cannot progress.
 - **Live** (`--live`) sends each accepted command to the adapter immediately.
+- **`rualite live` / `rualite duplex`** is the full-duplex Live session. It
+  samples the robot in the background, streams commands to one serialized
+  actuator worker, and accepts operator steering from stdin. It is also
+  dry-run unless `--live` is passed. The model provider remains a
+  request/response chat completion; a directive interrupts and re-calls the
+  provider. See [live.md](live.md).
 - **`rualite demo`** runs the scripted planner against the built-in simulator.
   It uses live simulator actuation but no hardware and no network. That is
   safe as long as the simulator itself is what you want to test.
@@ -60,9 +72,15 @@ The built-in simulator's `move_to`, `rotate`, `gripper`, `wait`, `home`, and
 
 ## Human controls
 
-- **Ctrl+C** during a CLI run requests a graceful stop. A second Ctrl+C exits
-  immediately. The first request is checked between lines; a blocking adapter
-  action may not be interruptible until it returns.
+- **Operator steering** in a Live session: a new directive from stdin (or
+  `DuplexEngine.submit_user_text()`) abandons the active generation and makes
+  the actuator worker discard commands that have not started. It cannot
+  interrupt an adapter call that is already blocking. The new plan starts only
+  after that call returns.
+- **`/stop`** in the Live stdin stream requests a graceful stop, as does
+  Ctrl+C. A second Ctrl+C exits immediately. A stop request is checked between
+  lines and between queued jobs; a blocking adapter action may not be
+  interruptible until it returns.
 - **`--estop-file PATH`** starts a watcher that checks for the path's existence
   every ~50 ms. Create the file to latch a stop request. This only sets a flag
   inside the engine; it does not interrupt an in-flight adapter call.
@@ -85,6 +103,15 @@ action and reason and requires typing `yes`. In a non-interactive run (piped
 stdin, MCP), there is no interactive prompt: such actions are refused unless
 the run/server was started with `--yes`. A declined or unavailable confirmation
 does not retry and halts the remaining plan.
+
+`rualite live` reserves stdin for operator steering by default, so it does not
+also offer interactive confirmation prompts. Actions that require confirmation
+are refused unless `--yes` is passed. With `--no-stdin`, stdin is not used for
+steering, and an interactive terminal can be used for confirmations instead.
+If stdin is not a terminal, both modes refuse such actions without a confirmer.
+A confirmation decision is made inside the actuator worker and can be delayed
+by an earlier blocking action; a live directive can still abandon the plan, but
+the action already in flight remains in flight.
 
 ## What leaves the machine
 
@@ -123,11 +150,20 @@ use a local model if data must stay local.
 - The action vocabulary is planar and coarse. Real manipulation needs adapters
   and site-specific safety envelopes.
 - A blocking adapter action is not preempted. A request to stop is acted on when
-  the engine regains control; the bridge is request/response.
+  the engine regains control; the bridge is request/response. In a Live
+  session, steering discards queued work but waits for an in-flight action.
+- A Live session's background sensor samples at a configurable rate even while
+  the robot is idle. This can be expensive for real sensors; choose the
+  interval and adapter concurrency behavior deliberately.
+- Current Live sessions use request/response chat providers. Observations and
+  reports reach a model only at generation boundaries, and a barge-in abandons
+  and re-calls the provider rather than sending input into an active realtime
+  session. There is no native realtime provider or voice stack yet.
 - Model-provider output parsing is heuristic and line-oriented. Malformed plans
   halt a reply rather than being partially repaired.
 - No remote authentication is implemented for MCP: it uses stdio only. Do not
-  expose a live MCP server to clients you do not trust.
+  expose a live MCP server to clients you do not trust. Live sessions are not
+  currently exposed through MCP.
 - A run log is an application log, not a tamper-evident audit record.
 
 ## Reporting a vulnerability

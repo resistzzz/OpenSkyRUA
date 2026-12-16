@@ -271,6 +271,7 @@ class Engine:
         self._spec: RobotSpec | None = None
         self._gate: SafetyGate | None = None
         self._system_prompt = ""
+        self._state_lock = threading.RLock()
         self._history: list[ChatMessage] = []
         self._last_obs: Observation | None = None
         self._obs_step = -1
@@ -310,7 +311,7 @@ class Engine:
             raise RobotError("robot.describe() must return a RobotSpec")
         self._spec = spec
         self._gate = SafetyGate(spec)
-        self._system_prompt = build_system_prompt(spec, dry_run=self.config.dry_run, vision=self.config.vision)
+        self._system_prompt = self._build_system_prompt(spec)
         self._emit("robot_spec", robot=spec.to_dict())
         if self.recorder is not None:
             try:
@@ -323,6 +324,9 @@ class Engine:
         observation = self._observe(reason="initial")
         self._history = []
         self._append_user(initial_user_message(self.config.task, observation, vision=self.config.vision), observation)
+
+    def _build_system_prompt(self, spec: RobotSpec) -> str:
+        return build_system_prompt(spec, dry_run=self.config.dry_run, vision=self.config.vision)
 
     def _start_estop_watcher(self) -> None:
         path = self.config.estop_file
@@ -380,7 +384,7 @@ class Engine:
         return f"{type(exc).__name__}: {message}" if with_type else message
 
     # -- observations / history ------------------------------------------
-    def _observe(self, *, reason: str) -> Observation:
+    def _observe(self, *, reason: str, announce: bool = True) -> Observation:
         t0 = time.perf_counter()
         try:
             observation = self.robot.observe()
@@ -389,10 +393,11 @@ class Engine:
         if not isinstance(observation, Observation):
             raise RobotError("robot.observe() must return an Observation")
         capture_ms = (time.perf_counter() - t0) * 1000.0
-        self._obs_step += 1
-        observation.step = self._obs_step
-        self._last_obs = observation
-        self._current_pose = observation.pose
+        with self._state_lock:
+            self._obs_step += 1
+            observation.step = self._obs_step
+            self._last_obs = observation
+            self._current_pose = observation.pose
         frames = self._persist_images(observation)
         self._emit(
             "observation",
@@ -410,7 +415,8 @@ class Engine:
             capture_ms=round(capture_ms, 2),
         )
         prefix = "observation" if reason in {"initial", "turn", "inline"} else f"{reason} observation"
-        self._print(f"{prefix} {observation.step}: {observation.short()}")
+        if announce:
+            self._print(f"{prefix} {observation.step}: {observation.short()}")
         return observation
 
     def _persist_images(self, observation: Observation) -> list[str]:

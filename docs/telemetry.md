@@ -49,9 +49,12 @@ replay` tolerates and ignores that line.
 | `session_start` | `task`, `meta`, Python/platform/version |
 | `engine_start` | `mode`, budgets, `vision`, `auto_confirm` |
 | `robot_spec` | full robot spec |
-| `observation` | `step`, `reason` (`initial`, `turn`, `inline`, `final`), `summary`, `payload`, `text`, `image_count`, `images` metadata, `frames` (saved filenames), `capture_ms` |
-| `model_request` | `turn`, `message_count`, `chars`, `image_count`, `max_tokens`, `temperature` |
-| `model_response` | `turn`, raw `text`, `latency_ms`, `first_token_ms`, `usage`, `finish_reason`, optional `error` |
+| `observation` | `step`, `reason` (`initial`, `turn`, `inline`, `final`, `live`, `steer`), `summary`, `payload`, `text`, `image_count`, `images` metadata, `frames` (saved filenames), `capture_ms` |
+| `model_request` | `turn`, `message_count`, `chars`, `image_count`, `max_tokens`, `temperature`; Live requests add `runtime: "full-duplex"` |
+| `model_response` | `turn`, raw `text`, `latency_ms`, `first_token_ms`, `usage`, `finish_reason`, optional `error`; Live responses add `runtime: "full-duplex"` |
+| `duplex_start` | Live session marker: `observation_interval_s`, adapter concurrency flag, `runtime` |
+| `user_input` | A Live operator directive was accepted: `text`, `interrupted`, optional `turn` |
+| `steer_applied` | A directive was folded into history before a new generation |
 | `provider_error` | `turn`, sanitized error |
 | `response_truncated` | `turn` (output-token limit reached) |
 | `line` | `turn`, `kind` (`command`/`rejected`), `verb`, `command`, `raw`, or `reason` |
@@ -64,12 +67,17 @@ replay` tolerates and ignores that line.
 | `emergency_stop` | outcome of the engine's best-effort stop on an abnormal ending |
 | `external_stop` | stop requested through `request_stop` or the e-stop watcher |
 | `frame_save_error`, `final_observation_error` | local I/O or final-capture problems; the run outcome is preserved |
-| `turn_end` | turn status (`continue`, `done`, `dry_run`, etc.) and reports/notes |
+| `turn_end` | turn status (`continue`, `done`, `dry_run`, `steered`, etc.) and reports/notes |
 | `session_end` | final result, counters, usage, sanitized error, final observation |
 
 Execution-report user messages are reproducible from `line`, `verdict`, and
 `action` events; they are not stored as a separate event. Raw model responses
-are stored, including prose the parser ignored.
+are stored, including prose the parser ignored. Operator directives are logged
+as `user_input` and `steer_applied` events.
+
+In a Live session, action events can be interleaved with later `line` events
+from the same turn because commands execute concurrently with generation. Event
+`seq` is the ordering authority; timestamps are recorded at emission time.
 
 ### Timing data
 

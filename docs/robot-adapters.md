@@ -59,6 +59,35 @@ A custom Python adapter can be passed to `Engine` directly or wrapped by your
 own program. The CLI supports the process bridge below, so external hardware
 drivers can be written in any language.
 
+## Concurrency in Live mode
+
+The regular `Engine` calls an adapter from one thread. `rualite live` uses a
+background sensor thread, so `observe()` can be called while another thread is
+inside `act()`. An adapter declares whether that is safe:
+
+```python
+class MyRobot:
+    # True only if observe() and act() may be entered concurrently.
+    supports_concurrent_io = False
+```
+
+- `False` is the default (also the default on `BaseAdapter`). The Live runtime
+  wraps every observe and act call in one internal lock. That is safe, but the
+  sensor thread can sample only between actuator calls. Use this for a simple
+  synchronous driver.
+- `True` declares that concurrent calls are allowed. The adapter must protect
+  its own state or use a robot API that supports it. The Live runtime then does
+  not add an outer lock. Setting the flag does not force calls to overlap;
+  `SimAdapter` sets it and still guards its simulator with its own lock, while
+  a genuinely asynchronous driver can sample during a long action.
+- `BridgeAdapter` leaves the flag `False`. A request/response bridge process is
+  serialized by the Live runtime, just as it is by the regular engine. An
+  asynchronous bridge would need its own concurrency design.
+
+The safety gate is still called by the single actuator worker at execution
+time. Adapter implementations must repeat their own limit and stop checks,
+especially if `supports_concurrent_io` is enabled.
+
 ## RobotSpec
 
 `RobotSpec` is validated on construction. Unknown fields and missing required

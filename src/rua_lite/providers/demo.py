@@ -14,7 +14,7 @@ import re
 from collections.abc import Iterable, Iterator
 from typing import Any
 
-from ..wire import TASK_PREFIX, observation_from_user, spec_from_system
+from ..wire import DIRECTIVE_PREFIX, TASK_PREFIX, observation_from_user, spec_from_system
 from .base import BaseProvider, ChatRequest, StreamEvent
 
 _COLOR_ALIASES = {
@@ -152,12 +152,19 @@ class DemoProvider(BaseProvider):
 
     # -- request parsing -------------------------------------------------
     def _task(self, request: ChatRequest) -> str:
+        # Use the newest task or live steering directive. Reports and
+        # observations in later messages must not hide it, and an operator
+        # directive supersedes the original task for this offline planner.
+        latest = ""
         for message in request.messages:
-            if message.role == "user":
-                first = message.text.splitlines()[0] if message.text else ""
-                if first.startswith(TASK_PREFIX):
-                    return first[len(TASK_PREFIX) :].strip()
-        return ""
+            if message.role != "user" or not message.text:
+                continue
+            first = message.text.splitlines()[0]
+            if first.startswith(TASK_PREFIX):
+                latest = first[len(TASK_PREFIX) :].strip()
+            elif first.startswith(DIRECTIVE_PREFIX):
+                latest = first[len(DIRECTIVE_PREFIX) :].strip()
+        return latest
 
     def _observation(self, request: ChatRequest) -> dict[str, Any] | None:
         for message in reversed(request.messages):

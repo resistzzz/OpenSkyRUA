@@ -16,6 +16,7 @@
 <p align="center">
   <a href="README.md">中文</a> · English ·
   <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/live.md">Live mode</a> ·
   <a href="docs/safety.md">Safety</a> ·
   <a href="docs/mcp.md">MCP</a>
 </p>
@@ -32,6 +33,13 @@ specific trade-off: **no code workspace, no container orchestration, no model
 tool-calling API**. What remains is a small, auditable action path. The core
 uses only the Python standard library (Python 3.10+) and has zero runtime
 dependencies.
+
+Alongside the synchronous turn engine, `rualite live` provides a **full-duplex
+Live session** inspired by Freefall's Live mode: continuous sensing, commands
+executing while the model is still writing, and operator directives that can
+interrupt the current plan. The chat providers remain request/response
+streams, so this full-duplex behavior lives in the agent runtime; see
+[Live mode](docs/live.md) for the exact boundary.
 
 ![RUA Lite offline demo: the simulator scene at the start and after the red cube is placed in the drop zone](assets/demo-before-after.png)
 
@@ -111,6 +119,47 @@ For a ROS 2 / Nav2 robot, see [docs/ros2.md](docs/ros2.md). Its example bridge
 is **not verified in CI against a live ROS 2 graph**. Wire a hardware e-stop
 and start with small motions before running it on hardware.
 
+## Full-duplex Live mode (preview)
+
+`rualite live` (alias `rualite duplex`) runs one task as a continuous two-way
+session:
+
+- a background sensor thread keeps sampling via `observe()` at
+  `--observe-interval`;
+- complete command lines enter one **serialized actuator queue** while the
+  model is still generating; the worker runs the safety gate again immediately
+  before each `robot.act()`, using the newest known pose;
+- a new directive typed into the terminal (or submitted from Python with
+  `engine.submit_user_text()`) abandons the current generation, discards queued
+  commands that have not started, lets an in-flight action finish, and asks the
+  model again with the completed-action report, the directive, and a fresh
+  observation;
+- it is dry-run by default; only `--live` actuates. Stdin is reserved for
+  operator directives by default.
+
+```bash
+# Start a full-duplex session against the simulator; type new directives while it runs.
+rualite live "Pick up the red cube." --provider demo --live --no-render
+```
+
+Live sessions use the same command grammar, gate, and budgets as `rualite run`.
+`/stop` (or `:stop`) and Ctrl+C request a stop; `--no-stdin` disables terminal
+steering. Because stdin is reserved for steering, actions that require adapter
+confirmation are refused unless `--yes` is passed. Use `--no-stdin` (or regular
+`rualite run`) if you need interactive confirmation instead.
+
+**Model-layer boundary:** the built-in OpenAI-compatible, DeepSeek, Anthropic,
+Gemini, and offline demo providers are request/response chat APIs. A model does
+not receive new observations or action results while one HTTP response is being
+generated; operator steering interrupts and re-calls the provider. "Full
+duplex" here means the agent runtime senses, executes, and accepts directives
+concurrently, not token-level realtime input inside a single generation. Native
+realtime connectors (for example OpenAI Realtime or Gemini Live) and a voice
+stack are not included yet. Background sampling produces observation events
+and optional frames continuously; tune the interval for the hardware and
+network. See [Live mode](docs/live.md) for the complete semantics, adapter
+concurrency contract, events, and limits.
+
 Custom simulator worlds are plain JSON files; see
 [Simulator and custom worlds](docs/simulator.md) for the schema and semantics:
 
@@ -164,6 +213,12 @@ dependencies are used only in this optional example.
   Tool calling is not required.
 - **Line commands, streamed execution.** A line is parsed, checked, and
   executed as soon as its newline arrives, while the model is still writing.
+- **Full-duplex Live session (preview).** Continuous background sensing,
+  streamed execution, and operator directives that interrupt the current plan;
+  one serialized action worker gates every command at execution time.
+  Interrupting drops queued commands but lets an in-flight action finish.
+  Built-in chat providers remain request/response; the concurrency lives in the
+  runtime, with the provider boundary documented in [docs/live.md](docs/live.md).
 - **A deterministic safety gate.** Capability, per-command step/rotation/wait
   limits, workspace, and pose are checked in code. A language model never
   decides whether an action is safe. Adapters can mark actions as requiring
@@ -228,6 +283,9 @@ Modes:
   the first model turn containing actuator commands unless that turn calls
   `done`; it does not pretend the robot state has changed.
 - `--live` actually sends accepted commands to the adapter.
+- `rualite live` / `rualite duplex` is the concurrent full-duplex Live session;
+  it is also dry-run by default and needs `--live` to actuate. See
+  [Live mode](docs/live.md).
 - `rualite demo` uses the built-in simulator with live simulated actuation. It
   has no hardware risk and needs no key or network.
 
@@ -303,7 +361,7 @@ Built-in controls:
 - **Deterministic checks in code.** Capabilities, step/rotation/wait limits,
   workspace, and pose. Missing required declarations fail closed. Adapter-
   declared confirmations never relax a hard limit.
-- **Dry-run by default.** `run` and `mcp` do not actuate without `--live`.
+- **Dry-run by default.** `run`, `live`, and `mcp` do not actuate without `--live`.
 - **Human confirmation.** Adapters list `confirm_actions`. Non-interactive
   runs and MCP servers refuse those actions unless started with `--yes`;
   `--yes` still cannot bypass hard limits.
@@ -317,9 +375,11 @@ Built-in controls:
 
 Known boundaries: adapter actions are synchronous. A long blocking action can
 delay every stop path, and the bridge adapter cannot receive a new stop request
-while waiting for an action. Hardware that needs asynchronous cancellation
-must provide it itself, along with a hardware e-stop. Full threat model:
-[docs/safety.md](docs/safety.md).
+while waiting for an action. Live operator steering can discard queued commands
+but cannot interrupt an in-flight action; because stdin is reserved for
+steering, confirmation-required actions are refused without `--yes`. Hardware
+that needs asynchronous cancellation must provide it itself, along with a
+hardware e-stop. Full threat model: [docs/safety.md](docs/safety.md).
 
 ## Robot adapters
 
@@ -388,8 +448,9 @@ official Python MCP SDK 2.3.0.
 
 | | RUA Lite | Freefall | OpenRUA |
 |---|---|---|---|
-| Domain | Action-level Robot-Use Agent harness | macOS CUA harness (screen + voice) | Coding agents using robots through ROS 2 |
-| Model interface | Fixed line grammar + streamed text | Screen/voice + many providers, including realtime and computer-use models | Native coding agents (Claude Code, Codex, ...) |
+| Domain | Action-level Robot-Use Agent harness (optional full-duplex Live session) | macOS CUA harness (screen + voice) | Coding agents using robots through ROS 2 |
+| Model interface | Fixed line grammar + streamed text; Live mode supports interrupt-and-recall steering | Screen/voice + many providers, including realtime and computer-use models | Native coding agents (Claude Code, Codex, ...) |
+| Concurrency and interaction | Live session: sensor thread + operator steering + serialized actuator worker; chat providers are request/response | Always-on realtime model with concurrent screen/voice streams | Coding agents driving ROS 2 tools |
 | Runtime | One process, standard library | Python brain + Swift macOS app | Docker environments, ROS 2, sandboxes, benchmarks |
 | Safety approach | Deterministic gate + dry-run + simulator + confirmations | Safety gate + modes + macOS permissions | Sandbox/container and setup workflows |
 | Best for | Small tasks, teaching, prototypes, custom robots | macOS desktop automation | Long-horizon robot projects, complex environments, benchmarks |
@@ -411,8 +472,16 @@ at the time of writing; read each project's own docs for current details.
   dynamics. It is not a physics-fidelity benchmark.
 - `--yes` pre-approves every action the adapter marks as requiring
   confirmation. Use it only in controlled environments.
-- Synchronous actions are not preemptible; a stop request cannot reach a bridge
-  process that is blocked in an action. A hardware e-stop remains essential.
+- Actions are not preemptible; a Live session can discard queued commands but
+  cannot interrupt an action already executing. A stop request cannot reach a
+  bridge process that is blocked in an action. A hardware e-stop remains
+  essential.
+- Live mode's full duplex behavior lives in the runtime. The built-in providers
+  are request/response chat APIs, so a model does not receive realtime
+  observations inside one generation and there is no voice/screen capture.
+  Native token-level realtime connectors are not included yet. Background
+  sensing event volume and optional frame capture add overhead, and MCP tools
+  do not currently expose Live sessions.
 - Only the newest observation's images are attached; the prompt does not carry
   historical images.
 - The ROS 2 example needs a real ROS 2 / Nav2 graph to run; CI only lints it.
@@ -428,6 +497,7 @@ adapters, and broader benchmark coverage.
 ## Documentation
 
 - [Architecture](docs/architecture.md) — components, turn lifecycle, events, modes
+- [Full-duplex Live mode](docs/live.md) — continuous sensing, serialized actuation, steering, adapter concurrency, limits
 - [Command grammar](docs/command-grammar.md) — syntax, aliases, streaming, errors
 - [Robot adapters and bridge protocol](docs/robot-adapters.md) — Python interface,
   `RobotSpec`, JSONL protocol

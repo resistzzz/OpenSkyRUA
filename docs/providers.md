@@ -51,6 +51,31 @@ calling, tool-use APIs, or a vendor SDK. A provider string looks like
 - **Usage:** prompt/completion tokens are recorded when the provider reports
   them. They are aggregated in `summary.json` and shown by `rualite replay`.
 
+## Live mode and request concurrency
+
+Every provider above can be used by `rualite live`. The Live runtime still
+calls the provider through the same `provider.stream(request)` chat interface,
+but it may abandon a generation and start another request when the operator
+steers. The old request may remain open and its later output is ignored.
+
+For the built-in providers this is safe: each `stream()` call creates its own
+HTTP request/response objects, so there is no shared per-request state. A custom
+provider used with a Live session should likewise be safe to call from more
+than one thread. It should also accept that its iterator can be abandoned
+before it ends; RUA Lite stops consuming it but cannot always force the remote
+service to close the HTTP response.
+
+The provider boundary is request/response. A chat completion cannot receive
+observations or steering text while it is generating. The Live runtime's
+full-duplex behavior is at the harness level: continuous sampling, streaming
+command execution, and interruptible generations. True token-level realtime
+input would require a provider connector built on a realtime API; one is not
+included yet. See [live.md](live.md).
+
+Because steering starts a new provider request, it can incur extra tokens and
+charges. Interrupted turns are counted in `turns`; any usage the provider
+reports before the interruption is aggregated when it is available.
+
 ## Provider-specific details
 
 ### OpenAI-compatible family

@@ -15,6 +15,7 @@ from typing import Any
 SPEC_HEADER = "ROBOT_SPEC_JSON:"
 OBS_HEADER = "CURRENT_OBSERVATION:"
 TASK_PREFIX = "TASK: "
+DIRECTIVE_PREFIX = "LIVE USER DIRECTIVE: "
 REPORT_HEADER = "EXECUTION_REPORT"
 
 _JSON_BLOCK = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.S | re.I)
@@ -66,6 +67,7 @@ def spec_mapping(value: Mapping[str, Any]) -> dict[str, Any]:
 
 
 __all__ = [
+    "DIRECTIVE_PREFIX",
     "OBS_HEADER",
     "REPORT_HEADER",
     "SPEC_HEADER",

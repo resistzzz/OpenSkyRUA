@@ -170,7 +170,9 @@ Typical flow:
 
 ## Safety and operations
 
-- Live mode is opt-in. When live without `--yes`, any confirmation-required
+- In this document, "live" means actuation enabled by `--live`. The MCP server
+  does not currently expose the `rualite live` full-duplex session.
+- Actuation is opt-in. When live without `--yes`, any confirmation-required
   action is refused; other actions that pass the limits can still run.
 - Keep MCP clients local and trusted. The stdio server has no network listener
   or authentication; anyone who can control its stdin can observe the robot and,

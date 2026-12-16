@@ -8,6 +8,19 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Full-duplex Live runtime (`rua_lite.duplex`), inspired by Freefall's Live
+  mode: a background sensor thread, one serialized actuator/observe worker that
+  runs the safety gate at execution time, streaming model requests, and
+  operator steering that interrupts the active generation and discards queued
+  commands. In-flight actuator calls still finish.
+- `rualite live` (alias `rualite duplex`) CLI session: dry-run by default,
+  configurable `--observe-interval`, stdin operator directives, `/stop`,
+  `--no-stdin`, per-session metadata, and duplex telemetry. The Live prompt
+  adds `LIVE OPERATOR SESSION` rules and `LIVE USER DIRECTIVE` steering
+  messages; the offline demo planner follows the newest directive.
+- Live-mode tests for streamed action overlap, background sensing during a
+  model request and an action, steering that abandons the old generation and
+  drops queued commands, and gate-denial replanning.
 - First-class DeepSeek provider (`deepseek:MODEL`, default base URL
   `https://api.deepseek.com`, `DEEPSEEK_API_KEY`), using the OpenAI-compatible
   streaming path. Display names such as `deepseek:DeepSeek-V4.1-Flash` normalise
@@ -52,6 +65,13 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Known limitations
 
+- Live mode's full-duplex behavior is in the agent runtime. The built-in chat
+  providers are request/response APIs, so a model does not receive new
+  observations/action results during a single generation; steering interrupts
+  and re-calls the provider, and the previous request may stay open briefly.
+  No native realtime provider, audio/voice pipeline, or MCP Live integration is
+  included. An in-flight action remains non-preemptible, and background sensing
+  adds observation and optional frame overhead.
 - The LIBERO integration uses privileged simulator object/zone positions and a
   scripted grasp/release skill; it is not a leaderboard result and does not
   cover every LIBERO suite or goal type. The cross-benchmark run covers
