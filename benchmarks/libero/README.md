@@ -221,6 +221,55 @@ Useful flags:
 The runner sets `dry_run=False` only because its robot is the LIBERO simulator;
 the core `rualite run`/`rualite mcp` dry-run defaults are unchanged.
 
+### 5. Full-duplex Live demo
+
+A short Live session in the real LIBERO simulator is available separately. It
+uses the same environment setup, adapter, and provider factory but switches to
+`DuplexEngine`:
+
+```bash
+export LIBERO_ROOT="$HOME/rua-bench/LIBERO"
+export MUJOCO_GL=osmesa
+"$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/live_demo.py \
+  --suite libero_object --task-id 0 --init-state 0 \
+  --gif benchmarks/libero/results/live-demo/demo.gif
+```
+
+The demo starts with the incomplete request "Pick up the alphabet soup."
+Operator steering and actuator execution run concurrently; while the first
+(paced) LIBERO move is in progress, a scripted operator submits the official
+task, "pick up the alphabet soup and place it in the basket". The first plan's
+queued `gripper close` is dropped, the in-flight move completes, and the next
+generation finishes the official goal. The script checks LIBERO's
+`env.check_success()` and prints engine/timeline metrics similar to:
+
+```text
+LIBERO Live demo summary
+  engine status: done
+  engine summary: Placed alphabet soup in basket.
+  LIBERO task_success: True
+  operator directives: 1  queued commands dropped on steering: 1
+  background observation samples: 3
+  turns: 3  commands: 4  denied: 0  errors: 0
+```
+
+![RUA Lite Live operator steering in LIBERO](results/live-demo/demo.gif)
+
+The default provider is the offline demo planner, so the command needs no API
+key. Pass `--provider` (and the usual provider options) to use a real model.
+The demo is intentionally paced: its first actuator call sleeps for 1.5 s to
+provide a reliable steering window; it is not a performance measurement.
+
+In Live mode, `LiberoAdapter` remains synchronous (`supports_concurrent_io` is
+false): the sensor thread waits while a high-level skill is blocking. Its
+offscreen renderer also runs only on the environment-owning thread, so live
+background observations carry state but no images. Turn-boundary observations
+still render and produce the GIF. This demo illustrates operator steering and
+real-simulator integration, not mid-skill camera streaming.
+
+The Live demo is optional and is not part of the zero-dependency core test
+suite. Its source is [live_demo.py](live_demo.py).
+
 ## Using another model
 
 The benchmark runner only uses the public provider interface; no benchmark
@@ -354,6 +403,12 @@ python benchmarks/libero/showcase.py \
 - **No demonstration data.** "Demo" here means selected LIBERO task scenarios,
   not the human demonstration trajectories. The runner does not download
   LIBERO datasets.
+- **Live-mode concurrency.** LIBERO skills are synchronous and the MuJoCo
+  offscreen context belongs to its creating thread. In Live mode, observation
+  calls are serialized with skills and background sensor observations carry no
+  camera frames; only turn-boundary observations render. The Live demo shows
+  operator steering and asynchronous high-level actions, not mid-skill visual
+  streaming.
 - **Not a leaderboard.** The result validates the harness, provider path, and
   model planning/feedback loop; it should not be compared to visuomotor policy
   leaderboard scores.
@@ -363,6 +418,8 @@ python benchmarks/libero/showcase.py \
 - [adapter.py](adapter.py) — LIBERO adapter and deterministic top-down skills.
 - [bddl_goal.py](bddl_goal.py) — minimal reader for single `In`/`On` goals and BDDL language.
 - [run.py](run.py) — task/initial-state runner, provider wiring, reports, and setup.
+- [live_demo.py](live_demo.py) — full-duplex Live session with operator steering in LIBERO.
+- [results/live-demo/demo.gif](results/live-demo/demo.gif) — recorded LIBERO Live steering demo.
 - [requirements-libero-pro.txt](requirements-libero-pro.txt) — installed LIBERO/LIBERO-PRO package environment.
 - [metrics.py](metrics.py) — timing/aggregate metrics and Markdown rendering.
 - [analyze.py](analyze.py) — refresh timings/metrics from existing run logs.

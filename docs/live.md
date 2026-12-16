@@ -114,6 +114,56 @@ The exact sample counts depend on the configured `observation_interval_s`.
 The script is covered by an offline end-to-end test. Its source is
 [examples/duplex_demo.py](../examples/duplex_demo.py).
 
+### LIBERO simulator demo
+
+For the same Live mode in a real robot-simulation environment, the optional
+[LIBERO integration](../benchmarks/libero/README.md) includes a demo using the
+actual LIBERO-Object simulator and its high-level pick/place skill adapter:
+
+```bash
+# In the Python 3.10 LIBERO environment described in benchmarks/libero/README.md
+export LIBERO_ROOT="$HOME/rua-bench/LIBERO"
+export MUJOCO_GL=osmesa
+"$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/live_demo.py \
+  --suite libero_object --task-id 0 --init-state 0 \
+  --gif benchmarks/libero/results/live-demo/demo.gif
+```
+
+The script starts with the incomplete request "Pick up the alphabet soup." The
+first LIBERO move is deliberately paced for 1.5 s, and a scripted operator submits
+the official task while that action is running: "pick up the alphabet soup and
+place it in the basket". The queued `gripper close` from the first plan is
+discarded; the in-flight move completes; the next generation carries the soup
+to the basket. The final result is checked with LIBERO's own
+`env.check_success()`:
+
+```text
+[   7.68s] > move_to -0.1197 -0.2399
+[   7.68s] [robot] first LIBERO action 'move_to' is in progress; the operator can steer now
+[   7.98s] [operator] pick up the alphabet soup and place it in the basket
+[   7.98s] operator steering: pick up the alphabet soup and place it in the basket
+...
+LIBERO task_success: True
+operator directives: 1  queued commands dropped on steering: 1
+background observation samples: 3
+```
+
+The default provider is the offline scripted planner; `--provider` accepts the
+same provider specifications as the benchmark runner. The demo is an optional
+LIBERO integration, not part of the zero-dependency core or its CI test suite.
+
+Two LIBERO-specific details are intentional. First, the MuJoCo offscreen
+context is owned by the thread that created the environment, so
+`LiberoAdapter` only renders frames on that thread; background sensor samples
+read state but carry no images. Second, the adapter is not declared as
+concurrent: when a high-level skill is blocking, the Live sensor thread waits
+for it. The demo therefore emphasizes operator steering, asynchronous
+actuation, and real-simulator task completion rather than mid-skill camera
+streaming. The recorded GIF is at
+[benchmarks/libero/results/live-demo/demo.gif](../benchmarks/libero/results/live-demo/demo.gif).
+
+![RUA Lite Live operator steering in LIBERO](../benchmarks/libero/results/live-demo/demo.gif)
+
 Useful options:
 
 | Option | Effect |

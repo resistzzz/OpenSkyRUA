@@ -27,6 +27,11 @@ to follow [Semantic Versioning](https://semver.org/).
   runs, has a scripted operator switch from the red cube to the blue cube,
   and displays the queued-command count, sensor samples during the action, and
   final result.
+- A LIBERO simulator Live demo (`benchmarks/libero/live_demo.py`) using the real
+  LIBERO-Object simulator and high-level pick/place adapter. It demonstrates a
+  scripted operator completing an initial incomplete request while a paced
+  LIBERO action is in progress, verifies `env.check_success()`, and can write a
+  recorded GIF. The asset is under `benchmarks/libero/results/live-demo/`.
 - First-class DeepSeek provider (`deepseek:MODEL`, default base URL
   `https://api.deepseek.com`, `DEEPSEEK_API_KEY`), using the OpenAI-compatible
   streaming path. Display names such as `deepseek:DeepSeek-V4.1-Flash` normalise
@@ -63,6 +68,10 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `LiberoAdapter` now renders offscreen frames only on the thread that owns the
+  MuJoCo context. Live-mode background observations still read state, but no
+  longer produce blank frames from the sensor thread; turn-boundary frames and
+  the benchmark-to-GIF path remain intact.
 - The offline demo planner now prefers the most specific label match, matches
   attribute-prefixed labels such as `bigger_alphabet_soup_1` / `red_basket_1`
   by their noun suffixes, and recognises `put` as a pick-and-place task word.

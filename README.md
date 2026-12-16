@@ -150,6 +150,15 @@ python examples/duplex_demo.py
 结果、采样数和被丢弃命令数。源码见
 [examples/duplex_demo.py](examples/duplex_demo.py)。
 
+**在真实 LIBERO 仿真环境中：** [benchmarks/libero/live_demo.py](benchmarks/libero/live_demo.py)
+使用官方 LIBERO-Object task 0 和已有的高层抓放适配器运行同一个 `DuplexEngine`。它先执行
+不完整的请求 “Pick up the alphabet soup.”，在首个动作执行期间由操作员补全为 LIBERO
+官方任务；首个计划中尚未开始的 `gripper close` 被丢弃，正在执行的动作继续完成，最终
+`LIBERO task_success: True`。运行方式见
+[benchmarks/libero/README.md](benchmarks/libero/README.md)。
+
+![RUA Lite 在 LIBERO 仿真环境中的全双工 Live 演示](benchmarks/libero/results/live-demo/demo.gif)
+
 **模型层边界：** 本仓库内置的 OpenAI-compatible、DeepSeek、Anthropic、Gemini 和
 离线 demo 提供方都是请求/响应式聊天接口。一次 HTTP 生成期间，模型收不到新的观察或
 动作结果；操作员插话的实现是**中断并重新请求**。因此这里的“全双工”指的是 agent
@@ -191,6 +200,11 @@ Object-Object / Object-Swap / Object-Task（各 10 个任务 × 状态 0）。De
 `move_to` / `gripper close` / `gripper open` 是高层抓放技能，只覆盖简单单目标的
 `In`/`On` 任务；Goal 行是可执行子集，LIBERO-PRO 也只覆盖 Object 的扰动变体。
 核心包仍是零依赖，LIBERO 的运行时依赖只用于这个可选示例。
+
+同一个 LIBERO-Object task 0 还用于演示新的全双工 Live 运行时：
+[benchmarks/libero/live_demo.py](benchmarks/libero/live_demo.py) 会在首个动作执行期间接受
+操作员补全的官方任务并完成它，运行方式、结果和录屏见
+[benchmarks/libero/README.md](benchmarks/libero/README.md)。
 
 ## 为什么是 RUA Lite
 

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import io
 import math
+import threading
 from collections.abc import Iterable, Sequence
 from typing import Any
 
@@ -104,6 +105,11 @@ class LiberoAdapter(BaseAdapter):
         self.obs = initial_obs
         self.env_steps = 0
         self._episode_done = False
+        # MuJoCo's offscreen context belongs to the thread that created the
+        # environment. The Live sensor thread can still read state, but it must
+        # not render from another thread: OSMesa returned blank frames there in
+        # the tested stack. The main Live loop still produces normal turn frames.
+        self._render_thread_id = threading.get_ident()
 
         objects_dict = getattr(getattr(env, "env", env), "objects_dict", {}) or {}
         observed = set(initial_obs.keys()) if isinstance(initial_obs, dict) else set()
@@ -518,6 +524,8 @@ class LiberoAdapter(BaseAdapter):
         return radius if radius > 0.0 else 0.05
 
     def _render_png(self) -> bytes | None:
+        if threading.get_ident() != self._render_thread_id:
+            return None
         try:
             raw = self.env.sim.render(
                 width=self.image_width,

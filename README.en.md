@@ -161,6 +161,17 @@ completed new plan. It prints the actual result, sample counts, and dropped
 command count. Source:
 [examples/duplex_demo.py](examples/duplex_demo.py).
 
+**In the real LIBERO simulator:** [benchmarks/libero/live_demo.py](benchmarks/libero/live_demo.py)
+runs the same `DuplexEngine` against the official LIBERO-Object task 0 and the
+existing high-level pick/place adapter. It starts with the incomplete request
+"Pick up the alphabet soup."; while the first LIBERO move is in progress, the
+scripted operator supplies the official task. The first plan's not-yet-started
+`gripper close` is dropped, the in-flight action completes, and the final check
+reports `LIBERO task_success: True`. See
+[benchmarks/libero/README.md](benchmarks/libero/README.md) for the command.
+
+![RUA Lite full-duplex Live demo in LIBERO](benchmarks/libero/results/live-demo/demo.gif)
+
 **Model-layer boundary:** the built-in OpenAI-compatible, DeepSeek, Anthropic,
 Gemini, and offline demo providers are request/response chat APIs. A model does
 not receive new observations or action results while one HTTP response is being
@@ -214,6 +225,12 @@ high-level pick/place skills covering simple single-goal `In`/`On` tasks. The
 Goal row is a supported subset and LIBERO-PRO covers only the Object
 perturbation variants. The core package remains dependency-free; LIBERO runtime
 dependencies are used only in this optional example.
+
+The same LIBERO-Object task 0 also backs a full-duplex Live demo:
+[benchmarks/libero/live_demo.py](benchmarks/libero/live_demo.py) accepts an
+operator's completion of an initial request while the first LIBERO action is
+in flight. See [benchmarks/libero/README.md](benchmarks/libero/README.md) for
+the command, result, and recorded GIF.
 
 ## Why RUA Lite
 
