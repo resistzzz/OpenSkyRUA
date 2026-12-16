@@ -1,4 +1,4 @@
-"""Command-line interface for RUA Lite."""
+"""Command-line interface for OpenSkyRUA."""
 
 from __future__ import annotations
 
@@ -156,11 +156,15 @@ def _add_robot_options(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rualite",
-        description="RUA Lite: a small, safe, model-agnostic robot-use agent harness.",
+        description="OpenSkyRUA: a small, safe, model-agnostic robot-use agent harness.",
         epilog=_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--version", action="version", version=f"rualite {__version__}")
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"OpenSkyRUA {__version__} (CLI: rualite)",
+    )
     sub = parser.add_subparsers(dest="command", required=True, metavar="{demo,run,live,doctor,replay,mcp}")
 
     # demo -----------------------------------------------------------------
@@ -497,7 +501,7 @@ def _exit_code(result: RunResult) -> int:
 
 
 def _print_banner(task: str, *, demo: bool = False) -> None:
-    print(f"RUA Lite {__version__}")
+    print(f"OpenSkyRUA {__version__}")
     if demo:
         print("offline demo: scripted planner + built-in simulator; no network, no API key")
     print(f"task: {task}")
@@ -650,7 +654,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
         checks.append(
             Check("Provider", "config", INFO, "not checked; pass --provider vendor:model to check a model setup")
         )
-    print(f"RUA Lite {__version__} doctor")
+    print(f"OpenSkyRUA {__version__} doctor")
     print("")
     print(format_checks(checks))
     failures = sum(1 for check in checks if check.status == FAIL)

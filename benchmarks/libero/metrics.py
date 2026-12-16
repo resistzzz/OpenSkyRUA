@@ -1,6 +1,6 @@
 """Pure-standard-library metrics for the optional LIBERO evaluation runner.
 
-The measurement boundary is the RUA Lite engine (``result.elapsed_s``). Run
+The measurement boundary is the OpenSkyRUA engine (``result.elapsed_s``). Run
 events provide provider request windows, adapter action time, observation
 capture, and safety-gate intervals. Commands execute inline while responses
 stream, so these intervals can overlap; wall accounting is reported as
@@ -635,7 +635,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     statuses = metrics.get("engine_status_counts") or {}
 
     lines: list[str] = [
-        "# RUA Lite × LIBERO evaluation",
+        "# OpenSkyRUA × LIBERO evaluation",
         "",
         f"- Generated: {report.get('generated_at', '-')}",
         f"- Suite(s): {', '.join(metrics.get('suites') or []) or '-'}",
@@ -709,7 +709,7 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "## Timing and concurrency",
             "",
-            "Engine time excludes simulator setup. RUA Lite executes each complete command line while the model is still streaming, so a provider request window can contain adapter, observation, and gate work. The four wall buckets below are exclusive and sum to engine time; provider-window coverage and harness-activity coverage can overlap.",
+            "Engine time excludes simulator setup. OpenSkyRUA executes each complete command line while the model is still streaming, so a provider request window can contain adapter, observation, and gate work. The four wall buckets below are exclusive and sum to engine time; provider-window coverage and harness-activity coverage can overlap.",
             "",
             f"- Engine time total: {_number(timing.get('engine_s_total'))} s "
             f"(mean {_number(timing.get('engine_s_mean'))} s/case).",
@@ -767,7 +767,7 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "- **Task success**: LIBERO's official `env.check_success()` after the model-driven episode; one run per case (pass@1).",
             "- **Engine `done`**: the model called `done` and the engine ended normally; a task failure can still end with `done`.",
-            "- **Engine time**: wall time reported by the RUA Lite engine for the case, excluding LIBERO setup.",
+            "- **Engine time**: wall time reported by the OpenSkyRUA engine for the case, excluding LIBERO setup.",
             "- **Provider request window**: wall interval from model request start to response end. Because complete command lines execute inline while the response streams, this window can include adapter, observation, and gate work; its duration is not a pure network-generation measurement.",
             "- **Provider-only wait**: engine-wall time covered by a provider request window and by no harness activity.",
             "- **Provider/harness overlap**: engine-wall time covered by both a provider request window and harness activity.",

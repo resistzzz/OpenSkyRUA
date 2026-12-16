@@ -37,7 +37,7 @@ In scope:
 
 Out of scope or shared responsibility:
 
-- physical robot collisions and hardware failures. RUA Lite is not a certified
+- physical robot collisions and hardware failures. OpenSkyRUA is not a certified
   safety system; hardware e-stops, driver safety, and site risk assessment are
   the operator's responsibility;
 - vulnerabilities in model providers, MCP clients, ROS 2, Nav2, or robot drivers;

@@ -41,7 +41,7 @@ create the public GitHub repository and make the first release.
 ```bash
 git init -b main
 git add .
-git commit -m "Initial RUA Lite implementation"
+git commit -m "Initial OpenSkyRUA implementation"
 # create the empty remote repository first, then:
 git remote add origin git@github.com:<account>/rua-lite.git
 git push -u origin main

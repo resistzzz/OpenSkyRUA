@@ -20,7 +20,7 @@ class ReplayTests(unittest.TestCase):
             result = h.run()
             self.assertEqual(result.status, "done")
             text = format_replay(h.run_dir)
-            self.assertIn("RUA Lite replay", text)
+            self.assertIn("OpenSkyRUA replay", text)
             self.assertIn("status:   done", text)
             self.assertIn("Model turns", text)
             self.assertIn("Robot commands", text)

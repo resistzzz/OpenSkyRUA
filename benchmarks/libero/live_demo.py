@@ -2,7 +2,7 @@
 """Run a short full-duplex Live demo inside the LIBERO simulator.
 
 The demo uses a real LIBERO task (default: LIBERO-Object task 0) and the
-high-level RUA Lite skill adapter. An initial, incomplete operator request is
+high-level OpenSkyRUA skill adapter. An initial, incomplete operator request is
 interrupted by a scripted operator while the first actuator call is running;
 the completed request is the official LIBERO instruction, and the script
 reports the simulator's final ``check_success()`` result.
@@ -14,7 +14,7 @@ It is an optional benchmark integration, like ``run.py``. Use the same Python
       "$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/live_demo.py
 
 The default provider is the offline scripted planner, so no API key is needed.
-Pass ``--provider`` to use any provider configured in RUA Lite.  The demo runs
+Pass ``--provider`` to use any provider configured in OpenSkyRUA.  The demo runs
 in the simulator (LIBERO's ``task_success`` is checked); it does not actuate
 real hardware.
 """
@@ -233,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
         bddl_text = bddl_path.read_text(encoding="utf-8")
         official_task = str(task.language or "").strip() or bddl_path.stem
 
-        printer("RUA Lite x LIBERO - full-duplex Live demo")
+        printer("OpenSkyRUA x LIBERO - full-duplex Live demo")
         printer(f"suite: {args.suite}  task: {args.task_id}  init state: {args.init_state}  provider: {provider.name}")
         printer(f"official LIBERO task: {official_task}")
 
@@ -392,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
             gif_path.parent.mkdir(parents=True, exist_ok=True)
             _make_gif(
                 frames,
-                "RUA Lite x LIBERO - Live steering demo",
+                "OpenSkyRUA x LIBERO - Live steering demo",
                 f"task {args.task_id} / state {args.init_state} - {official_task}",
                 gif_path,
             )

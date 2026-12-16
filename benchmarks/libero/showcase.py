@@ -117,7 +117,7 @@ def _build_overview(report: dict[str, Any], baseline: dict[str, Any] | None, out
     fig, axes = plt.subplots(2, 2, figsize=(14.5, 9.6), constrained_layout=True)
     ci_low, ci_high = metrics.get("success_rate_ci95") or [None, None]
     headline = (
-        f"RUA Lite × LIBERO — {metrics.get('cases', 0)} cases with "
+        f"OpenSkyRUA × LIBERO — {metrics.get('cases', 0)} cases with "
         f"{_provider_label(report.get('provider', '-'))}\n"
         f"Task success {metrics.get('successes', 0)}/{metrics.get('cases', 0)} "
         f"({(metrics.get('success_rate') or 0.0) * 100:.1f}%, 95% CI "
@@ -448,7 +448,7 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"no frames were found for the selected case in {run_dir}")
 
     language = str(selected.get("language") or selected.get("task_name") or "")
-    title = f"RUA Lite × LIBERO · {_provider_label(str(report.get('provider', '-')))}"
+    title = f"OpenSkyRUA × LIBERO · {_provider_label(str(report.get('provider', '-')))}"
     subtitle = f"task {args.task_id} / init state {args.init_state} — {language}"
     _make_gif(frames, title, subtitle, output_dir / "demo.gif")
     trace_commands = [

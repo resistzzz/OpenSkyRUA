@@ -183,7 +183,7 @@ class MetricsTests(unittest.TestCase):
         }
         report["metrics"] = aggregate_results(report["results"])
         markdown = render_markdown(report)
-        self.assertIn("# RUA Lite × LIBERO evaluation", markdown)
+        self.assertIn("# OpenSkyRUA × LIBERO evaluation", markdown)
         self.assertIn("LIBERO task success: 1/1", markdown)
         self.assertIn("## Timing and concurrency", markdown)
 

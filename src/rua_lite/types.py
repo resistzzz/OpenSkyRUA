@@ -1,4 +1,4 @@
-"""Shared data types for the RUA Lite robot and model protocols.
+"""Shared data types for the OpenSkyRUA robot and model protocols.
 
 The important boundary in this file is :class:`RobotSpec` and
 :class:`Observation`.  A robot adapter describes what it can do, and what its
@@ -36,7 +36,7 @@ DEFAULT_FRAME = (
 
 
 class RuaError(Exception):
-    """Base class for expected, user-facing RUA Lite errors."""
+    """Base class for expected, user-facing OpenSkyRUA errors."""
 
 
 class ProtocolError(RuaError):

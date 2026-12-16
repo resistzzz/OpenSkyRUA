@@ -1,1 +1,1 @@
-"""Test package for RUA Lite."""
+"""Test package for OpenSkyRUA."""

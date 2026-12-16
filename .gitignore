@@ -12,7 +12,7 @@ dist/
 .coverage
 htmlcov/
 
-# RUA Lite local data
+# OpenSkyRUA local data
 runs/
 benchmarks/libero/runs/
 *.rmeta

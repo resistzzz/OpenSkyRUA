@@ -1,15 +1,15 @@
-# RUA Lite × LIBERO benchmark validation
+# OpenSkyRUA × LIBERO benchmark validation
 
-This directory is an **optional** benchmark integration for RUA Lite. It runs
+This directory is an **optional** benchmark integration for OpenSkyRUA. It runs
 real [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) manipulation
-episodes with RUA Lite's normal observe → plan → safety-gate → act loop. LIBERO
+episodes with OpenSkyRUA's normal observe → plan → safety-gate → act loop. LIBERO
 is a widely used robot-learning benchmark and is also among the benchmarks
 referenced by [OpenRUA](https://github.com/terminalworld/OpenRUA) in the RUA
 context.
 
 It is a **demo validation**, not a leaderboard submission:
 
-- The model plans with RUA Lite's line command grammar.
+- The model plans with OpenSkyRUA's line command grammar.
 - A high-level LIBERO adapter turns `move_to`, `gripper close` and
   `gripper open` into grasp and release skills. It uses the simulator's object
   and zone positions from the observation as planning state.
@@ -20,6 +20,11 @@ It is a **demo validation**, not a leaderboard submission:
 The integration is kept outside the zero-dependency core and is not included
 in the `rua-lite` wheel. An installed-package mode additionally runs the
 LIBERO-PRO Object perturbation suites through the same runner.
+
+> Project naming: the brand is **OpenSkyRUA**. The package/CLI identifiers
+> (`rua-lite`, `rua_lite`, `rualite`) remain unchanged, and archived benchmark
+> reports and charts under `results/` retain their original `RUA Lite` labels
+> for provenance.
 
 ## Evaluation
 
@@ -224,7 +229,7 @@ export DEEPSEEK_API_KEY=...          # or use --api-key-env for another variable
 `--vision` is opt-in (the reported runs left it off). `--report` writes both the
 JSON report and a human-readable `.md` metrics sidecar.
 
-`run.py` adds `src/` to `sys.path` itself, so installing RUA Lite into the
+`run.py` adds `src/` to `sys.path` itself, so installing OpenSkyRUA into the
 LIBERO environment is optional. It creates its own LIBERO config under
 `~/.rua-lite/libero-config/` and does not depend on `~/.libero/config.yaml`.
 Rendering defaults to OSMesa; use `--mujoco-gl egl` on a Linux host where EGL
@@ -245,7 +250,7 @@ Useful flags:
   observation interval for Live (default: 0.5 s).
 - `--max-turns`, `--max-commands`, `--max-seconds`, `--max-tokens`,
   `--temperature`, `--vision`, and `--no-render` mirror the harness limits.
-- `--no-run-log` disables RUA Lite run logs; timing metrics then have less
+- `--no-run-log` disables OpenSkyRUA run logs; timing metrics then have less
   detail. The reported runs used run logs.
 - `--no-markdown-report` suppresses the Markdown sidecar.
 
@@ -313,7 +318,7 @@ LIBERO Live demo summary
   turns: 3  commands: 4  denied: 0  errors: 0
 ```
 
-![RUA Lite Live operator steering in LIBERO](results/live-demo/demo.gif)
+![OpenSkyRUA Live operator steering in LIBERO](results/live-demo/demo.gif)
 
 The default provider is the offline demo planner, so the command needs no API
 key. Pass `--provider` (and the usual provider options) to use a real model.
@@ -357,9 +362,9 @@ read at request time and is never written to the report or run logs.
 `deepseek:DeepSeek-V4.1-Flash` and `deepseek:deepseek-flash` both normalise to
 the tested API id.
 
-## How the adapter maps RUA Lite commands
+## How the adapter maps OpenSkyRUA commands
 
-| RUA Lite command | LIBERO skill |
+| OpenSkyRUA command | LIBERO skill |
 |---|---|
 | `observe` | Read current observation, render the agentview frame, report object/zone XY positions and success. |
 | `move_to X Y` | Move the end effector on a fixed hover plane above `(X, Y)` with a closed-loop OSC position command. |
@@ -369,11 +374,11 @@ the tested API id.
 | `wait MS` | Step the simulator with zero actions. |
 | `stop` | Send a zero action and return; the simulator is synchronous. |
 
-The adapter declares only the capabilities it implements and uses RUA Lite's
+The adapter declares only the capabilities it implements and uses OpenSkyRUA's
 deterministic safety gate (`max_step_m = 0.8 m`, workspace ±0.4 m in x/y,
 `max_wait_ms = 2000`). It deliberately hides vertical grasp motion inside the
 gripper skills, keeping the model's action vocabulary the same planar grammar
-as the rest of RUA Lite. Coordinates in the observation are privileged
+as the rest of OpenSkyRUA. Coordinates in the observation are privileged
 simulator state, not vision estimates; the agentview image is rendered and
 attached only when `--vision` is enabled.
 
@@ -397,7 +402,7 @@ into `report["metrics"]` and writes the Markdown sidecar automatically.
   from event timestamps with interval unions. Engine wall time is partitioned
   into provider-only wait, provider/harness overlap, harness-only work, and
   unaccounted time. A provider request window is measured from request start to
-  response end and can include inline command execution because RUA Lite runs
+  response end and can include inline command execution because OpenSkyRUA runs
   complete lines while the response streams; it is not pure network-generation
   time. The raw work totals should not be added to the wall buckets. See
   [results/evaluation.md](results/evaluation.md#harness-reliability-and-timing)
@@ -514,6 +519,6 @@ Peter Stone. *LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot
 Learning*, 2023. [GitHub](https://github.com/Lifelong-Robot-Learning/LIBERO) ·
 [paper](https://arxiv.org/abs/2306.03310).
 
-The benchmark integration in this directory was written for RUA Lite; the
+The benchmark integration in this directory was written for OpenSkyRUA; the
 LIBERO codebase and assets remain under their own licenses and are not vendored
 here.

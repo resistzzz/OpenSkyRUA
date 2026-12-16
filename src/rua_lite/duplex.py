@@ -1,4 +1,4 @@
-"""Full-duplex Live mode for RUA Lite.
+"""Full-duplex Live mode for OpenSkyRUA.
 
 The regular engine runs a strict observe -> stream one model reply -> execute
 -> observe loop.  This module adds an operator-facing Live session inspired by

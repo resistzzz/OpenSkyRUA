@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run selected LIBERO tasks through RUA Lite.
+"""Run selected LIBERO tasks through OpenSkyRUA.
 
 This is an optional benchmark integration, not part of the core package.  It
 needs a Linux (or WSL) environment with LIBERO's MuJoCo/robosuite dependencies
@@ -151,7 +151,7 @@ def _positive_float(value: str) -> float:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run selected LIBERO tasks through RUA Lite (optional benchmark integration).",
+        description="Run selected LIBERO tasks through OpenSkyRUA (optional benchmark integration).",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "examples:\n"
@@ -212,7 +212,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--temperature", type=float, default=0.0, help="sampling temperature sent to the provider")
     parser.add_argument("--vision", action="store_true", help="attach the agentview image to the model")
     parser.add_argument("--no-render", action="store_true", help="do not render agentview frames")
-    parser.add_argument("--runs-dir", default=str(DEFAULT_RUNS_DIR), help="directory for RUA Lite run logs")
+    parser.add_argument("--runs-dir", default=str(DEFAULT_RUNS_DIR), help="directory for OpenSkyRUA run logs")
     parser.add_argument("--no-run-log", action="store_true", help="do not create run logs")
     parser.add_argument("--report", default=None, help="write a JSON report with per-case results here")
     parser.add_argument(
@@ -298,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
     from metrics import aggregate_results, collect_timings, collect_trace, render_markdown
 
     header = [
-        "RUA Lite x LIBERO demo runner",
+        "OpenSkyRUA x LIBERO demo runner",
         f"suite: {args.suite}  task ids: {task_ids}  init states: {init_state_ids}  "
         f"cases: {len(task_ids) * len(init_state_ids)}",
         f"provider: {args.provider}  vision: {args.vision}  render: {not args.no_render}",

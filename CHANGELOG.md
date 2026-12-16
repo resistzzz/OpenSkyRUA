@@ -76,6 +76,15 @@ to follow [Semantic Versioning](https://semver.org/).
 - A before/after LIBERO frame montage from the initial smoke run, retained as
   historical evidence.
 
+### Changed
+
+- Project brand renamed from RUA Lite to OpenSkyRUA. Documentation, logos,
+  user-facing strings, MCP descriptions, and current demo assets now use the
+  new name. For compatibility, the distribution `rua-lite`, Python package
+  `rua_lite`, CLI `rualite`/`rua-lite`, `RUA_LITE_*` environment variables,
+  MCP identifiers, benchmark schema IDs, and archived benchmark results are
+  unchanged. Historical benchmark archives retain the original brand name.
+
 ### Fixed
 
 - `LiberoAdapter` now renders offscreen frames only on the thread that owns the

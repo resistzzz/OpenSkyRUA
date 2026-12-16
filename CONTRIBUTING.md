@@ -1,6 +1,6 @@
-# Contributing to RUA Lite
+# Contributing to OpenSkyRUA
 
-Thanks for considering a contribution. RUA Lite is intentionally small and
+Thanks for considering a contribution. OpenSkyRUA is intentionally small and
 safety-oriented. Contributions that keep it small, testable, and auditable are
 very welcome.
 

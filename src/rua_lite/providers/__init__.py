@@ -2,7 +2,7 @@
 
 Every provider is a thin streaming HTTP client built on the standard library.
 Keys are read from environment variables at construction time, handed only to
-the corresponding adapter, and never written to disk by RUA Lite.
+the corresponding adapter, and never written to disk by OpenSkyRUA.
 """
 
 from __future__ import annotations
@@ -188,7 +188,7 @@ def build_provider(
     resolved = _validate_base_url(resolved)
 
     if vendor in {"openai", "openrouter", "deepseek", "ollama", "lmstudio", "vllm", "openai-compatible"}:
-        extra = {"X-Title": "RUA Lite"} if vendor == "openrouter" else None
+        extra = {"X-Title": "OpenSkyRUA"} if vendor == "openrouter" else None
         return OpenAICompatibleProvider(
             model,
             vendor=vendor,

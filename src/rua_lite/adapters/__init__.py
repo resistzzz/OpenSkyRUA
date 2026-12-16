@@ -1,4 +1,4 @@
-"""Robot adapters supplied with RUA Lite."""
+"""Robot adapters supplied with OpenSkyRUA."""
 
 from .base import BaseAdapter, RobotAdapter
 from .bridge import BridgeAdapter, split_command

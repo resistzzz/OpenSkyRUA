@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="RUA Lite" width="640">
+  <img src="assets/logo.svg" alt="OpenSkyRUA" width="640">
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 </p>
 
 A Robot-Use Agent uses a robot the way a Computer-Use Agent uses a computer.
-**RUA Lite** is a deliberately small harness: give it one task, one robot
+**OpenSkyRUA** is a deliberately small harness: give it one task, one robot
 adapter, and any streaming chat model, and it runs a closed
 `observe -> plan -> safety gate -> act -> observe` loop.
 
@@ -41,7 +41,14 @@ interrupt the current plan. The chat providers remain request/response
 streams, so this full-duplex behavior lives in the agent runtime; see
 [Live mode](docs/live.md) for the exact boundary.
 
-![RUA Lite offline demo: the simulator scene at the start and after the red cube is placed in the drop zone](assets/demo-before-after.png)
+> **Branding and compatibility:** The project has been renamed from **RUA Lite**
+> to **OpenSkyRUA**. Existing scripts keep working: the Python import remains
+> `rua_lite`, the distribution remains `rua-lite`, the CLI remains `rualite`
+> (alias `rua-lite`), the environment prefix remains `RUA_LITE_*`, and MCP
+> identifiers plus benchmark schema IDs are unchanged. Historical benchmark
+> archives, charts, and schema retain their original brand name.
+
+![OpenSkyRUA offline demo: the simulator scene at the start and after the red cube is placed in the drop zone](assets/demo-before-after.png)
 
 ## 60-second start
 
@@ -170,7 +177,7 @@ scripted operator supplies the official task. The first plan's not-yet-started
 reports `LIBERO task_success: True`. See
 [benchmarks/libero/README.md](benchmarks/libero/README.md) for the command.
 
-![RUA Lite full-duplex Live demo in LIBERO](benchmarks/libero/results/live-demo/demo.gif)
+![OpenSkyRUA full-duplex Live demo in LIBERO](benchmarks/libero/results/live-demo/demo.gif)
 
 **Model-layer boundary:** the built-in OpenAI-compatible, DeepSeek, Anthropic,
 Gemini, and offline demo providers are request/response chat APIs. A model does
@@ -239,7 +246,7 @@ time was **1.551 s vs 1.547 s**, 30-case runner wall time was **144.54 s vs
 background sensing. See the [runtime A/B comparison](benchmarks/libero/results/live-vs-engine/comparison.md)
 for the full table and per-case timings.
 
-## Why RUA Lite
+## Why OpenSkyRUA
 
 - **Zero runtime dependencies.** Parsing, streaming HTTP, MCP stdio, the
   simulator, the PNG camera renderer, and event logging use only the Python
@@ -388,7 +395,7 @@ be selected with `--provider`. Details: [docs/providers.md](docs/providers.md).
 
 ## Safety
 
-RUA Lite is for research, prototypes, and supervised robot tasks. It is **not a
+OpenSkyRUA is for research, prototypes, and supervised robot tasks. It is **not a
 certified safety system**. Collisions, unstable payloads, bad maps, and driver
 faults cannot be eliminated by a command parser. The robot's own safety
 controller and a physical emergency stop must remain the last line of defence.
@@ -483,7 +490,7 @@ official Python MCP SDK 2.3.0.
 
 ## Relationship to Freefall and OpenRUA
 
-| | RUA Lite | Freefall | OpenRUA |
+| | OpenSkyRUA | Freefall | OpenRUA |
 |---|---|---|---|
 | Domain | Action-level Robot-Use Agent harness (optional full-duplex Live session) | macOS CUA harness (screen + voice) | Coding agents using robots through ROS 2 |
 | Model interface | Fixed line grammar + streamed text; Live mode supports interrupt-and-recall steering | Screen/voice + many providers, including realtime and computer-use models | Native coding agents (Claude Code, Codex, ...) |
@@ -492,7 +499,7 @@ official Python MCP SDK 2.3.0.
 | Safety approach | Deterministic gate + dry-run + simulator + confirmations | Safety gate + modes + macOS permissions | Sandbox/container and setup workflows |
 | Best for | Small tasks, teaching, prototypes, custom robots | macOS desktop automation | Long-horizon robot projects, complex environments, benchmarks |
 
-They are **complementary**, not direct substitutes. RUA Lite gives up a code
+They are **complementary**, not direct substitutes. OpenSkyRUA gives up a code
 workspace and container orchestration in exchange for a small action surface.
 It is inspired by those projects but contains no code from them and is not
 affiliated with their maintainers. The comparison describes public positioning
@@ -562,7 +569,7 @@ Linux, Windows, and macOS across Python 3.10, 3.12, and 3.13. The workflow is
 
 ## License and acknowledgements
 
-RUA Lite is MIT-licensed; see [LICENSE](LICENSE).
+OpenSkyRUA is MIT-licensed; see [LICENSE](LICENSE).
 
 Thanks to [Freefall](https://github.com/walidboulanouar/freefall) for showing
 how far a CUA harness can go with streamed commands, a safety gate, and

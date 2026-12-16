@@ -21,7 +21,7 @@ from rua_lite.sim import get_scene
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="RUA Lite simulator bridge (JSONL protocol)")
+    parser = argparse.ArgumentParser(description="OpenSkyRUA simulator bridge (JSONL protocol)")
     parser.add_argument("--scene", default="tabletop", help="built-in scene name or path to a world JSON file")
     parser.add_argument("--no-render", action="store_true", help="do not include camera images in observations")
     args = parser.parse_args()

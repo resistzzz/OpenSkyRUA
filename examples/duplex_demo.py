@@ -143,12 +143,12 @@ def _operator(engine: DuplexEngine, provider: ShowcaseProvider, printer: Callabl
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="RUA Lite full-duplex Live showcase (offline)")
+    parser = argparse.ArgumentParser(description="OpenSkyRUA full-duplex Live showcase (offline)")
     parser.add_argument("--runs-dir", default=None, help="directory for the run log (default: runs/)")
     args = parser.parse_args(argv)
 
     printer = TimelinePrinter()
-    printer("RUA Lite Live showcase")
+    printer("OpenSkyRUA Live showcase")
     printer("offline demo: background sensing + streaming actuation + operator steering")
     printer(
         "watch the first move run while the generation is open; the operator switches to blue, "

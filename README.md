@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="RUA Lite" width="640">
+  <img src="assets/logo.svg" alt="OpenSkyRUA" width="640">
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
   <a href="docs/mcp.md">MCP</a>
 </p>
 
-RUA（Robot-Use Agent）让机器人像 CUA 使用电脑一样被使用。**RUA Lite** 是一个刻意做小的
+RUA（Robot-Use Agent）让机器人像 CUA 使用电脑一样被使用。**OpenSkyRUA** 是一个刻意做小的
 harness：你用一句任务、一个机器人适配器和任意流式聊天模型，得到一个完整的
 `观察 → 规划 → 安全检查 → 执行 → 再观察` 闭环。
 
@@ -39,6 +39,11 @@ harness：你用一句任务、一个机器人适配器和任意流式聊天模�
 
 > **当前状态：** v0.1.0 预览版。核心测试全部离线通过，内置仿真、全双工 Live 和 LIBERO
 > 仿真验证都已有可复现入口。项目不是安全认证系统，真实硬件执行前必须先接入硬件急停。
+
+> **兼容性说明：** 项目品牌由 **RUA Lite** 更名为 **OpenSkyRUA**。为不破坏已有脚本，
+> Python 导入仍为 `rua_lite`，发行包仍为 `rua-lite`，CLI 仍为 `rualite`（别名
+> `rua-lite`），环境变量前缀仍为 `RUA_LITE_*`，MCP 标识和 benchmark schema 也保持兼容。
+> 历史 benchmark 归档、图表及 schema 保留原名称。
 
 ## 目录
 
@@ -59,7 +64,7 @@ harness：你用一句任务、一个机器人适配器和任意流式聊天模�
 
 ## 项目简介
 
-RUA Lite 的目标不是重新实现一个机器人中间件，而是把**模型如何控制机器人**这条链路
+OpenSkyRUA 的目标不是重新实现一个机器人中间件，而是把**模型如何控制机器人**这条链路
 做得足够简单、足够安全、足够可审计：
 
 - 模型只输出一行一条的文本命令，不调用工具、不执行代码、不获得 shell；
@@ -214,7 +219,7 @@ rualite run "Pick up the red cube and place it in the drop zone." \
 
 ### 1. 内置平面仿真
 
-![RUA Lite 离线演示：左边是任务开始时的仿真场景，右边是红色方块被放入投放区后的场景](assets/demo-before-after.png)
+![OpenSkyRUA 离线演示：左边是任务开始时的仿真场景，右边是红色方块被放入投放区后的场景](assets/demo-before-after.png)
 
 ```bash
 python -m pip install -e .
@@ -256,7 +261,7 @@ blue cube in drop zone: True
 
 ### 3. LIBERO 真实仿真 Live
 
-![RUA Lite 在 LIBERO 仿真环境中的全双工 Live 演示](benchmarks/libero/results/live-demo/demo.gif)
+![OpenSkyRUA 在 LIBERO 仿真环境中的全双工 Live 演示](benchmarks/libero/results/live-demo/demo.gif)
 
 运行场景为 LIBERO-Object task 0、初始状态 0：
 
@@ -471,7 +476,7 @@ OpenAI Realtime / Gemini Live）和语音栈尚未内置。
 
 ### 接入模型
 
-RUA Lite 只依赖 ChatProvider 的**流式文本**接口。内置提供方：
+OpenSkyRUA 只依赖 ChatProvider 的**流式文本**接口。内置提供方：
 
 | 提供方字符串 | 默认地址 | 读取的 key 环境变量 |
 |---|---|---|
@@ -628,7 +633,7 @@ MCP 服务器始终通过 stdio 通信，日志只写 stderr；默认 dry-run，
 
 ## 安全模型
 
-RUA Lite 是给研究、原型和有人监督的机器人任务用的 harness，**不是认证过的安全系统**。
+OpenSkyRUA 是给研究、原型和有人监督的机器人任务用的 harness，**不是认证过的安全系统**。
 碰撞、物体滑落、地图/定位误差和驱动故障不可能靠一个模型输出解析器消除。机器人本身的
 安全控制器和物理急停永远应是最后一道防线。
 
@@ -736,7 +741,7 @@ python -m ruff check src tests examples benchmarks/libero
 
 ## 与 Freefall 和 OpenRUA 的关系
 
-| | RUA Lite | Freefall | OpenRUA |
+| | OpenSkyRUA | Freefall | OpenRUA |
 |---|---|---|---|
 | 领域 | 动作级 Robot-Use Agent harness（可选全双工 Live 会话） | macOS 上的 CUA harness（屏幕 + 语音） | 让 coding agent 通过 ROS 2 使用机器人 |
 | 模型接口 | 固定行命令语法 + 流式文本；Live 下操作员可中断并重新请求 | 屏幕/语音 + 多提供方，含实时/计算机使用模型 | 原生 coding agent（Claude Code、Codex 等） |
@@ -745,13 +750,13 @@ python -m ruff check src tests examples benchmarks/libero
 | 安全思路 | 确定性闸门 + dry-run + 仿真 + 确认 | 安全闸门 + 模式 + macOS 权限 | 沙箱/容器、环境与人工设置流程 |
 | 擅长 | 小型任务、教学、原型、自定义机器人 | macOS 桌面自动化 | 长时程机器人项目、复杂环境、benchmark |
 
-这些项目是**互补**的，不是直接替代：RUA Lite 不提供代码工作区和容器编排；它用固定命令
+这些项目是**互补**的，不是直接替代：OpenSkyRUA 不提供代码工作区和容器编排；它用固定命令
 语法换取很小的攻击面和更好的可审计性。设计思想受上述项目启发，但本仓库不包含它们的
 代码，也与其维护者无隶属关系。对比只描述撰写时的公开定位，详见各项目自己的文档。
 
 ## 许可与致谢
 
-RUA Lite 使用 MIT 许可证，见 [LICENSE](LICENSE)。
+OpenSkyRUA 使用 MIT 许可证，见 [LICENSE](LICENSE)。
 
 感谢 [Freefall](https://github.com/walidboulanouar/freefall) 展示了一个以流式命令、
 安全闸门和模型无关适配器为核心的 CUA harness；感谢

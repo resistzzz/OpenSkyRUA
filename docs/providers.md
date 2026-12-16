@@ -1,6 +1,6 @@
 # Model providers
 
-RUA Lite needs only a streaming text response. It does not require function
+OpenSkyRUA needs only a streaming text response. It does not require function
 calling, tool-use APIs, or a vendor SDK. A provider string looks like
 `vendor:model`; for example `openai:YOUR_MODEL` or
 `openrouter:vendor/model-name`.
@@ -34,7 +34,7 @@ calling, tool-use APIs, or a vendor SDK. A provider string looks like
 - **Streaming:** every provider uses an SSE stream. Text deltas are passed to
   the engine as they arrive; line commands execute as complete lines arrive.
 - **No vendor SDKs:** requests use the Python standard library's `urllib`.
-  RUA Lite has no third-party runtime dependencies.
+  OpenSkyRUA has no third-party runtime dependencies.
 - **Prompts:** the system message is the robot spec and safety/grammar prompt.
   Conversation messages are plain user/assistant text in the order produced by
   the engine.
@@ -62,7 +62,7 @@ For the built-in providers this is safe: each `stream()` call creates its own
 HTTP request/response objects, so there is no shared per-request state. A custom
 provider used with a Live session should likewise be safe to call from more
 than one thread. It should also accept that its iterator can be abandoned
-before it ends; RUA Lite stops consuming it but cannot always force the remote
+before it ends; OpenSkyRUA stops consuming it but cannot always force the remote
 service to close the HTTP response.
 
 The provider boundary is request/response. A chat completion cannot receive
@@ -88,7 +88,7 @@ This one adapter serves `openai`, `openrouter`, `deepseek`, `ollama`,
   `stream_options.include_usage` is requested. Other vendors use `max_tokens`
   and no stream options; OpenRouter also requests usage. (This split reflects
   difference between the OpenAI endpoint and generic compatible servers.)
-- OpenRouter requests also send an `X-Title: RUA Lite` header.
+- OpenRouter requests also send an `X-Title: OpenSkyRUA` header.
 - Images are sent as `image_url` content parts with `data:` URLs.
 - If an endpoint returns an SSE `error` object, the run fails with that message.
   If it returns non-2xx, the status and a bounded, redacted error body are shown.
@@ -98,9 +98,9 @@ This one adapter serves `openai`, `openrouter`, `deepseek`, `ollama`,
   under `https://api.deepseek.com`. The API key is read from
   `DEEPSEEK_API_KEY`.
   - The registry name `DeepSeek-V4.1-Flash` corresponds to the API model id
-    `deepseek-flash`. RUA Lite accepts either string; for example
+    `deepseek-flash`. OpenSkyRUA accepts either string; for example
     `deepseek:DeepSeek-V4.1-Flash` normalises to `deepseek:deepseek-flash`.
-  - The API is OpenAI-compatible; RUA Lite sends `max_tokens` and does not
+  - The API is OpenAI-compatible; OpenSkyRUA sends `max_tokens` and does not
     depend on extra reasoning parameters. Reasoning output, if any, is not
     treated as commands.
   - A direct check with DeepSeek-V4.1-Flash (`deepseek-flash`) accepted an image
@@ -179,7 +179,7 @@ no actuator command.
 
 ## Model choice tips
 
-- RUA Lite works best when the model follows a strict line grammar. A model
+- OpenSkyRUA works best when the model follows a strict line grammar. A model
   with strong instruction following and enough context for the observation
   JSON is a good fit.
 - Vision models are optional. Use `--vision` when your model accepts images;
@@ -195,7 +195,7 @@ no actuator command.
 ## Keys and privacy
 
 - Keys are read from environment variables when a provider is built. They are
-  not written to files, prompts, or logs by RUA Lite.
+  not written to files, prompts, or logs by OpenSkyRUA.
 - Provider error text is scrubbed for common credential shapes and known key
   values before it reaches the terminal or telemetry event log.
 - `rualite doctor --provider ... --probe` sends one tiny request to verify

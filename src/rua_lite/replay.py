@@ -81,7 +81,7 @@ def format_replay(run_dir: Path) -> str:
     events = read_events(run_dir)
     summary = read_summary(run_dir) or {}
     if not events and not summary:
-        raise RuaError(f"{run_dir} does not look like a RUA Lite run (no events.jsonl or summary.json)")
+        raise RuaError(f"{run_dir} does not look like a OpenSkyRUA run (no events.jsonl or summary.json)")
     session_start = next((event for event in events if event.get("event") == "session_start"), {})
     session_end = next((event for event in reversed(events) if event.get("event") == "session_end"), {})
     result = summary.get("result") if isinstance(summary.get("result"), dict) else {}
@@ -118,7 +118,7 @@ def format_replay(run_dir: Path) -> str:
         status = "done"
         summary_text = summary_text or done_events[-1].get("summary") or ""
 
-    lines: list[str] = ["RUA Lite replay", "================", f"run:      {run_dir}", f"task:     {task}"]
+    lines: list[str] = ["OpenSkyRUA replay", "================", f"run:      {run_dir}", f"task:     {task}"]
     lines.append(f"status:   {status}")
     if summary_text:
         lines.append(f"summary:  {summary_text}")

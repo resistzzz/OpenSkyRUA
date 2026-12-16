@@ -113,7 +113,7 @@ TOOLS: list[dict[str, Any]] = [
         "name": "rua_act",
         "title": "Send robot commands",
         "description": (
-            "Execute newline-separated RUA Lite command lines through the same deterministic safety "
+            "Execute newline-separated OpenSkyRUA command lines through the same deterministic safety "
             "gate as the planner. Commands: move_to X Y, rotate DEG, gripper open|close, wait MS, "
             "home, stop, observe, say \"TEXT\". The first refused or failed line halts the rest. "
             "In dry-run mode commands are validated only; in live mode accepted commands reach the "
@@ -425,7 +425,7 @@ class McpServer:
             # newer clients interoperable.
             version = requested
         instructions = (
-            "RUA Lite exposes robot-use tools. Call rua_observe before acting. rua_act runs the "
+            "OpenSkyRUA exposes robot-use tools. Call rua_observe before acting. rua_act runs the "
             "same line grammar as the planner through a deterministic safety gate. rua_run_task "
             "starts a background agent task; poll rua_task_status and use rua_stop to interrupt. "
             f"This server is in {self.mode} mode."

@@ -1,6 +1,6 @@
 # Runs, frames, and replay
 
-Every engine run writes a local directory. Nothing is uploaded by RUA Lite.
+Every engine run writes a local directory. Nothing is uploaded by OpenSkyRUA.
 
 ```
 runs/

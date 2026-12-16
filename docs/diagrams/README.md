@@ -1,6 +1,6 @@
 # Implementation diagrams
 
-These diagrams summarize the current RUA Lite implementation. They are rendered
+These diagrams summarize the current OpenSkyRUA implementation. They are rendered
 with the optional [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli); it is
 not a runtime dependency.
 

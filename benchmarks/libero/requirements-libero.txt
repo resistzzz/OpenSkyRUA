@@ -1,4 +1,4 @@
-# Minimal LIBERO simulation runtime for the optional RUA Lite demo runner.
+# Minimal LIBERO simulation runtime for the optional OpenSkyRUA demo runner.
 # Tested with Python 3.10.22, LIBERO master (December 2026), OSMesa/CUDA-less.
 # Install torch separately from the CPU wheel index:
 #   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu

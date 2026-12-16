@@ -1,1 +1,1 @@
-"""MCP stdio server for RUA Lite."""
+"""MCP stdio server for OpenSkyRUA."""

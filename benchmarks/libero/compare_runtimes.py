@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two RUA Lite LIBERO runner reports on the same cases.
+"""Compare two OpenSkyRUA LIBERO runner reports on the same cases.
 
 The primary use is an A/B comparison between ``--runtime engine`` and
 ``--runtime live``.  It reads the JSON reports produced by ``run.py``, checks

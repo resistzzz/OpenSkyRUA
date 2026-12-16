@@ -37,7 +37,7 @@ class CliBasicsTests(unittest.TestCase):
     def test_version(self):
         completed = run_cli("--version")
         self.assertEqual(completed.returncode, 0, completed.stderr)
-        self.assertIn(f"rualite {__version__}", completed.stdout)
+        self.assertIn(f"OpenSkyRUA {__version__} (CLI: rualite)", completed.stdout)
 
     def test_run_help_has_examples(self):
         completed = run_cli("run", "--help")
@@ -80,7 +80,7 @@ class CliDemoTests(unittest.TestCase):
 
             replayed = run_cli("replay", "--runs-dir", tmp)
             self.assertEqual(replayed.returncode, 0, replayed.stderr)
-            self.assertIn("RUA Lite replay", replayed.stdout)
+            self.assertIn("OpenSkyRUA replay", replayed.stdout)
             self.assertIn("status:   done", replayed.stdout)
             self.assertIn("Robot commands", replayed.stdout)
             self.assertIn("Clocks", replayed.stdout)

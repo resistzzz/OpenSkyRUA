@@ -57,7 +57,7 @@ def split_command(command: str | Sequence[str]) -> list[str]:
 
 
 class BridgeAdapter(BaseAdapter):
-    """Launch ``command`` and speak the RUA Lite bridge protocol to it."""
+    """Launch ``command`` and speak the OpenSkyRUA bridge protocol to it."""
 
     def __init__(
         self,

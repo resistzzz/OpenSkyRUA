@@ -35,9 +35,9 @@ def environment_checks() -> list[Check]:
             "Python",
             PASS if sys.version_info >= (3, 10) else FAIL,
             f"{sys.version.split()[0]} ({sys.executable})",
-            "" if sys.version_info >= (3, 10) else "RUA Lite needs Python 3.10 or newer.",
+            "" if sys.version_info >= (3, 10) else "OpenSkyRUA needs Python 3.10 or newer.",
         ),
-        Check("Environment", "RUA Lite", PASS, __version__),
+        Check("Environment", "OpenSkyRUA", PASS, __version__),
         Check("Environment", "platform", INFO, sys.platform),
     ]
     return checks

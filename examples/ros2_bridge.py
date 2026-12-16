@@ -3,7 +3,7 @@
 
 This file is an integration example, not a turnkey safety system.  It speaks
 the same newline-delimited JSON protocol as ``examples/sim_bridge.py`` to
-RUA Lite and translates the harness's planar actions to standard ROS 2:
+OpenSkyRUA and translates the harness's planar actions to standard ROS 2:
 ``move_to`` and ``home`` use a Nav2 ``NavigateToPose`` action, ``stop``
 publishes a zero ``geometry_msgs/Twist``, and observations read odometry,
 battery state and an optional compressed camera image.
@@ -333,7 +333,7 @@ class Ros2RobotBridge(Node):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Example ROS 2 / Nav2 bridge for RUA Lite")
+    parser = argparse.ArgumentParser(description="Example ROS 2 / Nav2 bridge for OpenSkyRUA")
     parser.add_argument("--name", default="ros2://amr")
     parser.add_argument("--odom-topic", default="odom")
     parser.add_argument("--battery-topic", default="battery_state")

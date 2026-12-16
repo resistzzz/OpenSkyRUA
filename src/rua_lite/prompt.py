@@ -25,7 +25,7 @@ from .wire import (
 def build_system_prompt(spec: RobotSpec, *, dry_run: bool, vision: bool = False) -> str:
     mode = "dry-run" if dry_run else "live"
     lines: list[str] = [
-        "You are RUA Lite, a robot-use agent. You control one robot to complete one task.",
+        "You are OpenSkyRUA, a robot-use agent. You control one robot to complete one task.",
         "",
         f"MODE: {mode}",
     ]

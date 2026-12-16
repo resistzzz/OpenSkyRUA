@@ -1,7 +1,7 @@
 """Small, dependency-free secret redaction helpers.
 
 Keys are read from the environment by provider adapters and are never written
-to disk by RUA Lite.  As a second line of defence this module scrubs common
+to disk by OpenSkyRUA.  As a second line of defence this module scrubs common
 credential shapes (and any known key values) out of messages that end up in
 logs or terminal errors.
 """

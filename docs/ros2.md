@@ -7,7 +7,7 @@ point and review it against your robot.
 
 ## What it maps
 
-| RUA Lite action | ROS 2 behavior |
+| OpenSkyRUA action | ROS 2 behavior |
 |---|---|
 | `move_to X Y` | Sends a Nav2 `NavigateToPose` goal in the map frame; keeps current yaw |
 | `home` | Navigates to the configured home pose (not limited by `max_step`, still workspace-checked) |
@@ -71,7 +71,7 @@ the defaults are examples, not safety analysis.
 ## Limits and limitations
 
 - **Blocking actions:** The bridge processes one request at a time and waits
-  inside Nav2 while a goal runs. A stop request from RUA Lite cannot arrive
+  inside Nav2 while a goal runs. A stop request from OpenSkyRUA cannot arrive
   during that wait. The built-in `--nav-timeout` bounds a stuck goal, and Nav2
   and the robot must provide their own safeguards. A production bridge should
   handle cancellation concurrently and expose a hardware e-stop.

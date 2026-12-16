@@ -1,6 +1,6 @@
 # Code of Conduct
 
-RUA Lite is a project for people with different backgrounds, experiences, and
+OpenSkyRUA is a project for people with different backgrounds, experiences, and
 opinions. We want participation to be constructive and safe for everyone.
 
 ## Expected behavior

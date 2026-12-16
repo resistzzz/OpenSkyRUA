@@ -1,6 +1,6 @@
 # Safety model
 
-RUA Lite is a lightweight harness for research, prototyping, and supervised
+OpenSkyRUA is a lightweight harness for research, prototyping, and supervised
 robot tasks. It is not a certified safety system. It reduces the chance that a
 model's bad plan reaches hardware, but it cannot prevent collisions, unstable
 payloads, bad maps, or a faulty driver. Keep the robot's own safety controller
@@ -20,7 +20,7 @@ and a physical emergency stop as the final authority.
 A model's plan is untrusted input. Sensor text and images are untrusted data
 and are labeled as such in the prompt. The only commands that can reach an
 actuator are the fixed verbs in [command-grammar.md](command-grammar.md); the
-model cannot run shell commands or write code through RUA Lite.
+model cannot run shell commands or write code through OpenSkyRUA.
 
 ## Gate rules
 

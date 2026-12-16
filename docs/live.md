@@ -162,7 +162,7 @@ actuation, and real-simulator task completion rather than mid-skill camera
 streaming. The recorded GIF is at
 [benchmarks/libero/results/live-demo/demo.gif](../benchmarks/libero/results/live-demo/demo.gif).
 
-![RUA Lite Live operator steering in LIBERO](../benchmarks/libero/results/live-demo/demo.gif)
+![OpenSkyRUA Live operator steering in LIBERO](../benchmarks/libero/results/live-demo/demo.gif)
 
 The LIBERO runner also supports an Engine-vs-Live A/B on the same case set
 (`--runtime engine|live`). In a 30-case offline-control comparison without

@@ -1,6 +1,6 @@
 # Architecture
 
-RUA Lite is a small harness, not a framework. It turns one task, one robot
+OpenSkyRUA is a small harness, not a framework. It turns one task, one robot
 adapter, and one streaming chat model into a closed loop:
 
 ```
@@ -17,13 +17,13 @@ observation.
 The current implementation has two runtimes that share the same provider, line
 parser, safety gate, robot adapter, prompt history, and recorder:
 
-![RUA Lite architecture: Engine and DuplexEngine sharing the core components](diagrams/rua-lite-architecture.png)
+![OpenSkyRUA architecture: Engine and DuplexEngine sharing the core components](diagrams/rua-lite-architecture.png)
 
 The Live runtime adds background sensing, operator steering, streamed command
 enqueueing, and one serialized actuator worker. Its plan lifecycle (including
 the steering, drain, and finalization branches) is:
 
-![RUA Lite Live runtime plan lifecycle, including operator steering and drain](diagrams/rua-lite-live-flow.png)
+![OpenSkyRUA Live runtime plan lifecycle, including operator steering and drain](diagrams/rua-lite-live-flow.png)
 
 Editable Mermaid sources and regeneration commands are in
 [diagrams/README.md](diagrams/README.md). The rest of this page describes the
@@ -242,7 +242,7 @@ The line grammar, streamed dispatch, model-agnostic thin HTTP adapters, dry-run
 default, local telemetry, and MCP surface are design ideas borrowed from
 [Freefall](https://github.com/walidboulanouar/freefall)'s CUA harness. The
 robot-use-agent framing and the focus on native robot interfaces are informed
-by [OpenRUA](https://github.com/terminalworld/OpenRUA). RUA Lite is an
+by [OpenRUA](https://github.com/terminalworld/OpenRUA). OpenSkyRUA is an
 independent MIT project; it does not reuse those projects' code.
 
 Compared with those projects, this harness deliberately gives up some things:

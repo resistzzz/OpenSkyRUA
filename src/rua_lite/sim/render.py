@@ -249,9 +249,9 @@ def render_scene(scene: dict[str, Any]) -> bytes:
         return left + (x - wx0) * scale, top + (wy1 - y) * scale
 
     # Header.
-    title = str(scene.get("title") or scene.get("id") or "RUA Lite simulator")
+    title = str(scene.get("title") or scene.get("id") or "OpenSkyRUA simulator")
     canvas.text(24, 12, _nice_text(title, 52), TEXT, scale=2)
-    canvas.text(24, 38, "RUA LITE SIMULATOR | X, Y IN METRES | +X RIGHT, +Y UP", MUTED, scale=1)
+    canvas.text(24, 38, "OPENSKYRUA SIMULATOR | X, Y IN METRES | +X RIGHT, +Y UP", MUTED, scale=1)
 
     # Map background and grid.
     canvas.fill_rect(map_x, map_y, map_w, map_h, MAP_BG)

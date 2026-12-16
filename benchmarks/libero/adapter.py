@@ -1,7 +1,7 @@
-"""High-level RUA Lite adapter and skill layer for LIBERO tabletop tasks.
+"""High-level OpenSkyRUA adapter and skill layer for LIBERO tabletop tasks.
 
 This module lives outside the ``rua_lite`` wheel and is optional.  It exposes
-LIBERO's Panda/OSC environment through RUA Lite's planar action grammar:
+LIBERO's Panda/OSC environment through OpenSkyRUA's planar action grammar:
 
 * ``move_to X Y`` moves the gripper to a hover plane above ``(X, Y)``.
 * ``gripper close`` performs a top-down grasp attempt and lift when the gripper
@@ -13,7 +13,7 @@ LIBERO's Panda/OSC environment through RUA Lite's planar action grammar:
 
 The vertical motion required for grasping/releasing is part of these skills;
 the model plans with planar coordinates and the same fixed command grammar as
-every other RUA Lite adapter.  Object and zone XY positions come from the
+every other OpenSkyRUA adapter.  Object and zone XY positions come from the
 simulator's observation keys (privileged state), not from vision. Zone
 footprint radii are included when the simulator exposes them.
 """
@@ -64,7 +64,7 @@ DEFAULT_MAX_WAIT_MS = 2000.0
 
 
 class LiberoAdapter(BaseAdapter):
-    """Translate RUA Lite commands into LIBERO end-effector skills."""
+    """Translate OpenSkyRUA commands into LIBERO end-effector skills."""
 
     def __init__(
         self,

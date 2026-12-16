@@ -5,16 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rua-lite"
 version = "0.1.0"
-description = "A small, safe, model-agnostic robot-use agent (RUA) harness."
+description = "OpenSkyRUA: a small, safe, model-agnostic robot-use agent (RUA) harness."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "RUA Lite contributors" }]
+authors = [{ name = "OpenSkyRUA contributors" }]
 keywords = [
   "robot-use-agent",
   "robot-use-agent-harness",
   "RUA",
+  "OpenSkyRUA",
   "computer-use-agent",
   "robotics",
   "LLM",

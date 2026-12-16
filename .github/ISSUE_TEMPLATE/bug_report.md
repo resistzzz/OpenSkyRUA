@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible problem in RUA Lite
+about: Report a reproducible problem in OpenSkyRUA
 title: "[Bug] "
 labels: bug
 ---
@@ -21,7 +21,7 @@ What you expected instead.
 
 ## Environment
 
-- RUA Lite version / commit:
+- OpenSkyRUA version / commit:
 - Python version:
 - OS:
 - Provider (vendor:model, or demo):

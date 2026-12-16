@@ -1,4 +1,4 @@
-"""RUA Lite: a small, safe, model-agnostic robot-use agent harness."""
+"""OpenSkyRUA: a small, safe, model-agnostic robot-use agent harness."""
 
 from .version import __version__
 

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-label="RUA Lite - lightweight robot-use agent harness">
-  <title>RUA Lite</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" role="img" aria-label="OpenSkyRUA - lightweight robot-use agent harness">
+  <title>OpenSkyRUA</title>
   <rect x="28" y="30" width="160" height="160" rx="38" fill="#111827"/>
   <rect x="54" y="62" width="108" height="96" rx="24" fill="#f8fafc"/>
   <circle cx="84" cy="98" r="9" fill="#0f172a"/>
@@ -10,7 +10,7 @@
   <rect x="34" y="92" width="12" height="36" rx="6" fill="#facc15"/>
   <rect x="170" y="92" width="12" height="36" rx="6" fill="#facc15"/>
   <path d="M70 174 C 112 206, 152 206, 188 170" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 14"/>
-  <text x="224" y="118" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" fill="#111827" letter-spacing="-1">RUA Lite</text>
+  <text x="224" y="118" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" fill="#111827" letter-spacing="-1">OpenSkyRUA</text>
   <text x="228" y="158" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#4b5563">Lightweight robot-use agent harness</text>
   <text x="228" y="192" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#64748b" letter-spacing="1.6">ANY MODEL · ANY ROBOT · ONE SAFETY GATE</text>
 </svg>
