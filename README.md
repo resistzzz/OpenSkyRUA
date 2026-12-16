@@ -269,7 +269,7 @@ provider list, configuration, and troubleshooting.
 |---|---|---|---|
 | Built-in planar simulator | Built-in `SimAdapter` | Offline `demo` planner | A complete pick-and-place loop with no network or API key |
 | Full-duplex offline showcase | Built-in simulator | Offline `demo` + scripted operator | Generation/execution overlap, background sampling, steering, and a dropped queued command |
-| LIBERO Live | Real LIBERO-Object task 0 | Offline `demo:auto` (switchable to a real model) | An operator changing the objective during an action, with LIBERO's own success check |
+| LIBERO Live | Real LIBERO-Object task 0 | Offline `demo:auto` (switchable to a real model) | An operator changing the objective during an action, with LIBERO's own success check and continuous step-level capture |
 
 ### 1. Built-in planar simulator
 
@@ -319,7 +319,7 @@ The full source and reproducible events are in
 
 ### 3. LIBERO Live in the real simulator
 
-![OpenSkyRUA full-duplex Live demo in LIBERO](benchmarks/libero/results/live-demo/demo.gif)
+![OpenSkyRUA full-duplex Live demo in LIBERO (continuous step-level capture)](benchmarks/libero/results/live-demo/demo.gif)
 
 The run uses LIBERO-Object task 0, initial state 0:
 
@@ -351,15 +351,25 @@ export LIBERO_ROOT="$HOME/rua-bench/LIBERO"
 export MUJOCO_GL=osmesa
 "$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/live_demo.py \
   --suite libero_object --task-id 0 --init-state 0 \
-  --gif benchmarks/libero/results/live-demo/demo.gif
+  --gif benchmarks/libero/results/live-demo/demo.gif \
+  --mp4 benchmarks/libero/results/live-demo/demo.mp4
 ```
 
 The default provider is the offline `demo:auto` planner and the operator is
 scripted, so no API key is needed; `--provider` switches to a real model. The
 first action is deliberately delayed 1.5 seconds to provide a reliable
 steering window. This demo shows functional semantics, not a performance
-measurement. The GIF is sampled at turn boundaries, not a continuous 30 FPS
-screen recording.
+measurement.
+
+The GIF and MP4 are continuous step-level recordings: after every simulator
+step (plus initial and final frames), a per-thread MuJoCo renderer captures the
+camera frame. The inline GIF keeps every second captured frame (64 frames, 12
+fps, 384 px, 64 colors); the
+[full-rate MP4](benchmarks/libero/results/live-demo/demo.mp4) keeps all 127
+frames at 20 fps. Playback follows simulator frames rather than wall-clock
+time, so the 1.5-second pacing delay and model waits do not appear as frozen
+frames. The recorder adds rendering overhead to this demo run, and the agent's
+background observations still carry state without camera frames.
 
 Full example source: [benchmarks/libero/live_demo.py](benchmarks/libero/live_demo.py);
 setup, options, and limits: [LIBERO README](benchmarks/libero/README.md).

@@ -297,7 +297,8 @@ export LIBERO_ROOT="$HOME/rua-bench/LIBERO"
 export MUJOCO_GL=osmesa
 "$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/live_demo.py \
   --suite libero_object --task-id 0 --init-state 0 \
-  --gif benchmarks/libero/results/live-demo/demo.gif
+  --gif benchmarks/libero/results/live-demo/demo.gif \
+  --mp4 benchmarks/libero/results/live-demo/demo.mp4
 ```
 
 The demo starts with the incomplete request "Pick up the alphabet soup."
@@ -325,12 +326,25 @@ key. Pass `--provider` (and the usual provider options) to use a real model.
 The demo is intentionally paced: its first actuator call sleeps for 1.5 s to
 provide a reliable steering window; it is not a performance measurement.
 
+`--gif` and `--mp4` use a step-level recorder. After every environment step
+(plus initial and final frames), `StepFrameRecorder` renders the agent-view
+camera with a separate per-thread `mujoco.Renderer`. The inline GIF samples
+every second capture (64 frames at 12 fps, 384 px, 64-color palette); the MP4
+keeps all 127 frames at 20 fps. The legacy turn-boundary storyboard remains
+available with `--storyboard-gif`.
+Playback follows simulation frames rather than wall-clock time, so the 1.5 s
+pacing sleep and model waits do not appear as frozen frames. The recorder adds
+rendering overhead to the demo run.
+
 In Live mode, `LiberoAdapter` remains synchronous (`supports_concurrent_io` is
 false): the sensor thread waits while a high-level skill is blocking. Its
-offscreen renderer also runs only on the environment-owning thread, so live
-background observations carry state but no images. Turn-boundary observations
-still render and produce the GIF. This demo illustrates operator steering and
-real-simulator integration, not mid-skill camera streaming.
+offscreen renderer still runs only on the environment-owning thread, so live
+background observations carry state but no images. The step-level video comes
+from the demo-only recorder and is not fed back to the model; it does not
+change the adapter's concurrency.
+
+The continuous assets are [demo.gif](results/live-demo/demo.gif) and
+[demo.mp4](results/live-demo/demo.mp4).
 
 The Live demo is optional and is not part of the zero-dependency core test
 suite. Its source is [live_demo.py](live_demo.py).
@@ -468,12 +482,12 @@ python benchmarks/libero/showcase.py \
 - **No demonstration data.** "Demo" here means selected LIBERO task scenarios,
   not the human demonstration trajectories. The runner does not download
   LIBERO datasets.
-- **Live-mode concurrency.** LIBERO skills are synchronous and the MuJoCo
-  offscreen context belongs to its creating thread. In Live mode, observation
-  calls are serialized with skills and background sensor observations carry no
-  camera frames; only turn-boundary observations render. The Live demo shows
-  operator steering and asynchronous high-level actions, not mid-skill visual
-  streaming.
+- **Live-mode concurrency.** LIBERO skills are synchronous and the agent's
+  MuJoCo offscreen context belongs to its creating thread. In Live mode,
+  observation calls are serialized with skills and the agent's background
+  sensor observations carry no camera frames; only turn-boundary observations
+  feed images to the agent. The Live demo's continuous video uses a separate
+  step-level recorder and is not an agent observation path.
 - **Not a leaderboard.** The result validates the harness, provider path, and
   model planning/feedback loop; it should not be compared to visuomotor policy
   leaderboard scores.
@@ -484,19 +498,20 @@ python benchmarks/libero/showcase.py \
 - [bddl_goal.py](bddl_goal.py) — minimal reader for single `In`/`On` goals and BDDL language.
 - [run.py](run.py) — task/initial-state runner, provider wiring, reports, and setup; supports `--runtime engine|live`.
 - [compare_runtimes.py](compare_runtimes.py) — paired Engine-vs-Live report comparison and timing tables.
-- [live_demo.py](live_demo.py) — full-duplex Live session with operator steering in LIBERO.
-- [results/live-demo/demo.gif](results/live-demo/demo.gif) — recorded LIBERO Live steering demo.
+- [live_demo.py](live_demo.py) — full-duplex Live session with operator steering in LIBERO; can record continuous step-level GIF/MP4.
+- [results/live-demo/demo.gif](results/live-demo/demo.gif) — continuous step-level LIBERO Live steering demo (inline preview).
+- [results/live-demo/demo.mp4](results/live-demo/demo.mp4) — full-rate continuous LIBERO Live steering demo.
 - [requirements-libero-pro.txt](requirements-libero-pro.txt) — installed LIBERO/LIBERO-PRO package environment.
 - [metrics.py](metrics.py) — timing/aggregate metrics and Markdown rendering.
 - [analyze.py](analyze.py) — refresh timings/metrics from existing run logs.
-- [showcase.py](showcase.py) — metrics chart, demo GIF, and storyboard rendering.
+- [showcase.py](showcase.py) — metrics chart, demo GIF, storyboard rendering, and continuous step-level frame capture/encoding.
 - [requirements-libero.txt](requirements-libero.txt) — tested simulation stack.
 - [results/evaluation.md](results/evaluation.md) — 30-case LIBERO-Object evaluation and demo.
 - [results/cross-benchmark/benchmark-summary.md](results/cross-benchmark/benchmark-summary.md)
   — cross-suite/LIBERO-PRO results table, coverage notes, and raw-report links.
 - [results/live-vs-engine/comparison.md](results/live-vs-engine/comparison.md)
   — 30-case offline Engine-vs-Live success/timing comparison with raw reports.
-- [results](results/) — reports, charts, GIF, storyboard, cross-benchmark data, and earlier smoke artifact.
+- [results](results/) — reports, charts, continuous GIF/MP4, storyboard, cross-benchmark data, and earlier smoke artifact.
 - `tests/test_bddl_goal.py` — offline unit tests for the goal reader.
 - `tests/test_libero_metrics.py` — offline tests for timing/aggregate metrics.
 - `tests/test_libero_compare.py` — offline tests for the runtime comparison helper.

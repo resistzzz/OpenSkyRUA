@@ -21,6 +21,7 @@ import json
 import math
 import re
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -277,6 +278,65 @@ def _fit_text(draw: Any, text: str, font: Any, max_width: int) -> str:
     return shortened + "…" if shortened != text else text
 
 
+class StepFrameRecorder:
+    """Capture LIBERO camera frames after each environment step.
+
+    ``LiberoAdapter._render_png`` intentionally refuses to render outside the
+    environment-owning thread because its existing OSMesa context is
+    thread-local. This recorder instead creates a separate ``mujoco.Renderer``
+    per calling thread. In Live mode the actuator worker can therefore capture
+    the intermediate simulation steps for a continuous demo without changing
+    the agent's observation frames.
+    """
+
+    def __init__(
+        self,
+        env: Any,
+        *,
+        width: int = 256,
+        height: int = 256,
+        camera_name: str = "agentview",
+        max_frames: int = 4096,
+    ) -> None:
+        self.env = env
+        self.width = int(width)
+        self.height = int(height)
+        self.camera_name = camera_name
+        self.max_frames = int(max_frames)
+        self.frames: list[Any] = []
+        self.error: str | None = None
+        self._renderers = threading.local()
+        self._lock = threading.Lock()
+        self._model = getattr(env.sim.model, "_model", env.sim.model)
+        self._data = getattr(env.sim.data, "_data", env.sim.data)
+
+    def _renderer(self) -> Any:
+        import mujoco
+
+        renderer = getattr(self._renderers, "renderer", None)
+        if renderer is None:
+            renderer = mujoco.Renderer(self._model, height=self.height, width=self.width)
+            self._renderers.renderer = renderer
+        return renderer
+
+    def capture(self) -> bool:
+        """Render and store the current scene, returning whether it worked."""
+        with self._lock:
+            if self.error is not None or len(self.frames) >= self.max_frames:
+                return False
+            try:
+                import numpy as np
+
+                renderer = self._renderer()
+                renderer.update_scene(self._data, camera=self.camera_name)
+                image = np.asarray(renderer.render())[::-1, :, :3].astype(np.uint8)
+                self.frames.append(image.copy())
+                return True
+            except Exception as exc:
+                self.error = f"{type(exc).__name__}: {exc}"
+                return False
+
+
 def _frame_plan(run_dir: Path, max_frames: int = 24) -> list[dict[str, str]]:
     """Return unique frames in order with captions from events."""
     events_path = run_dir / "events.jsonl"
@@ -356,6 +416,132 @@ def _make_gif(
         optimize=True,
         disposal=2,
     )
+
+
+def _continuous_canvas(
+    frame: Any,
+    *,
+    title: str,
+    subtitle: str,
+    title_font: Any,
+    subtitle_font: Any,
+    width: int,
+    title_height: int = 56,
+) -> Any:
+    from PIL import Image, ImageDraw
+
+    image = Image.fromarray(frame).convert("RGB").resize((width, width), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (width, width + title_height), "white")
+    canvas.paste(image, (0, title_height))
+    draw = ImageDraw.Draw(canvas)
+    draw.rectangle((0, 0, width, title_height), fill=(27, 37, 53))
+    draw.text((12, 8), _fit_text(draw, title, title_font, width - 24), fill="white", font=title_font)
+    draw.text(
+        (12, 31),
+        _fit_text(draw, subtitle, subtitle_font, width - 24),
+        fill=(213, 223, 237),
+        font=subtitle_font,
+    )
+    return canvas
+
+
+def _make_continuous_gif(
+    frames: list[Any],
+    title: str,
+    subtitle: str,
+    output: Path,
+    *,
+    fps: float = 12.0,
+    width: int = 384,
+    stride: int = 2,
+    colors: int | None = None,
+) -> None:
+    """Encode step-captured frames as a continuous animated GIF.
+
+    ``colors`` enables per-frame palette quantization for a smaller README
+    asset. The MP4 encoder keeps full color; use it when inspecting visual
+    details.
+    """
+    from PIL import Image
+
+    selected = frames[:: max(1, int(stride))]
+    if not selected:
+        raise ValueError("no captured frames")
+    title_font = _font(16, bold=True)
+    subtitle_font = _font(12)
+    gif_frames = []
+    for frame in selected:
+        canvas = _continuous_canvas(
+            frame,
+            title=title,
+            subtitle=subtitle,
+            title_font=title_font,
+            subtitle_font=subtitle_font,
+            width=width,
+        )
+        if colors is not None:
+            canvas = canvas.quantize(
+                colors=max(2, min(256, int(colors))),
+                method=Image.Quantize.MEDIANCUT,
+                dither=Image.Dither.FLOYDSTEINBERG,
+            )
+        gif_frames.append(canvas)
+    duration_ms = max(1, round(1000.0 / fps))
+    durations = [duration_ms] * len(gif_frames)
+    durations[-1] = max(duration_ms, 1500)
+    gif_frames[0].save(
+        output,
+        save_all=True,
+        append_images=gif_frames[1:],
+        duration=durations,
+        loop=0,
+        optimize=True,
+        disposal=2,
+    )
+
+
+def _make_continuous_mp4(
+    frames: list[Any],
+    title: str,
+    subtitle: str,
+    output: Path,
+    *,
+    fps: float = 20.0,
+    width: int = 512,
+    stride: int = 1,
+) -> None:
+    """Encode step-captured frames as an MP4 (requires OpenCV)."""
+    try:
+        import cv2
+        import numpy as np
+    except ImportError as exc:  # pragma: no cover - optional dependency
+        raise RuntimeError("MP4 output requires OpenCV (cv2)") from exc
+    selected = frames[:: max(1, int(stride))]
+    if not selected:
+        raise ValueError("no captured frames")
+    title_font = _font(16, bold=True)
+    subtitle_font = _font(12)
+    writer = cv2.VideoWriter(
+        str(output),
+        cv2.VideoWriter_fourcc(*"mp4v"),
+        float(fps),
+        (int(width), int(width) + 56),
+    )
+    if not writer.isOpened():
+        raise RuntimeError("OpenCV could not open an MP4 writer")
+    try:
+        for frame in selected:
+            canvas = _continuous_canvas(
+                frame,
+                title=title,
+                subtitle=subtitle,
+                title_font=title_font,
+                subtitle_font=subtitle_font,
+                width=int(width),
+            )
+            writer.write(cv2.cvtColor(np.asarray(canvas), cv2.COLOR_RGB2BGR))
+    finally:
+        writer.release()
 
 
 def _pick_storyboard_frames(frames: list[dict[str, str]], count: int = 6) -> list[dict[str, str]]:

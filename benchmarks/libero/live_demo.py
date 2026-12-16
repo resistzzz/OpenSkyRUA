@@ -17,6 +17,10 @@ The default provider is the offline scripted planner, so no API key is needed.
 Pass ``--provider`` to use any provider configured in OpenSkyRUA.  The demo runs
 in the simulator (LIBERO's ``task_success`` is checked); it does not actuate
 real hardware.
+
+With ``--gif`` or ``--mp4`` the simulator is rendered after every environment
+step, giving a continuous motion clip. The legacy turn-boundary storyboard is
+still available through ``--storyboard-gif``.
 """
 
 from __future__ import annotations
@@ -160,18 +164,30 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--runs-dir", default=str(BENCH_DIR / "runs"), help="directory for the run log")
     parser.add_argument("--no-render", action="store_true", help="do not render LIBERO frames")
-    parser.add_argument("--gif", default=None, help="optional output GIF path for the run frames")
+    parser.add_argument("--gif", default=None, help="optional continuous step-captured GIF path")
+    parser.add_argument("--mp4", default=None, help="optional continuous step-captured MP4 path")
+    parser.add_argument(
+        "--storyboard-gif",
+        default=None,
+        help="optional legacy turn-boundary storyboard GIF path",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     printer = TimelinePrinter()
+    if args.no_render and (args.gif or args.mp4 or args.storyboard_gif):
+        sys.stderr.write(
+            "--gif/--mp4/--storyboard-gif need rendered frames; remove --no-render\n"
+        )
+        return 2
 
     provider = None
     env = None
     robot: PacedRobot | None = None
     recorder: RunRecorder | None = None
+    frame_recorder: Any = None
     result = None
     run_dir: Path | None = None
     official_task = ""
@@ -268,6 +284,11 @@ def main(argv: list[str] | None = None) -> int:
         initial_task = f"Pick up the {label_from_name(goal.target_object)}."
         printer(f"initial Live task: {initial_task}")
 
+        if args.gif or args.mp4:
+            from showcase import StepFrameRecorder
+
+            frame_recorder = StepFrameRecorder(env)
+
         adapter = LiberoAdapter(
             env,
             initial_obs,
@@ -279,8 +300,11 @@ def main(argv: list[str] | None = None) -> int:
             target_object=goal.target_object,
             init_state_id=args.init_state,
             render=not args.no_render,
+            step_callback=frame_recorder.capture if frame_recorder is not None else None,
         )
         robot = PacedRobot(adapter, action_delay_s=1.5, printer=printer)
+        if frame_recorder is not None:
+            frame_recorder.capture()
 
         recorder = RunRecorder(
             task=initial_task,
@@ -325,6 +349,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         operator_thread.start()
         result = engine.run()
+        if frame_recorder is not None:
+            frame_recorder.capture()
         try:
             task_success = bool(env.check_success())
         except Exception:
@@ -374,12 +400,55 @@ def main(argv: list[str] | None = None) -> int:
             except Exception:
                 pass
 
-    if args.gif:
-        if args.no_render:
-            sys.stderr.write("--gif needs rendered frames; remove --no-render\n")
+    title = "OpenSkyRUA x LIBERO - Live steering"
+    subtitle = official_task
+
+    if args.gif or args.mp4:
+        if frame_recorder is None or not frame_recorder.frames:
+            sys.stderr.write("smooth capture produced no frames\n")
             return 2
+        if frame_recorder.error:
+            sys.stderr.write(f"warning: step frame capture stopped: {frame_recorder.error}\n")
+        if args.gif:
+            try:
+                from showcase import _make_continuous_gif
+
+                gif_path = Path(args.gif).expanduser()
+                gif_path.parent.mkdir(parents=True, exist_ok=True)
+                _make_continuous_gif(
+                    frame_recorder.frames,
+                    title,
+                    subtitle,
+                    gif_path,
+                    fps=12.0,
+                    width=384,
+                    stride=2,
+                    colors=64,
+                )
+                print(f"gif: {gif_path} ({len(frame_recorder.frames)} frames captured)")
+            except Exception as exc:
+                sys.stderr.write(f"could not write smooth GIF: {exc}\n")
+                return 2
+        if args.mp4:
+            try:
+                from showcase import _make_continuous_mp4
+
+                mp4_path = Path(args.mp4).expanduser()
+                mp4_path.parent.mkdir(parents=True, exist_ok=True)
+                _make_continuous_mp4(
+                    frame_recorder.frames,
+                    title,
+                    subtitle,
+                    mp4_path,
+                )
+                print(f"mp4: {mp4_path} ({len(frame_recorder.frames)} frames captured)")
+            except Exception as exc:
+                sys.stderr.write(f"could not write smooth MP4: {exc}\n")
+                return 2
+
+    if args.storyboard_gif:
         if run_dir is None or result is None:
-            sys.stderr.write("--gif requested but the demo did not produce a run\n")
+            sys.stderr.write("--storyboard-gif requested but the demo did not produce a run\n")
             return 2
         try:
             from showcase import _frame_plan, _make_gif
@@ -388,17 +457,17 @@ def main(argv: list[str] | None = None) -> int:
             if not frames:
                 sys.stderr.write(f"no frames were found under {run_dir}\n")
                 return 2
-            gif_path = Path(args.gif).expanduser()
+            gif_path = Path(args.storyboard_gif).expanduser()
             gif_path.parent.mkdir(parents=True, exist_ok=True)
             _make_gif(
                 frames,
-                "OpenSkyRUA x LIBERO - Live steering demo",
-                f"task {args.task_id} / state {args.init_state} - {official_task}",
+                title,
+                subtitle,
                 gif_path,
             )
-            print(f"gif: {gif_path}")
+            print(f"storyboard gif: {gif_path}")
         except Exception as exc:
-            sys.stderr.write(f"could not write GIF: {exc}\n")
+            sys.stderr.write(f"could not write storyboard GIF: {exc}\n")
             return 2
 
     return 0 if task_success else 1

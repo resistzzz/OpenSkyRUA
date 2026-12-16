@@ -42,6 +42,11 @@ to follow [Semantic Versioning](https://semver.org/).
   scripted operator completing an initial incomplete request while a paced
   LIBERO action is in progress, verifies `env.check_success()`, and can write a
   recorded GIF. The asset is under `benchmarks/libero/results/live-demo/`.
+- Continuous step-level capture for the LIBERO Live demo: `--gif` and `--mp4`
+  record one camera frame after every environment step through a per-thread
+  `mujoco.Renderer`, producing a 64-frame inline GIF and a 127-frame,
+  20 fps MP4. `--storyboard-gif` preserves the previous turn-boundary
+  storyboard. The README Live demo asset is now continuous.
 - First-class DeepSeek provider (`deepseek:MODEL`, default base URL
   `https://api.deepseek.com`, `DEEPSEEK_API_KEY`), using the OpenAI-compatible
   streaming path. Display names such as `deepseek:DeepSeek-V4.1-Flash` normalise

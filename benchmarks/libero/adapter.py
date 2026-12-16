@@ -23,7 +23,7 @@ from __future__ import annotations
 import io
 import math
 import threading
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
 import numpy as np
@@ -87,6 +87,7 @@ class LiberoAdapter(BaseAdapter):
         max_step_m: float = DEFAULT_MAX_STEP_M,
         max_wait_ms: float = DEFAULT_MAX_WAIT_MS,
         horizon: int = 6000,
+        step_callback: Callable[[], None] | None = None,
     ) -> None:
         self.env = env
         self.suite_name = suite_name
@@ -102,6 +103,7 @@ class LiberoAdapter(BaseAdapter):
         self.image_width = int(image_width)
         self.image_height = int(image_height)
         self.horizon = int(horizon)
+        self.step_callback = step_callback
         self.obs = initial_obs
         self.env_steps = 0
         self._episode_done = False
@@ -109,6 +111,8 @@ class LiberoAdapter(BaseAdapter):
         # environment. The Live sensor thread can still read state, but it must
         # not render from another thread: OSMesa returned blank frames there in
         # the tested stack. The main Live loop still produces normal turn frames.
+        # The continuous demo recorder uses a separate per-thread renderer, so it
+        # does not call this context from another thread.
         self._render_thread_id = threading.get_ident()
 
         objects_dict = getattr(getattr(env, "env", env), "objects_dict", {}) or {}
@@ -428,6 +432,8 @@ class LiberoAdapter(BaseAdapter):
         self.obs = obs
         self.env_steps += 1
         self._episode_done = bool(done)
+        if self.step_callback is not None:
+            self.step_callback()
 
     def _command_gripper(self, value: float, steps: int) -> None:
         for _ in range(int(steps)):

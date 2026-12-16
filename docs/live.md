@@ -126,7 +126,8 @@ export LIBERO_ROOT="$HOME/rua-bench/LIBERO"
 export MUJOCO_GL=osmesa
 "$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/live_demo.py \
   --suite libero_object --task-id 0 --init-state 0 \
-  --gif benchmarks/libero/results/live-demo/demo.gif
+  --gif benchmarks/libero/results/live-demo/demo.gif \
+  --mp4 benchmarks/libero/results/live-demo/demo.mp4
 ```
 
 The script starts with the incomplete request "Pick up the alphabet soup." The
@@ -154,13 +155,23 @@ LIBERO integration, not part of the zero-dependency core or its CI test suite.
 
 Two LIBERO-specific details are intentional. First, the MuJoCo offscreen
 context is owned by the thread that created the environment, so
-`LiberoAdapter` only renders frames on that thread; background sensor samples
-read state but carry no images. Second, the adapter is not declared as
+`LiberoAdapter`'s own renderer only runs on that thread; background sensor
+samples read state but carry no images. Second, the adapter is not declared as
 concurrent: when a high-level skill is blocking, the Live sensor thread waits
-for it. The demo therefore emphasizes operator steering, asynchronous
-actuation, and real-simulator task completion rather than mid-skill camera
-streaming. The recorded GIF is at
-[benchmarks/libero/results/live-demo/demo.gif](../benchmarks/libero/results/live-demo/demo.gif).
+for it.
+
+The continuous demo video is separate from that observation path.
+`live_demo.py` installs a step-level recorder for `--gif`/`--mp4`; it captures a
+frame after each environment step (plus initial and final frames) using a
+per-thread `mujoco.Renderer`. Those frames are for the visual asset only: they
+are not fed to the model and do not change adapter concurrency. The inline GIF
+samples every second captured frame (64 frames at 12 fps), and the full-rate
+MP4 keeps all 127 frames at 20 fps. The continuous GIF is at
+[benchmarks/libero/results/live-demo/demo.gif](../benchmarks/libero/results/live-demo/demo.gif)
+and the full-rate file is
+[demo.mp4](../benchmarks/libero/results/live-demo/demo.mp4). Playback follows
+simulator frames rather than wall-clock time, so the 1.5 s pacing delay and
+model waits are not shown as frozen frames.
 
 ![OpenSkyRUA Live operator steering in LIBERO](../benchmarks/libero/results/live-demo/demo.gif)
 

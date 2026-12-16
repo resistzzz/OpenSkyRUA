@@ -215,7 +215,7 @@ rualite run "Pick up the red cube and place it in the drop zone." \
 |---|---|---|---|
 | 内置平面仿真 | 内置 `SimAdapter` | 离线 `demo` 规划器 | 完成一次抓放闭环，无需网络或 API key |
 | 全双工离线 Showcase | 内置仿真 | 离线 `demo` + 脚本化操作员 | 生成与执行重叠、后台采样、插话和丢弃排队命令 |
-| LIBERO Live | 真实 LIBERO-Object task 0 | 离线 `demo:auto`（可切换真实模型） | 动作执行期间操作员更改任务，最终由 LIBERO 判定成功 |
+| LIBERO Live | 真实 LIBERO-Object task 0 | 离线 `demo:auto`（可切换真实模型） | 动作执行期间操作员更改任务，由 LIBERO 判定成功，并连续逐步录制动作画面 |
 
 ### 1. 内置平面仿真
 
@@ -261,7 +261,7 @@ blue cube in drop zone: True
 
 ### 3. LIBERO 真实仿真 Live
 
-![OpenSkyRUA 在 LIBERO 仿真环境中的全双工 Live 演示](benchmarks/libero/results/live-demo/demo.gif)
+![OpenSkyRUA 在 LIBERO 仿真环境中的全双工 Live 演示（连续逐步录制）](benchmarks/libero/results/live-demo/demo.gif)
 
 运行场景为 LIBERO-Object task 0、初始状态 0：
 
@@ -289,12 +289,20 @@ export LIBERO_ROOT="$HOME/rua-bench/LIBERO"
 export MUJOCO_GL=osmesa
 "$HOME/rua-bench/.venv-libero/bin/python" benchmarks/libero/live_demo.py \
   --suite libero_object --task-id 0 --init-state 0 \
-  --gif benchmarks/libero/results/live-demo/demo.gif
+  --gif benchmarks/libero/results/live-demo/demo.gif \
+  --mp4 benchmarks/libero/results/live-demo/demo.mp4
 ```
 
 默认使用离线 `demo:auto` 规划器和脚本化操作员，所以不需要 API key；通过 `--provider`
 可以切换到真实模型。首个动作被故意放慢 1.5 秒，以便稳定制造插话窗口；该 Demo 展示的
-是功能语义，不是性能测量。GIF 按回合边界取帧，不是连续 30 FPS 录屏。
+是功能语义，不是性能测量。
+
+GIF 和 MP4 是逐步采集的连续录制：每个仿真步之后取一帧（另加初始和最终帧），
+取帧使用独立的线程本地 MuJoCo renderer。内嵌 GIF 每两帧取样一次（64 帧、12 fps、
+384 px、64 色）；[完整帧率 MP4](benchmarks/libero/results/live-demo/demo.mp4) 保留全部
+127 帧、20 fps。
+播放按仿真帧而非墙钟时间，因此刻意加入的 1.5 秒延迟和模型等待不会显示为画面冻结。
+录制会让本次 Demo 运行更慢；agent 后台 observation 仍然只有状态、没有相机帧。
 
 完整示例源码见 [benchmarks/libero/live_demo.py](benchmarks/libero/live_demo.py)；环境、
 运行选项和限制见 [LIBERO README](benchmarks/libero/README.md)。
