@@ -1,0 +1,57 @@
+flowchart TD
+    classDef main fill:#E8F1FF,stroke:#3B6FB6,color:#102040
+    classDef event fill:#FFF4E5,stroke:#B36B00,color:#3B2500
+    classDef guard fill:#EDF7EE,stroke:#4C8054,color:#17301B
+    classDef side fill:#F3EEFF,stroke:#6B4FAE,color:#271644
+    classDef terminal fill:#FCE8E8,stroke:#A54848,color:#3B1010
+    classDef decision fill:#FFFBDF,stroke:#9A7B00,color:#332900
+
+    START(["启动 Live session"]):::terminal
+    INIT["初始 observe<br/>Live prompt + history"]:::main
+    SENSOR["Sensor thread<br/>每 observe_interval: observe()"]:::side
+    LATEST["latest observation<br/>事件日志 / 最新状态"]:::side
+    PLAN["开始一个 plan<br/>启动 Model reader（ChatRequest）"]:::main
+    READER["Model reader thread"]:::side
+    CHAT["ChatProvider<br/>请求 / 响应式流"]:::event
+    WAIT{"主循环等待事件"}:::decision
+    PARSE["收到 text chunk<br/>按换行解析完整命令"]:::main
+    QUEUE[("串行 action / observe 队列")]:::guard
+    WORKER["Actuator worker<br/>执行时 SafetyGate → act()"]:::guard
+    REPORT["执行报告 / pending--"]:::guard
+    OPER["Operator input<br/>stdin / submit_user_text()"]:::side
+    STEER["标记计划 interrupted<br/>取消 reader<br/>丢弃未开始的 job"]:::event
+    HALT["halt 当前回复<br/>丢弃后续 job"]:::event
+    STREAMEND["本轮 model stream 结束"]:::event
+    STOP["stop / timeout / fatal"]:::terminal
+    DRAIN["等待 pending = 0<br/>（已开始的 act 会完成）"]:::main
+    FIN{"Finalize plan<br/>done / steer / error / 预算"}:::decision
+    NEXT["写入执行报告 + 最新观察<br/>（+ operator directive）"]:::main
+    END_OK(["结束：done / answered / dry_run / ..."]):::terminal
+
+    START --> INIT
+    START -.-> SENSOR
+    SENSOR --> LATEST
+    INIT --> PLAN
+    PLAN --> READER
+    READER -->|"provider.stream(request)"| CHAT
+    CHAT -.->|"chunks / end"| READER
+    READER -.->|"StreamEvent / end"| WAIT
+    WAIT -->|"chunk"| PARSE
+    PARSE --> QUEUE
+    PARSE -.->|"继续等待"| WAIT
+    QUEUE -.->|"worker 并行消费"| WORKER
+    WORKER -.-> REPORT
+    REPORT -.->|"更新状态"| WAIT
+    OPER -.->|"任意时刻"| WAIT
+    WAIT -->|"operator directive"| STEER
+    WAIT -->|"action refused / failed"| HALT
+    WAIT -->|"stream end"| STREAMEND
+    WAIT -->|"stop / timeout / fatal"| STOP
+    STEER --> DRAIN
+    HALT --> DRAIN
+    STREAMEND --> DRAIN
+    DRAIN --> FIN
+    FIN -->|"继续"| NEXT
+    FIN -->|"终止状态"| END_OK
+    NEXT --> PLAN
+    LATEST -.->|"下一轮请求使用"| PLAN

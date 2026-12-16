@@ -12,6 +12,23 @@ line grammar; the harness parses each line, checks it against the robot's
 declared safe envelope, executes it, and feeds the result back with a fresh
 observation.
 
+## Implementation diagrams
+
+The current implementation has two runtimes that share the same provider, line
+parser, safety gate, robot adapter, prompt history, and recorder:
+
+![RUA Lite architecture: Engine and DuplexEngine sharing the core components](diagrams/rua-lite-architecture.png)
+
+The Live runtime adds background sensing, operator steering, streamed command
+enqueueing, and one serialized actuator worker. Its plan lifecycle (including
+the steering, drain, and finalization branches) is:
+
+![RUA Lite Live runtime plan lifecycle, including operator steering and drain](diagrams/rua-lite-live-flow.png)
+
+Editable Mermaid sources and regeneration commands are in
+[diagrams/README.md](diagrams/README.md). The rest of this page describes the
+components and rules behind these diagrams.
+
 ## Component map
 
 ```mermaid

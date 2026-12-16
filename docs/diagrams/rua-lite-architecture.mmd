@@ -1,0 +1,48 @@
+flowchart LR
+    classDef entry fill:#E8F1FF,stroke:#3B6FB6,color:#102040
+    classDef engine fill:#FFF4E5,stroke:#B36B00,color:#3B2500
+    classDef live fill:#F3EEFF,stroke:#6B4FAE,color:#271644
+    classDef core fill:#EDF7EE,stroke:#4C8054,color:#17301B
+    classDef audit fill:#F5F5F5,stroke:#777777,color:#222222
+    classDef external fill:#FAFAFA,stroke:#888888,color:#222222
+
+    subgraph ENTRY["入口"]
+        direction TB
+        CLI["rualite CLI<br/>demo / run / live / replay<br/>+ operator input"]:::entry
+        API["Python API"]:::entry
+        MCP["rualite mcp<br/>（当前只接 Engine）"]:::entry
+    end
+
+    subgraph RUNTIME["运行模式"]
+        direction TB
+        ENG["Engine<br/>同步回合"]:::engine
+        DUP["DuplexEngine<br/>全双工 Live<br/>Sensor thread · Operator input<br/>Model reader · Serialized worker"]:::live
+    end
+
+    subgraph CORE["共享核心组件"]
+        direction LR
+        PROV["ChatProvider<br/>OpenAI-compatible<br/>DeepSeek · Anthropic · Gemini<br/>Ollama · demo"]:::core
+        PARSER["行命令解析器"]:::core
+        GATE["SafetyGate"]:::core
+        ADP["RobotAdapter<br/>Sim · Bridge · LIBERO"]:::core
+    end
+
+    subgraph SUPPORT["共享支撑"]
+        direction TB
+        HIST["Prompt / History<br/>任务 · 报告 · 观察 · 指令"]:::core
+        REC["RunRecorder<br/>events + frames + summary"]:::audit
+        REPLAY["rualite replay"]:::external
+    end
+
+    ROBOT["机器人 / 仿真器"]:::external
+
+    CLI --> ENG
+    CLI --> DUP
+    API --> ENG
+    API --> DUP
+    MCP --> ENG
+    RUNTIME -->|"调用"| CORE
+    PROV --> PARSER --> GATE --> ADP
+    ADP -->|"act / observe"| ROBOT
+    RUNTIME -.->|"记录"| REC
+    REC --> REPLAY

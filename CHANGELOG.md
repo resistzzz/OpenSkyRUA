@@ -27,6 +27,9 @@ to follow [Semantic Versioning](https://semver.org/).
   runs, has a scripted operator switch from the red cube to the blue cube,
   and displays the queued-command count, sensor samples during the action, and
   final result.
+- Architecture and Live-runtime flow diagrams under `docs/diagrams/`, with
+  editable Mermaid sources and a short regeneration guide. They show the two
+  runtimes sharing the core components and the Live plan/steer/drain lifecycle.
 - A LIBERO simulator Live demo (`benchmarks/libero/live_demo.py`) using the real
   LIBERO-Object simulator and high-level pick/place adapter. It demonstrates a
   scripted operator completing an initial incomplete request while a paced

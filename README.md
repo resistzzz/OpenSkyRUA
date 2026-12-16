@@ -459,7 +459,7 @@ Codex、Cursor 等客户端的配置示例、工具参数、并发和停止语�
 
 ## 文档
 
-- [架构](docs/architecture.md) — 组件、回合生命周期、事件与模式
+- [架构](docs/architecture.md) — 组件、回合生命周期、事件与模式，含当前实现架构图与 Live 流程图
 - [全双工 Live 模式](docs/live.md) — 持续采样、串行执行、操作员插话、并发适配器契约与边界
 - [命令语法](docs/command-grammar.md) — 语法、别名、流式解析与错误语义
 - [机器人适配器与桥接协议](docs/robot-adapters.md) — Python 接口、`RobotSpec`、JSONL 协议

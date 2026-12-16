@@ -194,6 +194,10 @@ flowchart LR
     O --> H
 ```
 
+The rendered end-to-end plan/event lifecycle, including steering, the
+serialized worker, and finalization, is in the
+[implementation diagrams](architecture.md#implementation-diagrams).
+
 The concurrency is deliberately narrow:
 
 1. **Sensor thread.** Calls `robot.observe()` every

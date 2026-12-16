@@ -526,7 +526,7 @@ adapters, and broader benchmark coverage.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — components, turn lifecycle, events, modes
+- [Architecture](docs/architecture.md) — components, turn lifecycle, events, modes, and the current architecture/Live flow diagrams
 - [Full-duplex Live mode](docs/live.md) — continuous sensing, serialized actuation, steering, adapter concurrency, limits
 - [Command grammar](docs/command-grammar.md) — syntax, aliases, streaming, errors
 - [Robot adapters and bridge protocol](docs/robot-adapters.md) — Python interface,
