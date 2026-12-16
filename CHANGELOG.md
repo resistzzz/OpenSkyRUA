@@ -84,6 +84,10 @@ to follow [Semantic Versioning](https://semver.org/).
   `rua_lite`, CLI `rualite`/`rua-lite`, `RUA_LITE_*` environment variables,
   MCP identifiers, benchmark schema IDs, and archived benchmark results are
   unchanged. Historical benchmark archives retain the original brand name.
+- English is now the primary documentation language: the main overview is
+  `README.md`, the Chinese version is `README_cn.md`, and the old
+  `README.en.md` path was removed. Both README files are included in the
+  source distribution manifest.
 
 ### Fixed
 

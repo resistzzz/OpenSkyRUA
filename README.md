@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <b>让任何模型，通过同一道安全闸门，控制真实或仿真机器人。</b><br/>
-  一个轻量、离线可跑、可审计的开源 Robot-Use Agent（RUA）harness。
+  <b>Any model. Any robot. One safety gate.</b><br/>
+  A lightweight, offline-capable, auditable open-source harness for Robot-Use Agents (RUAs).
 </p>
 
 <p align="center">
@@ -14,146 +14,196 @@
 </p>
 
 <p align="center">
-  中文 · <a href="README.en.md">English</a> ·
-  <a href="#demo-展示">Demo</a> ·
-  <a href="#效果与实验结果">效果</a> ·
-  <a href="docs/architecture.md">架构</a> ·
-  <a href="docs/live.md">Live 模式</a> ·
-  <a href="docs/safety.md">安全</a> ·
+  English · <a href="README_cn.md">中文</a> ·
+  <a href="#demo-showcase">Demo</a> ·
+  <a href="#results">Results</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/live.md">Live mode</a> ·
+  <a href="docs/safety.md">Safety</a> ·
   <a href="docs/mcp.md">MCP</a>
 </p>
 
-RUA（Robot-Use Agent）让机器人像 CUA 使用电脑一样被使用。**OpenSkyRUA** 是一个刻意做小的
-harness：你用一句任务、一个机器人适配器和任意流式聊天模型，得到一个完整的
-`观察 → 规划 → 安全检查 → 执行 → 再观察` 闭环。
+A Robot-Use Agent uses a robot the way a Computer-Use Agent uses a computer.
+**OpenSkyRUA** is a deliberately small harness: give it one task, one robot
+adapter, and any streaming chat model, and it runs a complete
+`observe → plan → safety check → act → observe` loop.
 
-它受 [Freefall](https://github.com/walidboulanouar/freefall) 的模型无关 CUA harness
-设计启发，并借用 [OpenRUA](https://github.com/terminalworld/OpenRUA) 的 Robot-Use Agent
-视角。它的取舍是：**不要代码工作区、不要容器编排、不要模型工具调用 API**，只保留一条
-可审计的动作通路。核心仅使用 Python 标准库（Python 3.10+），没有运行时依赖。
+It is inspired by [Freefall](https://github.com/walidboulanouar/freefall)'s
+model-agnostic CUA harness and borrows the robot-use-agent framing from
+[OpenRUA](https://github.com/terminalworld/OpenRUA). The deliberate trade-off
+is: **no code workspace, no container orchestration, no model tool-calling
+API** — just one auditable action path. The core uses only the Python standard
+library (Python 3.10+) and has no runtime dependencies.
 
-除同步回合引擎外，`rualite live` 还提供参考 Freefall Live mode 的**全双工 Live 会话**：
-后台持续采样机器人、模型流式输出时异步执行命令，并允许操作员在会话中输入新指令打断
-当前计划。当前模型提供方仍是请求/响应式聊天接口，因此全双工在 agent 运行时层实现；
-详细边界见 [Live 模式](docs/live.md)。
+Alongside the synchronous turn engine, `rualite live` provides a **full-duplex
+Live session** inspired by Freefall's Live mode: the robot is sampled
+continuously, commands execute while the model is still writing, and an
+operator can inject a new directive that interrupts the current plan. Chat
+providers remain request/response text streams, so the full-duplex behavior
+lives in the agent runtime; see [Live mode](docs/live.md) for the exact
+boundary.
 
-> **当前状态：** v0.1.0 预览版。核心测试全部离线通过，内置仿真、全双工 Live 和 LIBERO
-> 仿真验证都已有可复现入口。项目不是安全认证系统，真实硬件执行前必须先接入硬件急停。
+> **Current status:** v0.1.0 preview. The core test suite passes offline, and
+> the built-in simulator, full-duplex Live mode, and LIBERO validation all have
+> reproducible entry points. This is not a safety-certified system; connect a
+> hardware e-stop before running on real hardware.
 
-> **兼容性说明：** 项目品牌由 **RUA Lite** 更名为 **OpenSkyRUA**。为不破坏已有脚本，
-> Python 导入仍为 `rua_lite`，发行包仍为 `rua-lite`，CLI 仍为 `rualite`（别名
-> `rua-lite`），环境变量前缀仍为 `RUA_LITE_*`，MCP 标识和 benchmark schema 也保持兼容。
-> 历史 benchmark 归档、图表及 schema 保留原名称。
+> **Branding and compatibility:** The project has been renamed from **RUA Lite**
+> to **OpenSkyRUA**. Existing scripts keep working: the Python import remains
+> `rua_lite`, the distribution remains `rua-lite`, the CLI remains `rualite`
+> (alias `rua-lite`), the environment prefix remains `RUA_LITE_*`, and MCP
+> identifiers plus benchmark schema IDs remain unchanged. Historical benchmark
+> archives, charts, and schema retain the original brand name.
 
-## 目录
+## Table of contents
 
-- [项目简介](#项目简介)
-- [核心特性](#核心特性)
-- [快速开始](#快速开始)
-- [Demo 展示](#demo-展示)
-- [全双工 Live 模式](#全双工-live-模式)
-- [效果与实验结果](#效果与实验结果)
-- [使用指南](#使用指南)
-- [安全模型](#安全模型)
-- [项目结构](#项目结构)
-- [开发与测试](#开发与测试)
-- [限制与路线图](#限制与路线图)
-- [文档](#文档)
-- [与 Freefall 和 OpenRUA 的关系](#与-freefall-和-openrua-的关系)
-- [许可与致谢](#许可与致谢)
+- [Overview](#overview)
+  - [Two runtimes](#two-runtimes)
+  - [How it works](#how-it-works)
+- [Core features](#core-features)
+- [Quick start](#quick-start)
+  - [Try a real model](#try-a-real-model)
+- [Demo showcase](#demo-showcase)
+  - [1. Built-in planar simulator](#1-built-in-planar-simulator)
+  - [2. Full-duplex offline showcase](#2-full-duplex-offline-showcase)
+  - [3. LIBERO Live in the real simulator](#3-libero-live-in-the-real-simulator)
+- [Full-duplex Live mode](#full-duplex-live-mode)
+- [Results](#results)
+  - [LIBERO-Object, 30 cases](#libero-object-30-cases)
+  - [Cross-benchmark, 106 cases](#cross-benchmark-106-cases)
+  - [Engine vs full-duplex Live: 30-case A/B](#engine-vs-full-duplex-live-30-case-ab)
+- [Usage guide](#usage-guide)
+  - [Command line](#command-line)
+  - [Models](#models)
+  - [Command grammar](#command-grammar)
+  - [Robot adapters and the external bridge](#robot-adapters-and-the-external-bridge)
+  - [Python API](#python-api)
+  - [MCP](#mcp)
+  - [Telemetry, replay, and privacy](#telemetry-replay-and-privacy)
+- [Safety model](#safety-model)
+- [Project layout](#project-layout)
+- [Development and tests](#development-and-tests)
+- [Limitations and roadmap](#limitations-and-roadmap)
+- [Documentation](#documentation)
+- [Relationship to Freefall and OpenRUA](#relationship-to-freefall-and-openrua)
+- [License and acknowledgements](#license-and-acknowledgements)
 
-## 项目简介
+## Overview
 
-OpenSkyRUA 的目标不是重新实现一个机器人中间件，而是把**模型如何控制机器人**这条链路
-做得足够简单、足够安全、足够可审计：
+The goal of OpenSkyRUA is not to replace robot middleware, but to make the path
+from a model to a robot simple, safe, and auditable:
 
-- 模型只输出一行一条的文本命令，不调用工具、不执行代码、不获得 shell；
-- harness 用固定解析器把命令变成结构化动作，再用确定性安全闸门逐条检查；
-- 机器人或仿真器通过统一的 `RobotAdapter` 接口接入；
-- 每个模型回合、每行命令、每次闸门判决、动作结果和观察都写入本地日志；
-- 同一个核心同时服务同步回合（`Engine`）、全双工 Live（`DuplexEngine`）、CLI 和 MCP。
+- the model emits one-line text commands; it does not call tools, execute code,
+  or get a shell;
+- a fixed parser turns commands into typed actions, and a deterministic safety
+  gate checks each action;
+- a robot or simulator connects through one `RobotAdapter` interface;
+- every model turn, command, gate verdict, action result, and observation is
+  written to local logs;
+- the same core serves the synchronous turn engine (`Engine`), full-duplex Live
+  (`DuplexEngine`), the CLI, and MCP.
 
-它适合研究原型、教学、受监督的机器人和仿真验证；不建议直接把它当作无人监督的工业
-控制系统。
+It is intended for research prototypes, teaching, supervised robot tasks, and
+simulator validation. Do not treat it as an unattended industrial control
+system.
 
-### 两种运行时
+### Two runtimes
 
-| 运行时 | 入口 | 行为 |
+| Runtime | Entry point | Behavior |
 |---|---|---|
-| 同步 `Engine` | `rualite run`、`rualite mcp`、`benchmarks/libero/run.py --runtime engine` | 观察 → 流式规划 → 行解析 → 安全闸门 → 执行 → 再观察 |
-| 全双工 `DuplexEngine` | `rualite live`、`benchmarks/libero/run.py --runtime live` | 持续观察、模型生成与动作执行并行，操作员可在任意时刻打断并重新指令 |
+| Synchronous `Engine` | `rualite run`, `rualite mcp`, `benchmarks/libero/run.py --runtime engine` | observe → streamed planning → line parsing → safety gate → execution → observe again |
+| Full-duplex `DuplexEngine` | `rualite live`, `benchmarks/libero/run.py --runtime live` | continuous observation; model generation and action execution run in parallel; an operator can interrupt and re-direct at any time |
 
-两种运行时共享同一套命令语法、安全闸门、模型提供方接口、机器人适配器和遥测格式；Live
-模式只增加了并发与控制交互语义。
+Both runtimes share the same command grammar, safety gate, model-provider
+interface, robot adapters, and telemetry format. Live mode adds concurrency
+and interactive-control semantics.
 
-### 工作方式
+### How it works
 
 ```mermaid
 flowchart LR
-    T["任务 / 操作员 / MCP"] --> E["Engine 或 DuplexEngine"]
-    E --> P["ChatProvider<br/>流式文本"]
-    P --> L["逐行命令解析"]
-    L --> G["确定性 SafetyGate"]
+    T["Task / operator / MCP"] --> E["Engine or DuplexEngine"]
+    E --> P["ChatProvider<br/>streaming text"]
+    P --> L["Line parser"]
+    L --> G["Deterministic SafetyGate"]
     G --> A["RobotAdapter"]
-    A --> R["机器人 / 仿真器"]
+    A --> R["Robot / simulator"]
     R -->|"Observation / ActionResult"| E
     E --> O["RunRecorder<br/>JSONL / frames / summary"]
     O --> Y["rualite replay"]
 ```
 
-一次执行的核心步骤：
+The core loop:
 
-1. **观察。** 调用 `robot.observe()`，得到位姿、夹爪状态、手持物体、适配器自定义状态、
-   可选相机图像和文本视图。
-2. **规划。** 系统提示词说明机器人规格、可用命令、上限和输出格式，模型逐行输出命令。
-3. **流式检查与执行。** 每个完整换行到达后立即解析；合法命令通过 `SafetyGate` 后交给
-   `robot.act()`。不需要等待整段回复结束。
-4. **反馈。** 执行结果、失败/拒绝原因和新观察写入历史，供下一轮模型使用。
-5. **审计。** 全过程写入本地运行目录，可用 `rualite replay` 查看时间线和耗时拆分。
+1. **Observe.** `robot.observe()` returns pose, gripper state, held object,
+   adapter-defined state, optional camera images, and a text view.
+2. **Plan.** The system prompt describes the robot specification, available
+   commands, limits, and output format. The model emits one command per line.
+3. **Check and execute while streaming.** Each complete newline is parsed as it
+   arrives. An allowed command goes through `SafetyGate` and then to
+   `robot.act()`; there is no need to wait for the whole reply.
+4. **Feedback.** Results, failures or rejections, and a fresh observation are
+   appended to history for the next model turn.
+5. **Audit.** The complete run is written to a local run directory;
+   `rualite replay` shows the timeline and timing breakdown.
 
-Live 模式额外引入后台 Sensor thread、操作员输入队列、Model reader 和唯一的串行执行
-worker；完整架构图与流程图见 [实现架构图](docs/diagrams/README.md) 和
-[架构文档](docs/architecture.md)。
+Live mode adds a background Sensor thread, an operator-input queue, a Model
+reader, and one serialized execution worker. See the
+[implementation diagrams](docs/diagrams/README.md) and
+[architecture](docs/architecture.md) for the full design.
 
-## 核心特性
+## Core features
 
-- **0 个运行时依赖。** 解析、HTTP 流式请求、MCP stdio、仿真、PNG 相机渲染和事件日志都只
-  依赖 Python 标准库。只有可选开发工具和 LIBERO 集成需要额外安装依赖。
-- **模型无关。** 只需要模型支持流式文本输出。支持 OpenAI-compatible 接口（OpenAI、
-  OpenRouter、DeepSeek、Ollama、LM Studio、vLLM、任意兼容服务）、Anthropic、Gemini，
-  以及不需要网络和 API key 的离线 `demo` 规划器；不要求工具调用能力。
-- **同步 + 全双工。** 同步 `Engine` 适合稳定回合；`DuplexEngine` 支持后台采样、流式执行、
-  操作员插话、丢弃过时排队命令和重新规划。
-- **流式命令执行。** 模型还在生成时，完整命令行已经进入解析、检查和执行路径。
-- **确定性安全闸门。** 能力、步长、旋转/等待上限、工作区、当前位姿都由代码检查，模型
-  不能放宽限制；需要人工确认的动作也不会绕过硬上限。
-- **内置离线仿真器。** 平面世界、夹爪、投放区、相机帧和 JSON 场景都可离线运行；也支持
-  通过 JSONL 协议接入外部机器人进程。
-- **本地可审计。** 每次运行保存模型输入输出、命令、闸门判决、动作、观察和耗时；API key
-  和常见凭据形状在日志与错误信息中会被脱敏。
-- **为其他 agent 提供 MCP。** `rualite mcp` 通过 stdio 暴露观察、执行、后台任务和停止
-  工具，可被 Claude Code、Codex、Cursor 等客户端使用。
-- **可选的 LIBERO 验证。** 在真实 LIBERO 仿真环境中提供高层抓放适配器、benchmark
-  runner、DeepSeek/脚本对照结果和全双工 Live 演示；核心包不因此增加依赖。
+- **Zero runtime dependencies.** Parsing, streaming HTTP, MCP stdio, the
+  simulator, PNG camera rendering, and event logging use only the Python
+  standard library. Only optional developer tools and the LIBERO integration
+  need extra packages.
+- **Model-agnostic.** Any provider that streams text works. Built-in support
+  covers OpenAI-compatible endpoints (OpenAI, OpenRouter, DeepSeek, Ollama, LM
+  Studio, vLLM, and compatible servers), Anthropic, Gemini, and an offline
+  `demo` planner that needs no network or API key. Tool calling is not
+  required.
+- **Synchronous and full-duplex.** The synchronous `Engine` is the stable
+  turn-based path. `DuplexEngine` adds background sensing, concurrent execution,
+  operator steering, dropping stale queued commands, and re-planning.
+- **Streaming command execution.** A complete command line can be parsed,
+  checked, and executed while the model is still writing.
+- **A deterministic safety gate.** Capability, step/rotation/wait limits,
+  workspace, and current pose are checked in code, and the model cannot relax
+  them. Human confirmation is only for adapter-declared actions and never
+  bypasses hard limits.
+- **An offline simulator.** A planar kinematic world, gripper, drop zone, PNG
+  camera frames, and JSON scenes work offline. A process bridge can also attach
+  an external robot driver.
+- **Local and auditable.** Every run stores model input/output, commands, gate
+  verdicts, actions, observations, and timing. API keys and common credential
+  shapes are scrubbed from logs and errors.
+- **MCP for other agents.** `rualite mcp` exposes observe, act, background
+  task, status, and stop tools over stdio for clients such as Claude Code, Codex,
+  and Cursor.
+- **Optional LIBERO validation.** A high-level pick/place adapter, benchmark
+  runner, DeepSeek/scripted-control results, and a full-duplex Live demo run in
+  real LIBERO environments without adding dependencies to the core.
 
-## 快速开始
+## Quick start
 
-环境要求：**Python 3.10+**。核心无需第三方运行时依赖；做开发和可选 LIBERO 验证时再安装
-对应工具。
+Requirements: **Python 3.10+**. The core has no third-party runtime
+dependencies; install developer and optional LIBERO tooling only when needed.
 
-在仓库根目录执行：
+From the repository root:
 
 ```bash
 python -m pip install -e .
 
-# 不需要 API key、网络或第三方依赖
+# No API key, network, or third-party dependency required.
 rualite demo
 rualite demo "Pick up the blue cube and place it in the drop zone."
 rualite demo --scene examples/worlds/warehouse.json
 ```
 
-`rualite demo` 使用内置的离线脚本规划器（不是语言模型）和平面仿真器，完整走一遍流式
-命令、安全闸门、夹爪、投放区和本地日志。核心输出类似：
+`rualite demo` uses the built-in offline scripted planner (not a language
+model) and the planar simulator to exercise streamed commands, the safety gate,
+the gripper, the drop zone, and local logging. Expected output looks like:
 
 ```text
 [  0.11s] > move_to 0.4427 0.2214
@@ -170,7 +220,8 @@ summary: Placed red cube in drop zone.
 turns: 2  commands: 7  refused: 0  errors: 0
 ```
 
-运行目录包含完整的逐事件日志、相机帧、提示词和摘要：
+A run directory contains the full event log, camera frames, system prompt, and
+summary:
 
 ```text
 runs/20261215-234337-pick-up-the-red-cube-and-place-it-in/
@@ -184,68 +235,74 @@ runs/20261215-234337-pick-up-the-red-cube-and-place-it-in/
     └── frame-0002.png
 ```
 
-查看可读时间线、模型回合延迟、命令结果和闸门耗时：
+Use the following to inspect the timeline, per-turn model latency, command
+results, and safety-gate timings:
 
 ```bash
 rualite replay
 ```
 
-### 试一个真实模型
+### Try a real model
 
-`run` 默认是 **dry-run**：模型会收到机器人说明、安全规则和当前观察并输出命令，但命令
-不会发给执行器。确认预览后，再加 `--live`：
+`rualite run` is **dry-run by default**: the model receives the robot
+description, safety rules, and current observation and emits commands, but the
+commands are not sent to execution until you add `--live`.
 
 ```bash
-# 先预览计划
+# Preview the plan.
 export OPENAI_API_KEY=...
 rualite run "Pick up the red cube and place it in the drop zone." \
   --provider openai:YOUR_MODEL
 
-# 确认后再真正驱动仿真器
+# After reviewing the preview, let the simulator execute it.
 rualite run "Pick up the red cube and place it in the drop zone." \
   --provider openai:YOUR_MODEL --live
 ```
 
-在 PowerShell 中，环境变量写作 `$env:OPENAI_API_KEY = "..."`。完整 provider 列表、配置
-和排错见 [模型提供方](docs/providers.md)。
+In PowerShell, set the environment variable with
+`$env:OPENAI_API_KEY = "..."`. See [Models](docs/providers.md) for the full
+provider list, configuration, and troubleshooting.
 
-## Demo 展示
+## Demo showcase
 
-| Demo | 仿真环境 | 模型 / 规划器 | 展示重点 |
+| Demo | Simulator | Model / planner | What it shows |
 |---|---|---|---|
-| 内置平面仿真 | 内置 `SimAdapter` | 离线 `demo` 规划器 | 完成一次抓放闭环，无需网络或 API key |
-| 全双工离线 Showcase | 内置仿真 | 离线 `demo` + 脚本化操作员 | 生成与执行重叠、后台采样、插话和丢弃排队命令 |
-| LIBERO Live | 真实 LIBERO-Object task 0 | 离线 `demo:auto`（可切换真实模型） | 动作执行期间操作员更改任务，最终由 LIBERO 判定成功 |
+| Built-in planar simulator | Built-in `SimAdapter` | Offline `demo` planner | A complete pick-and-place loop with no network or API key |
+| Full-duplex offline showcase | Built-in simulator | Offline `demo` + scripted operator | Generation/execution overlap, background sampling, steering, and a dropped queued command |
+| LIBERO Live | Real LIBERO-Object task 0 | Offline `demo:auto` (switchable to a real model) | An operator changing the objective during an action, with LIBERO's own success check |
 
-### 1. 内置平面仿真
+### 1. Built-in planar simulator
 
-![OpenSkyRUA 离线演示：左边是任务开始时的仿真场景，右边是红色方块被放入投放区后的场景](assets/demo-before-after.png)
+![OpenSkyRUA offline demo: the simulator scene at the start and after the red cube is placed in the drop zone](assets/demo-before-after.png)
 
 ```bash
 python -m pip install -e .
 rualite demo
 ```
 
-这条路径完全离线：不使用 API key、不联网，也不依赖第三方图像库；像素、相机帧和日志
-都由标准库生成。
+This path is fully offline: no API key, no network, and no third-party imaging
+library are needed. Pixels, camera frames, and logs are produced with the
+standard library.
 
-### 2. 全双工离线 Showcase
+### 2. Full-duplex offline showcase
 
-这个脚本会故意放慢第一次 `move_to`，让以下事件同时发生：
+The script intentionally slows the first `move_to` so that several events
+overlap:
 
-- 模型仍在生成；
-- 机器人已经开始执行第一个动作；
-- Sensor thread 继续采样；
-- 操作员在动作执行期间发出新任务；
-- 当前计划被中断，尚未开始的排队命令被丢弃；
-- 新计划完成目标。
+- the model is still generating;
+- the robot has already started the first action;
+- the Sensor thread continues sampling;
+- the operator sends a new task while the action is in flight;
+- the current plan is interrupted and queued commands that have not started
+  are dropped;
+- a new plan completes the goal.
 
 ```bash
 python -m pip install -e .
 python examples/duplex_demo.py
 ```
 
-实际运行摘要：
+Actual run summary:
 
 ```text
 final status: done
@@ -257,21 +314,25 @@ sensor samples while an actuator call was in flight: 9
 blue cube in drop zone: True
 ```
 
-完整源码与可复现事件见 [examples/duplex_demo.py](examples/duplex_demo.py)。
+The full source and reproducible events are in
+[examples/duplex_demo.py](examples/duplex_demo.py).
 
-### 3. LIBERO 真实仿真 Live
+### 3. LIBERO Live in the real simulator
 
-![OpenSkyRUA 在 LIBERO 仿真环境中的全双工 Live 演示](benchmarks/libero/results/live-demo/demo.gif)
+![OpenSkyRUA full-duplex Live demo in LIBERO](benchmarks/libero/results/live-demo/demo.gif)
 
-运行场景为 LIBERO-Object task 0、初始状态 0：
+The run uses LIBERO-Object task 0, initial state 0:
 
-1. 初始任务是不完整的 `Pick up the alphabet soup.`。
-2. 第一个 `move_to` 执行期间，脚本化操作员调用 `submit_user_text()`，改为官方任务：
-   `pick up the alphabet soup and place it in the basket`。
-3. 旧计划中尚未开始的 `gripper close` 被丢弃，正在执行的 `move_to` 继续完成。
-4. 重新规划后放下 alphabet soup，`env.check_success()` 返回 `True`。
+1. The initial task is the incomplete `Pick up the alphabet soup.`
+2. While the first `move_to` is executing, the scripted operator calls
+   `submit_user_text()` and switches to the official task:
+   `pick up the alphabet soup and place it in the basket`.
+3. The old plan's not-yet-started `gripper close` is dropped; the in-flight
+   `move_to` finishes.
+4. The new plan places the alphabet soup, and `env.check_success()` returns
+   `True`.
 
-实际运行摘要：
+Actual run summary:
 
 ```text
 engine status: done
@@ -282,7 +343,8 @@ background observation samples: 3
 turns: 3  commands: 4  denied: 0  errors: 0
 ```
 
-运行方式（WSL/Linux，需按 [LIBERO README](benchmarks/libero/README.md) 配置环境）：
+Run it on WSL/Linux after setting up the environment described in the
+[LIBERO README](benchmarks/libero/README.md):
 
 ```bash
 export LIBERO_ROOT="$HOME/rua-bench/LIBERO"
@@ -292,38 +354,49 @@ export MUJOCO_GL=osmesa
   --gif benchmarks/libero/results/live-demo/demo.gif
 ```
 
-默认使用离线 `demo:auto` 规划器和脚本化操作员，所以不需要 API key；通过 `--provider`
-可以切换到真实模型。首个动作被故意放慢 1.5 秒，以便稳定制造插话窗口；该 Demo 展示的
-是功能语义，不是性能测量。GIF 按回合边界取帧，不是连续 30 FPS 录屏。
+The default provider is the offline `demo:auto` planner and the operator is
+scripted, so no API key is needed; `--provider` switches to a real model. The
+first action is deliberately delayed 1.5 seconds to provide a reliable
+steering window. This demo shows functional semantics, not a performance
+measurement. The GIF is sampled at turn boundaries, not a continuous 30 FPS
+screen recording.
 
-完整示例源码见 [benchmarks/libero/live_demo.py](benchmarks/libero/live_demo.py)；环境、
-运行选项和限制见 [LIBERO README](benchmarks/libero/README.md)。
+Full example source: [benchmarks/libero/live_demo.py](benchmarks/libero/live_demo.py);
+setup, options, and limits: [LIBERO README](benchmarks/libero/README.md).
 
-## 全双工 Live 模式
+## Full-duplex Live mode
 
-`rualite live`（别名 `rualite duplex`）把一次任务运行成持续的双向会话：
+`rualite live` (alias `rualite duplex`) turns one task into a continuous,
+two-way session:
 
-- 后台 Sensor thread 按 `--observe-interval` 持续调用 `observe()`，记录观察事件；
-- 模型还在生成时，完整命令行进入**唯一的串行执行队列**；执行 worker 在每次
-  `robot.act()` 前用当时最新的位姿重新通过安全闸门；
-- 终端输入新指令（或从 Python 调用 `engine.submit_user_text()`）会放弃当前生成、
-  丢弃尚未开始的排队命令，等正在执行的动作结束后，用执行报告、新指令和最新观察重新
-  请求模型；
-- 默认仍为 dry-run；只有 `--live` 才会驱动执行器；
-- 已开始执行的动作不会被抢占，系统会等它结束后再进入新计划。
+- the background Sensor thread calls `observe()` at `--observe-interval` and
+  records observation events;
+- complete command lines enter **one serialized execution queue** while the
+  model is still generating; the execution worker re-checks the safety gate
+  immediately before each `robot.act()` using the newest known pose;
+- a new directive typed at the terminal (or submitted from Python through
+  `engine.submit_user_text()`) abandons the current generation, drops queued
+  commands that have not started, waits for an in-flight action, and asks the
+  model again with the execution report, the directive, and the latest
+  observation;
+- dry-run remains the default; only `--live` actuates the robot;
+- an action that has started is not pre-empted; the system waits for it to
+  finish before entering the next plan.
 
 ```bash
-# 在仿真器上启动全双工会话；会话进行中可直接输入新指令
+# Start a full-duplex session against the simulator; type new directives while it runs.
 rualite live "Pick up the red cube." --provider demo --live --no-render
 ```
 
-输入 `/stop`（或 `:stop`）与 Ctrl+C 会请求停止；`--no-stdin` 关闭终端插话。Live 会话
-默认占用 stdin，所以需要人工确认的动作在没有 `--yes` 时可能被拒绝；若要交互式确认，
-请使用 `--no-stdin` 或改用普通 `rualite run`。
+`/stop` (or `:stop`) and Ctrl+C request a stop; `--no-stdin` disables terminal
+steering. Live mode reserves stdin by default, so actions requiring adapter
+confirmation may be refused unless `--yes` is passed. For interactive
+confirmation, use `--no-stdin` or use regular `rualite run` instead.
 
-**Python 调用：** 在已有 `provider` 和 `robot` 的情况下，可以构造 Live 引擎；在
-`engine.run()` 运行期间，可从任意线程提交新指令（同步 Engine 的完整构造示例见下文
-[Python API](#python-api)）：
+**Python API.** Given an existing `provider` and `robot`, construct the Live
+engine as follows. While `engine.run()` is active, a new directive can be
+submitted from another thread (the complete synchronous Engine construction
+example is in [Python API](#python-api)):
 
 ```python
 from rua_lite.duplex import DuplexConfig, DuplexEngine
@@ -333,195 +406,233 @@ engine = DuplexEngine(
     robot=robot,
     config=DuplexConfig(task="Pick up the red cube.", dry_run=False),
 )
-# 在另一个线程中、engine.run() 尚在运行时：
+# From another thread while engine.run() is active:
 engine.submit_user_text("Wait, use the blue cube instead.")
 ```
 
-完整并发模型、事件、适配器契约和操作员输入语义见 [Live 模式](docs/live.md)，流程见
-[Live 运行流程图](docs/diagrams/rua-lite-live-flow.png)。
+See [Live mode](docs/live.md) for the complete concurrency model, events,
+adapter contract, and operator-input semantics; the flow is in the
+[Live runtime flowchart](docs/diagrams/rua-lite-live-flow.png).
 
-**模型层边界：** 本仓库内置的 OpenAI-compatible、DeepSeek、Anthropic、Gemini 和离线
-`demo` 提供方都是请求/响应式聊天接口。一次 HTTP 生成期间，模型收不到新的观察或动作
-结果；操作员插话的实现是**中断并重新请求**。因此这里的“全双工”指 agent 运行时同时
-感知、执行命令和接收指令，而不是模型 token 级实时输入。原生实时模型连接器（如
-OpenAI Realtime / Gemini Live）和语音栈尚未内置。
+**Model-layer boundary.** The built-in OpenAI-compatible, DeepSeek, Anthropic,
+Gemini, and offline `demo` providers are request/response chat APIs. A model
+does not receive new observations or action results while one HTTP response is
+being generated; operator steering interrupts and re-calls the provider.
+"Full duplex" therefore means that the agent runtime senses, executes, and
+accepts directives concurrently, not that a model receives token-level
+realtime input. Native realtime connectors (such as OpenAI Realtime or Gemini
+Live) and a voice stack are not included yet.
 
-**适配器并发契约：** 适配器可以声明 `supports_concurrent_io = True`，允许感知与动作
-重叠；未声明的适配器会被串行化。LIBERO 适配器仍是同步的：高层 skill 执行期间感知线程
-会等待，且离屏相机帧只在环境所属线程渲染。Live 会话的 MCP 入口也尚未提供。
+**Adapter concurrency contract.** An adapter can declare
+`supports_concurrent_io = True` to allow observation and action overlap;
+adapters without it are serialized. The LIBERO adapter is still synchronous:
+the sensor thread waits while a high-level skill is blocking, and offscreen
+camera frames render only on the environment-owning thread. MCP does not
+currently expose Live sessions.
 
-## 效果与实验结果
+## Results
 
-以下实验都使用 LIBERO 官方 `env.check_success()`，不是排行榜成绩。除特别说明外：
+All experiments use LIBERO's official `env.check_success()`; these are not
+leaderboard scores. Unless noted otherwise:
 
-- 任务是 LIBERO-Object / Spatial 的固定任务和固定初始状态，每个 case 运行一次；
-- 模型为 DeepSeek-V4.1-Flash（`deepseek:deepseek-flash`），对照是离线脚本规划器
-  `demo:auto`；两者使用同一适配器、命令语法和安全闸门；
-- 预算为 `max_turns=8`、`max_commands=30`、`max_seconds=120`、`max_tokens=2048`，
-  温度 0、`env_seed=0`、vision 关闭；
-- 实测机器为 WSL2 Ubuntu、Python 3.10.22、MuJoCo 2.3.7、robosuite 1.4.0、OSMesa。
+- the tasks and fixed initial states come from LIBERO-Object / Spatial, with
+  one run per case;
+- the models are DeepSeek-V4.1-Flash (`deepseek:deepseek-flash`) and the
+  offline scripted planner `demo:auto`; both use the same adapter, command
+  grammar, and safety gate;
+- the budgets are `max_turns=8`, `max_commands=30`, `max_seconds=120`,
+  `max_tokens=2048`, temperature 0, `env_seed=0`, with vision off;
+- measurements used WSL2 Ubuntu, Python 3.10.22, MuJoCo 2.3.7, robosuite 1.4.0,
+  and OSMesa.
 
-### LIBERO-Object 30 case
+### LIBERO-Object, 30 cases
 
-10 个任务 × 初始状态 0、1、2；DeepSeek 和脚本控制各 30 个 case（共 60 个 episode）。
+Ten tasks × initial states 0, 1, and 2; 30 cases each for DeepSeek and the
+scripted control (60 episodes in total).
 
-| 指标 | DeepSeek-V4.1-Flash | 脚本控制 |
+| Metric | DeepSeek-V4.1-Flash | Scripted control |
 |---|---:|---:|
-| 任务成功 | **27/30（90.0%）** | **27/30（90.0%）** |
+| Task success | **27/30 (90.0%)** | **27/30 (90.0%)** |
 | 95% Wilson CI | 74.4%–96.5% | 74.4%–96.5% |
-| 平均 turns / case | 5.27 | 2.00 |
-| 平均命令数 / case | 5.00 | 4.00 |
-| 平均引擎时间 / case | 6.515 s | 1.542 s |
-| 平均 tokens / case | 19,136 | 0 |
-| 总 tokens | 574,090 | 0 |
-| 基础设施 / provider / robot 错误 | 0 | 0 |
-| SafetyGate 拒绝 / 检查 | 0 / 150 | 0 / 120 |
-| 适配器失败动作 | 4 | 0 |
+| Mean turns / case | 5.27 | 2.00 |
+| Mean commands / case | 5.00 | 4.00 |
+| Mean engine time / case | 6.515 s | 1.542 s |
+| Mean tokens / case | 19,136 | 0 |
+| Total tokens | 574,090 | 0 |
+| Infrastructure / provider / robot errors | 0 | 0 |
+| SafetyGate denials / checks | 0 / 150 | 0 / 120 |
+| Adapter failed actions | 4 | 0 |
 
-- 两个 provider 的逐 case 结果 **30/30 一致**；三个失败 case 完全相同：task 2 state 2、
-  task 4 states 1 和 2。脚本控制也失败，说明瓶颈在释放/放置技能层，不在模型规划或安全
-  闸门。
-- 平均 observation 捕获 46 ms，安全闸门检查约 0.012 ms；LIBERO 环境准备约 3.2 s/case，
-  与引擎时间分开统计。
-- 4 个适配器失败动作是 DeepSeek 在共享失败 case 上的重试抓取，不是安全闸门拒绝。
+- Both providers have identical case-level outcomes on **30/30** cases. The
+  three failures are the same for both: task 2 state 2 and task 4 states 1 and
+  2. The scripted control fails them too, so the bottleneck is the
+  release/placement skill layer, not model planning or the safety gate.
+- Mean observation capture was 46 ms and safety-gate checks took about
+  0.012 ms. LIBERO environment setup was about 3.2 s/case and is reported
+  separately from engine time.
+- The four adapter failed actions are DeepSeek retry grasps in the shared
+  failure cases, not safety-gate denials.
 
-![LIBERO-Object 30 case 评估总览：任务成功、时间分布、逐案例结果与成本散点](benchmarks/libero/results/evaluation-overview.png)
+![LIBERO-Object 30-case evaluation overview: task success, timing split, case outcomes, and cost](benchmarks/libero/results/evaluation-overview.png)
 
-完整报告：[30-case evaluation](benchmarks/libero/results/evaluation.md)。相关产物还包括
-[DeepSeek 30-case demo GIF](benchmarks/libero/results/demo.gif) 和
-[分镜图](benchmarks/libero/results/demo-storyboard.png)。
+Full report: [30-case evaluation](benchmarks/libero/results/evaluation.md).
+Related artifacts include the
+[DeepSeek 30-case demo GIF](benchmarks/libero/results/demo.gif) and the
+[storyboard](benchmarks/libero/results/demo-storyboard.png).
 
-### 跨基准 106 case
+### Cross-benchmark, 106 cases
 
-覆盖 7 个 suite / variant，每 provider 106 个 case：
+Seven suite/variant rows, with 106 cases per provider:
 
-| Benchmark | Cases | DeepSeek-V4.1-Flash | 脚本控制 | 逐 case 一致 |
+| Benchmark | Cases | DeepSeek-V4.1-Flash | Scripted control | Case agreement |
 |---|---:|---:|---:|---:|
-| LIBERO-Object | 30 | 27/30（90.0%） | 27/30（90.0%） | 30/30 |
-| LIBERO-Spatial | 30 | 23/30（76.7%） | 25/30（83.3%） | 26/30 |
-| LIBERO-Goal（可执行子集） | 6 | 6/6（100.0%） | 6/6（100.0%） | 6/6 |
-| LIBERO-PRO Object-LAN | 10 | 10/10（100.0%） | 10/10（100.0%） | 10/10 |
-| LIBERO-PRO Object-Object | 10 | 9/10（90.0%） | 9/10（90.0%） | 10/10 |
-| LIBERO-PRO Object-Swap | 10 | 10/10（100.0%） | 10/10（100.0%） | 10/10 |
-| LIBERO-PRO Object-Task | 10 | 9/10（90.0%） | 9/10（90.0%） | 10/10 |
-| **合计** | **106** | **94/106（88.7%）** | **96/106（90.6%）** | **102/106** |
+| LIBERO-Object | 30 | 27/30 (90.0%) | 27/30 (90.0%) | 30/30 |
+| LIBERO-Spatial | 30 | 23/30 (76.7%) | 25/30 (83.3%) | 26/30 |
+| LIBERO-Goal (supported subset) | 6 | 6/6 (100.0%) | 6/6 (100.0%) | 6/6 |
+| LIBERO-PRO Object-LAN | 10 | 10/10 (100.0%) | 10/10 (100.0%) | 10/10 |
+| LIBERO-PRO Object-Object | 10 | 9/10 (90.0%) | 9/10 (90.0%) | 10/10 |
+| LIBERO-PRO Object-Swap | 10 | 10/10 (100.0%) | 10/10 (100.0%) | 10/10 |
+| LIBERO-PRO Object-Task | 10 | 9/10 (90.0%) | 9/10 (90.0%) | 10/10 |
+| **Executed total** | **106** | **94/106 (88.7%)** | **96/106 (90.6%)** | **102/106** |
 
-- 95% Wilson CI：DeepSeek 总成功率 81.3–93.4%，脚本控制 83.5–94.8%。
-- 7 行中有 6 行成功数相同；唯一差异是 LIBERO-Spatial，DeepSeek 低 2 个 case。4 个
-  case 级分歧全部出现在 Spatial。
-- DeepSeek 共使用 **1,827,808 tokens**，平均 17,243/case；平均 5.00 turns/case，对照
-  为 2.24。5 个 DeepSeek 失败 case 触及 2,048-token 输出上限。
-- 共 **974 次 SafetyGate 检查、0 次拒绝**。DeepSeek 无基础设施错误；脚本控制有 2 个
-  仿真器 `robot_error` case。
-- 合计是 7 个异构子集的描述性汇总，Object 与其 PRO 变体存在任务重叠，**不是官方
-  leaderboard 排名**。Goal 行只覆盖支持单目标 `In`/`On` 任务的 2/10 个任务；LIBERO-PRO
-  只覆盖 Object 扰动变体。
+- 95% Wilson CI: DeepSeek total success 81.3–93.4%; scripted control
+  83.5–94.8%.
+- Six of the seven rows have the same success count. The only difference is
+  LIBERO-Spatial, where DeepSeek is two cases lower. All four case-level
+  disagreements occur in Spatial.
+- DeepSeek used **1,827,808 tokens**, an average of 17,243 per case and 5.00
+  turns per case versus 2.24 for the control. Five DeepSeek failure cases hit
+  the 2,048-token output limit.
+- There were **974 SafetyGate checks and 0 denials**. DeepSeek had no
+  infrastructure errors; the scripted control had two simulator `robot_error`
+  cases.
+- The total is a descriptive sum across seven heterogeneous rows. LIBERO-Object
+  and its PRO variants overlap, so this is **not an official leaderboard
+  aggregate**. The Goal row covers only 2/10 tasks supported by the
+  single-goal `In`/`On` adapter, and LIBERO-PRO covers only the Object
+  perturbation variants.
 
-完整表格、覆盖说明和原始报告：[cross-benchmark summary](benchmarks/libero/results/cross-benchmark/benchmark-summary.md)。
+Full table, coverage notes, and raw reports:
+[cross-benchmark summary](benchmarks/libero/results/cross-benchmark/benchmark-summary.md).
 
-### Engine vs 全双工 Live：30 case A/B
+### Engine vs full-duplex Live: 30-case A/B
 
-同一批 LIBERO-Object 30 个 case，使用**离线 `demo:auto` 控制组**和**无操作员插话**的
-配置分别运行同步 Engine 与全双工 Live，用来隔离运行时自身的开销：
+The same 30 LIBERO-Object cases were run once with the synchronous `Engine`
+and once with the full-duplex `Live` runtime, using the **offline `demo:auto`
+control** and **no operator directives**, to isolate runtime overhead:
 
-| 指标 | 同步 Engine | 全双工 Live | Live − Engine |
+| Metric | Synchronous Engine | Full-duplex Live | Live − Engine |
 |---|---:|---:|---:|
-| 任务成功 | 27/30（90.0%） | 27/30（90.0%） | 0 |
-| 平均引擎时间 / case | 1.551 s | 1.547 s | -0.004 s |
-| 平均环境准备时间 / case | 3.197 s | 3.232 s | +0.035 s |
-| 30-case 总运行时间 | 144.54 s | 145.56 s | +1.02 s |
-| 平均 turns / commands | 2.00 / 4.00 | 2.00 / 4.00 | 0 |
-| 平均 observations / case | 3.00 | 4.27 | +1.27 |
-| SafetyGate 检查 / 拒绝 | 120 / 0 | 120 / 0 | 相同 |
+| Task success | 27/30 (90.0%) | 27/30 (90.0%) | 0 |
+| Mean engine time / case | 1.551 s | 1.547 s | -0.004 s |
+| Mean setup time / case | 3.197 s | 3.232 s | +0.035 s |
+| Total 30-case runner time | 144.54 s | 145.56 s | +1.02 s |
+| Mean turns / commands | 2.00 / 4.00 | 2.00 / 4.00 | 0 |
+| Mean observations / case | 3.00 | 4.27 | +1.27 |
+| SafetyGate checks / denials | 120 / 0 | 120 / 0 | same |
 
-- 逐 case 结果 30/30 一致；Live 多产生 38 次后台观察。
-- 每 case 的 `Live − Engine` 时间差中位数为 +0.001 s，范围为 -0.146 s 到 +0.180 s；
-  Live 在 14/30 个 case 更快、15/30 更慢、1 个持平。
-- 这组 A/B 的结论是：**在无插话的静态任务上，Live 的运行时开销很小，但没有带来更快的
-  全局吞吐或更高的成功率**。它的价值在交互能力，而不是纯静态 benchmark 加速。
-- 该 A/B 使用离线脚本控制组和 `demo:auto`；当前仓库尚未包含真实 LLM 的 Live-DeepSeek
-  A/B 结果。
+- All 30 case outcomes match, and Live produces 38 additional background
+  observations.
+- The per-case `Live − Engine` time delta has a median of +0.001 s and ranges
+  from -0.146 s to +0.180 s; Live is faster in 14/30 cases, slower in 15/30,
+  with one tie.
+- Conclusion: **for static tasks without steering, Live adds little runtime
+  overhead but does not improve global throughput or success rate**. Its value
+  is interactive capability, not raw benchmark speed.
+- This A/B uses the offline scripted control and `demo:auto`; the repository
+  does not yet include a real-LLM Live-DeepSeek A/B.
 
-完整逐 case 时间、协议和原始报告：[Engine vs Live comparison](benchmarks/libero/results/live-vs-engine/comparison.md)。
+Full per-case timings, protocol, and raw reports:
+[Engine vs Live comparison](benchmarks/libero/results/live-vs-engine/comparison.md).
 
-## 使用指南
+## Usage guide
 
-### 命令行
+### Command line
 
-| 命令 | 用途 |
+| Command | Purpose |
 |---|---|
-| `rualite demo` | 内置仿真器上的离线演示；不需要 API key |
-| `rualite run "TASK" --provider PROVIDER` | 用一个模型跑一个任务；默认 dry-run |
-| `rualite run "TASK" --provider PROVIDER --live` | 确认预览后驱动执行器 |
-| `rualite live "TASK" --provider PROVIDER` | 启动全双工 Live 会话；同样默认 dry-run，`--live` 才执行 |
-| `rualite duplex` | `live` 的别名 |
-| `rualite doctor` | 检查 Python、机器人适配器和模型配置 |
-| `rualite replay [RUN_DIR]` | 打印指定运行目录（或最近一次运行）的时间线 |
-| `rualite mcp` | 启动 stdio MCP server |
+| `rualite demo` | Offline demo on the built-in simulator; no API key needed |
+| `rualite run "TASK" --provider PROVIDER` | Run one task with a model; dry-run by default |
+| `rualite run "TASK" --provider PROVIDER --live` | Execute after reviewing the preview |
+| `rualite live "TASK" --provider PROVIDER` | Start a full-duplex Live session; also dry-run unless `--live` is passed |
+| `rualite duplex` | Alias for `live` |
+| `rualite doctor` | Check Python, robot adapter, and model configuration |
+| `rualite replay [RUN_DIR]` | Print the timeline for a run directory (or the latest run) |
+| `rualite mcp` | Start the stdio MCP server |
 
-常用参数：
+Common options:
 
-- `--provider openai:MODEL`、`--provider deepseek:deepseek-flash` 等用于选择模型；
-- `--scene tabletop|corridor|PATH` 选择内置场景或自定义 JSON；
-- `--robot-cmd "..."` 使用外部 JSONL 机器人进程；
-- `--live` 才允许实际驱动执行器；`--yes` 仅用于自动批准需要确认的动作；
-- `--vision` 把最新相机帧附给模型；
-- `--max-turns`、`--max-commands`、`--max-seconds`、`--max-tokens` 控制预算；
-- `--runs-dir`、`--run-dir` 控制本地日志位置；
-- `--observe-interval SECONDS`、`--no-stdin` 是 Live 模式选项。
+- `--provider openai:MODEL`, `--provider deepseek:deepseek-flash`, and similar
+  select the model;
+- `--scene tabletop|corridor|PATH` selects a built-in scene or a custom JSON
+  file;
+- `--robot-cmd "..."` uses an external JSONL robot process;
+- `--live` allows the executor to be driven; `--yes` only auto-approves actions
+  that require confirmation;
+- `--vision` attaches the newest camera frame to the model;
+- `--max-turns`, `--max-commands`, `--max-seconds`, and `--max-tokens` control
+  budgets;
+- `--runs-dir` and `--run-dir` control local log location;
+- `--observe-interval SECONDS` and `--no-stdin` are Live-mode options.
 
-可选的 LIBERO runner 支持 `--runtime engine|live` 和 `--provider`；环境、运行方式、报告
-格式和结果限制见 [LIBERO README](benchmarks/libero/README.md)。同一批 case 的 A/B 表可
-用 [compare_runtimes.py](benchmarks/libero/compare_runtimes.py) 生成。
+The optional LIBERO runner supports `--runtime engine|live` and `--provider`.
+Environment setup, run instructions, report format, and result limitations are
+in the [LIBERO README](benchmarks/libero/README.md). Generate A/B tables for the
+same case set with [compare_runtimes.py](benchmarks/libero/compare_runtimes.py).
 
-### 接入模型
+### Models
 
-OpenSkyRUA 只依赖 ChatProvider 的**流式文本**接口。内置提供方：
+OpenSkyRUA needs only the ChatProvider **streaming text** interface. Built-in
+providers:
 
-| 提供方字符串 | 默认地址 | 读取的 key 环境变量 |
+| Provider string | Default URL | Key environment variable(s) |
 |---|---|---|
 | `openai:MODEL` | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
 | `openrouter:MODEL` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
 | `deepseek:deepseek-flash` | `https://api.deepseek.com` | `DEEPSEEK_API_KEY` |
 | `anthropic:MODEL` | `https://api.anthropic.com/v1` | `ANTHROPIC_API_KEY` |
-| `gemini:MODEL` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` 或 `GOOGLE_API_KEY` |
-| `ollama:MODEL` | `http://127.0.0.1:11434/v1` | 可选 `OLLAMA_API_KEY` |
-| `lmstudio:MODEL` | `http://127.0.0.1:1234/v1` | 不需要 |
-| `vllm:MODEL` | `http://127.0.0.1:8000/v1` | 可选 `VLLM_API_KEY` |
-| `openai-compatible:MODEL` | `--base-url` 或 `RUA_LITE_BASE_URL` | 可选 `RUA_LITE_API_KEY` |
-| `demo`（`demo:auto`） | 离线脚本规划器 | 不需要 |
+| `gemini:MODEL` | `https://generativelanguage.googleapis.com/v1beta` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
+| `ollama:MODEL` | `http://127.0.0.1:11434/v1` | optional `OLLAMA_API_KEY` |
+| `lmstudio:MODEL` | `http://127.0.0.1:1234/v1` | none |
+| `vllm:MODEL` | `http://127.0.0.1:8000/v1` | optional `VLLM_API_KEY` |
+| `openai-compatible:MODEL` | `--base-url` or `RUA_LITE_BASE_URL` | optional `RUA_LITE_API_KEY` |
+| `demo` (`demo:auto`) | offline scripted planner | none |
 
 ```bash
-# 任意 OpenAI-compatible 服务
+# Any OpenAI-compatible server.
 rualite run "..." --provider openai-compatible:my-model \
   --base-url http://127.0.0.1:8000/v1
 
-# DeepSeek-V4.1-Flash（API 模型 id 是 deepseek-flash）
+# DeepSeek-V4.1-Flash (the API model id is deepseek-flash).
 export DEEPSEEK_API_KEY=...
 rualite run "..." --provider deepseek:deepseek-flash
 ```
 
-- 用 `--api-key-env NAME` 从其它环境变量读取 key；用 `--http-timeout` 设置 HTTP 读超时；
-  `--base-url` 必须包含版本路径（如 `/v1`）。
-- **不会自动重试**模型请求：重试可能重复执行已经产生的命令。
-- API key 只在请求时从环境读取，不写入磁盘；日志和错误中的常见凭据形状会被脱敏。
-- `deepseek:DeepSeek-V4.1-Flash` 这类显示名会规范化为 API 模型 id `deepseek-flash`。
+- `--api-key-env NAME` reads a key from another environment variable;
+  `--http-timeout` sets the HTTP read timeout; `--base-url` must include the
+  version path (for example `/v1`).
+- **There is no automatic retry** for model requests: a retry could repeat
+  commands that have already been produced.
+- API keys are read from the environment only, never written to disk; common
+  credential shapes are scrubbed from logs and errors.
+- Display names such as `deepseek:DeepSeek-V4.1-Flash` are normalized to the API
+  model id `deepseek-flash`.
 
-更多细节和排错：[模型提供方](docs/providers.md)。
+Details and troubleshooting: [Models](docs/providers.md).
 
-### 命令语法
+### Command grammar
 
-| 命令 | 含义 |
+| Command | Meaning |
 |---|---|
-| `move_to X Y` | 在工作平面内移动到绝对坐标（米）；单次不超过 `limits.max_step_m` |
-| `rotate DEG` | 原地旋转相对角度（度，逆时针为正） |
-| `gripper open\|close` | 打开或闭合夹爪 |
-| `wait MS` | 等待毫秒 |
-| `home` | 回到适配器声明的原点 |
-| `stop` | 请求立即停止；live 模式下成功时会结束当前运行 |
-| `observe` | 请求一份新的观察（只读） |
-| `say "TEXT"` | 给人类显示一条短消息，不动机器人 |
-| `done "SUMMARY"` | 结束任务并给出总结 |
+| `move_to X Y` | Move to absolute coordinates in the working plane (metres); at most `limits.max_step_m` per command |
+| `rotate DEG` | Rotate in place by degrees, counter-clockwise positive |
+| `gripper open\|close` | Open or close the gripper |
+| `wait MS` | Wait in milliseconds |
+| `home` | Return to the adapter's declared home pose |
+| `stop` | Request an immediate stop; a successful live stop ends the current run |
+| `observe` | Request a fresh observation (read-only) |
+| `say "TEXT"` | Show a short message to the human without moving the robot |
+| `done "SUMMARY"` | Finish the task with a summary |
 
 ```text
 move_to 0.4419 0.2209
@@ -529,19 +640,23 @@ move_to 0.8 0.4
 gripper close
 ```
 
-解析器宽松地接受列表符号、编号、代码围栏、内联代码、函数式写法
-（`move_to(0.5, 0.2)`）、智能引号和命令别名（例如 `move`、`turn`、`sleep`、`finish`）。
-不认识的第一个词会被当作旁白忽略；已知命令但参数非法会成为 `RejectedLine`，并停止当前
-回复的剩余部分。完整语法和错误语义见 [命令语法](docs/command-grammar.md)。
+The parser accepts bullet markers, code fences, inline code, function-call
+syntax (`move_to(0.5, 0.2)`), smart quotes, and command aliases such as `move`,
+`turn`, `sleep`, and `finish`. An unknown first word is treated as narration and
+ignored; a known command with invalid arguments becomes a `RejectedLine` and
+stops the rest of the current reply. See
+[command grammar](docs/command-grammar.md) for the complete syntax and error
+semantics.
 
-### 机器人适配器与外部桥接
+### Robot adapters and the external bridge
 
-适配器只需实现 `describe`、`observe`、`act`、`close`。`describe` 返回 `RobotSpec`，声明
-能力和安全边界；如果声明了 `move_to`，就必须给出 `max_step_m`、`workspace`，且观察中
-必须有 `pose`，否则安全闸门会 fail closed。详细字段见
-[机器人适配器](docs/robot-adapters.md)。
+An adapter implements `describe`, `observe`, `act`, and `close`. `describe`
+returns a `RobotSpec` declaring capabilities and safety limits. If it declares
+`move_to`, it must provide `max_step_m` and `workspace`, and observations must
+include `pose`; otherwise the safety gate fails closed. See
+[robot adapters](docs/robot-adapters.md) for fields.
 
-外部机器人进程通过每行一个 JSON 对象的协议与 harness 通信：
+An external robot process speaks a one-JSON-object-per-line protocol:
 
 ```json
 {"id": 1, "method": "describe", "params": {}}
@@ -549,8 +664,9 @@ gripper close
 {"id": 3, "method": "act", "params": {"command": "move_to", "args": {"x": 0.2, "y": 0.0}}}
 ```
 
-成功回复 `{"id": N, "result": ...}`，失败回复 `{"id": N, "error": "..."}`；stdout 只写
-协议，日志写 stderr。`examples/sim_bridge.py` 是完整参考实现。
+Successful responses are `{"id": N, "result": ...}`; errors are
+`{"id": N, "error": "..."}`. Only protocol data goes to stdout; logs go to
+stderr. `examples/sim_bridge.py` is a complete reference implementation.
 
 ```bash
 rualite doctor --robot-cmd "python examples/sim_bridge.py --no-render"
@@ -558,12 +674,13 @@ rualite run "Pick up the red cube and place it in the drop zone." \
   --provider demo --robot-cmd "python examples/sim_bridge.py --no-render" --live
 ```
 
-ROS 2 / Nav2 的示例桥接在 [examples/ros2_bridge.py](examples/ros2_bridge.py)，用法和已知
-限制见 [ROS 2 示例](docs/ros2.md)。示例桥接**没有在 CI 中用真实 ROS 2 环境验证**。
+The ROS 2 / Nav2 example bridge is [examples/ros2_bridge.py](examples/ros2_bridge.py);
+its usage and known limits are in [ROS 2 example](docs/ros2.md). The example
+bridge is **not verified in CI against a live ROS 2 graph**.
 
 ### Python API
 
-除了命令行，也可以直接构造同步 `Engine`：
+You can construct the synchronous `Engine` directly from Python:
 
 ```python
 from rua_lite.adapters import SimAdapter
@@ -579,7 +696,7 @@ recorder = RunRecorder(task=task)
 engine = Engine(
     provider=provider,
     robot=robot,
-    config=RunConfig(task=task, dry_run=False),  # 示例中驱动仿真器；真实硬件请先 dry-run
+    config=RunConfig(task=task, dry_run=False),  # simulator demo; dry-run real hardware first
     recorder=recorder,
     printer=print,
 )
@@ -592,99 +709,123 @@ finally:
     recorder.close()
 ```
 
-输出示例：
+Example output:
 
 ```text
 done | Placed red cube in drop zone.
 ```
 
-Live 运行时使用 `DuplexEngine` 和 `DuplexConfig`，接口与同步引擎类似；操作员输入 API
-见 [Live 模式](docs/live.md)。`RunConfig` 的 dry-run 默认值和 CLI 一样，只有显式设为
-`False` 或传 `--live` 才会驱动执行器。
+The Live runtime uses `DuplexEngine` and `DuplexConfig` with a similar
+interface; the operator-input API is in [Live mode](docs/live.md). `RunConfig`
+keeps the same dry-run default as the CLI: only explicit `dry_run=False` or
+`--live` drives the executor.
 
 ### MCP
 
-`rualite mcp` 通过 stdio 提供 MCP 工具，复用同一套安全闸门和引擎：
+`rualite mcp` serves MCP tools over stdio and reuses the same safety gate and
+engine:
 
 ```bash
 claude mcp add rua-lite -- rualite mcp --scene tabletop
 ```
 
-| 工具 | 作用 |
+| Tool | Purpose |
 |---|---|
-| `rua_observe` | 获取机器人规格、最新观察和相机图像 |
-| `rua_act` | 按行执行命令，返回每行结果和新观察；默认 dry-run |
-| `rua_run_task` | 用服务器配置的模型运行后台任务，立即返回任务 id |
-| `rua_task_status` / `rua_tasks` | 查询任务状态或列表 |
-| `rua_stop` | 请求停止正在运行的任务；live 且空闲时发送机器人 `stop` |
+| `rua_observe` | Return the robot spec, latest observation, and camera images |
+| `rua_act` | Execute newline-separated commands, returning per-line results and a fresh observation; dry-run by default |
+| `rua_run_task` | Run a background task with the server's configured model and return a task id immediately |
+| `rua_task_status` / `rua_tasks` | Query task status or list tasks |
+| `rua_stop` | Request a stop for a running task; send a robot `stop` when live and idle |
 
-MCP 服务器始终通过 stdio 通信，日志只写 stderr；默认 dry-run，只有 `--live` 才允许
-驱动执行器，且不提供 Live 会话。本仓库用手写协议测试和官方 Python MCP SDK 2.3.0 都做过
-验证。客户端配置、工具参数和并发语义见 [MCP](docs/mcp.md)。
+The MCP server always communicates over stdio and logs only to stderr. It is
+dry-run by default; only `--live` allows actuator execution, and it does not
+provide Live sessions. This repository has been validated with handwritten
+protocol tests and the official Python MCP SDK 2.3.0. See [MCP](docs/mcp.md) for
+client configuration, tool parameters, and concurrency semantics.
 
-### 遥测、回放与隐私
+### Telemetry, replay, and privacy
 
-- 每次运行：`events.jsonl`（模型请求/响应、解析行、闸门、动作、观察、耗时）、
-  `summary.json`、`system_prompt.txt`、`task.txt` 和 `frames/`。
-- `rualite replay` 打印模型回合表、机器人命令时间线、各项时钟和最终观察。
-- provider key 和常见凭据形状在写入前脱敏；不自动上传任何数据；模拟器和 demo 规划器
-  完全离线。
-- 事件日志是应用日志，不是防篡改审计记录。详情见 [遥测与回放](docs/telemetry.md)。
+- Every run stores `events.jsonl` (model requests/responses, parsed lines, gate
+  decisions, actions, observations, timing), `summary.json`,
+  `system_prompt.txt`, `task.txt`, and `frames/`.
+- `rualite replay` prints model-turn timing, the robot-command timeline, clock
+  breakdowns, and final observations.
+- Provider keys and common credential shapes are scrubbed before writing;
+  nothing is uploaded automatically; the simulator and demo planner are fully
+  offline.
+- Event logs are application logs, not tamper-proof audit records. See
+  [telemetry and replay](docs/telemetry.md).
 
-## 安全模型
+## Safety model
 
-OpenSkyRUA 是给研究、原型和有人监督的机器人任务用的 harness，**不是认证过的安全系统**。
-碰撞、物体滑落、地图/定位误差和驱动故障不可能靠一个模型输出解析器消除。机器人本身的
-安全控制器和物理急停永远应是最后一道防线。
+OpenSkyRUA is a harness for research, prototypes, and supervised robot tasks;
+**it is not a certified safety system**. Collisions, dropped objects,
+localization errors, and actuator faults cannot be eliminated by a model-output
+parser. The robot's own safety controller and a physical e-stop must remain the
+last line of defense.
 
-内置防线：
+Built-in defenses:
 
-- **代码里的确定性检查。** 能力、步长、旋转/等待上限、工作区、当前位姿；缺失所需声明
-  会拒绝命令。人工确认只适用于适配器显式声明的动作，绝不放宽硬上限。
-- **默认 dry-run。** `run`、`live` 和 `mcp` 不加 `--live` 不会驱动执行器。dry-run 在第一个
-  包含执行命令的模型回合后结束（除非模型先调用 `done`），不会假装机器人状态已经改变。
-- **人工确认。** 适配器可通过 `confirm_actions` 指定需要确认的动作；无交互终端或 MCP
-  会话默认拒绝这些动作；`--yes` 才会自动批准，仍然不能绕过硬上限。
-- **停止路径。** 第一次 Ctrl+C 请求优雅停止；`--estop-file PATH` 监听文件存在；MCP
-  `rua_stop`；模型输出 `stop`；异常结束时引擎尽力发送一次 `stop`。
-- **不要把观察当成指令。** 提示词明确把机器人观察视为不可信传感器数据；安全不依赖模型
-  是否遵守这一点。
-- **本地数据。** key 和常见凭据形状会从日志/错误中脱敏；没有遥测上传；图像只发给你选择
-  的模型提供方。
+- **Deterministic checks in code.** Capability, step/rotation/wait limits,
+  workspace, and current pose are checked. Missing declarations cause a
+  refusal. Human confirmation applies only to actions an adapter explicitly
+  marks and never relaxes a hard limit.
+- **Dry-run by default.** `run`, `live`, and `mcp` do not drive the executor
+  without `--live`. Dry-run ends after the first model turn that contains an
+  actuator command (unless the model calls `done` first) and does not pretend
+  that robot state changed.
+- **Human confirmation.** Adapters can mark actions with `confirm_actions`;
+  non-interactive terminals and MCP sessions refuse them by default. `--yes`
+  auto-approves, still without bypassing hard limits.
+- **Stop paths.** The first Ctrl+C requests a graceful stop; `--estop-file PATH`
+  watches for a file; MCP provides `rua_stop`; the model can emit `stop`; and an
+  abnormal ending tries one best-effort `stop`. These do not replace a hardware
+  emergency stop.
+- **Do not treat observations as instructions.** Prompts identify robot
+  observations as untrusted sensor data; safety does not rely on the model
+  heeding that.
+- **Local data.** Keys and common credential shapes are scrubbed from logs and
+  errors; there is no telemetry upload; images go only to the model provider
+  you choose.
 
-已知边界：适配器调用是同步阻塞的，正在执行的长动作无法被另一个请求立刻抢占；
-`BridgeAdapter` 在阻塞等待时收不到新的 `stop` 请求。Live 会话的操作员插话可以丢弃尚未
-开始的排队命令，但同样不能打断已在执行的动作；并且 Live 默认占用 stdin，所以需要确认
-的动作在没有 `--yes` 时可能被拒绝。需要异步取消的硬件必须自己提供取消接口和硬件急停。
-完整威胁模型见 [安全模型](docs/safety.md)。
+Known boundaries: adapter calls are synchronous and blocking, so another
+request cannot immediately pre-empt a long action. `BridgeAdapter` cannot
+receive a new `stop` request while blocked. Operator steering in a Live session
+can drop queued commands that have not started but cannot interrupt an in-flight
+action; Live mode also reserves stdin, so confirmation-required actions may be
+refused without `--yes`. Hardware that needs asynchronous cancellation must
+provide its own cancel interface and a hardware e-stop. See the full threat
+model in [safety](docs/safety.md).
 
-## 项目结构
+## Project layout
 
 ```text
 .
 ├── src/rua_lite/
-│   ├── cli.py                 # rualite 命令行
-│   ├── engine.py              # 同步回合引擎
-│   ├── duplex.py              # 全双工 Live 运行时
-│   ├── commands.py            # 命令语法和行解析
-│   ├── safety.py              # 确定性安全闸门
-│   ├── providers/             # OpenAI-compatible、DeepSeek、Anthropic、Gemini、demo 等
-│   ├── adapters/              # SimAdapter、BridgeAdapter、基础接口
-│   ├── sim/                   # 内置平面仿真器和相机渲染
+│   ├── cli.py                 # rualite command line
+│   ├── engine.py              # synchronous turn engine
+│   ├── duplex.py              # full-duplex Live runtime
+│   ├── commands.py            # command grammar and line parser
+│   ├── safety.py              # deterministic safety gate
+│   ├── providers/             # OpenAI-compatible, DeepSeek, Anthropic, Gemini, demo, ...
+│   ├── adapters/              # SimAdapter, BridgeAdapter, base interfaces
+│   ├── sim/                   # built-in planar simulator and camera renderer
 │   ├── mcp/                   # stdio MCP server
-│   └── telemetry.py           # 运行日志和 replay 数据
+│   └── telemetry.py           # run logging and replay data
 ├── examples/
-│   ├── duplex_demo.py         # 全双工离线 showcase
-│   ├── sim_bridge.py          # 外部机器人 JSONL 桥接示例
-│   └── ros2_bridge.py         # ROS 2 / Nav2 示例（未在真实 ROS 2 CI 验证）
-├── benchmarks/libero/         # 可选 LIBERO 集成、runner、结果和 Live 演示
-├── docs/                      # 架构、Live、安全、提供方、MCP 等文档
-├── docs/diagrams/             # 架构图、Live 流程图及其 Mermaid 源文件
-├── assets/                    # Logo 和内置仿真截图
-└── tests/                     # 208 项离线测试
+│   ├── duplex_demo.py         # full-duplex offline showcase
+│   ├── sim_bridge.py          # external robot JSONL bridge example
+│   └── ros2_bridge.py         # ROS 2 / Nav2 example (not verified in live CI)
+├── benchmarks/libero/         # optional LIBERO integration, runner, results, Live demo
+├── docs/                      # architecture, Live, safety, providers, MCP, ...
+├── docs/diagrams/             # architecture/Live diagrams and Mermaid sources
+├── assets/                    # logo and built-in simulator screenshots
+├── tests/                     # 208 offline tests
+├── README.md                  # primary English README
+└── README_cn.md               # Chinese README
 ```
 
-## 开发与测试
+## Development and tests
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -692,73 +833,91 @@ python -m unittest discover -s tests -t . -v
 python -m ruff check src tests examples benchmarks/libero
 ```
 
-- 测试套件共 **208 项**，完全离线：不联网、不驱动真实输入或硬件。
-- CI 矩阵：Linux Python 3.10 / 3.12 / 3.13，Windows Python 3.12，macOS Python 3.12。
-- GitHub Actions 定义见 [.github/workflows/ci.yml](.github/workflows/ci.yml)。
+- The test suite has **208 tests** and is completely offline: no network, real
+  input, or hardware.
+- CI matrix: Linux Python 3.10 / 3.12 / 3.13, Windows Python 3.12, macOS Python
+  3.12.
+- GitHub Actions definition: [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
-可选 LIBERO 环境依赖独立，安装和运行步骤见 [benchmarks/libero/README.md](benchmarks/libero/README.md)；
-它不在核心测试套件中，也不影响核心包的零依赖。
+The optional LIBERO environment has independent dependencies; setup and running
+steps are in [benchmarks/libero/README.md](benchmarks/libero/README.md). It is
+not part of the core test suite and does not affect the core package's zero
+dependencies.
 
-## 限制与路线图
+## Limitations and roadmap
 
-- 核心只支持平面动作词汇（`move_to`、`rotate`、`gripper` 等）；没有代码生成、技能库、
-  力控或运动学规划。LIBERO 示例增加了高层抓放技能，但没有向模型暴露 3D 末端控制、侧向
-  抓取或旋转。
-- 内置仿真器是确定性的运动学世界，没有碰撞和动力学真实性；不要把它当作物理真实性
-  测试平台。
-- `--yes` 会预先批准所有被适配器标记为需要确认的动作；只在受控环境使用。
-- 动作不可抢占；Live 可以丢弃排队命令，但不能打断正在执行的动作。桥接进程阻塞期间的
-  `stop` 也无法送达。硬件急停仍然必要。
-- Live 的全双工在运行时层实现；内置模型提供方仍是请求/响应式聊天接口，不支持在一次
-  生成中接收实时观察，也没有语音/屏幕采集。原生 realtime provider 连接器尚未内置；后台
-  采样和帧保存会带来额外开销。MCP 目前不提供 Live 会话。
-- 观察图像只发送最新一份；视觉模型可以收到可选的相机帧，但文本提示词里不会出现历史
-  图像。
-- ROS 2 示例需要真实的 ROS 2 / Nav2 环境才能运行，CI 只做静态检查。
-- LIBERO 示例需要 Linux/WSL、Python 3.10 和较大的可选依赖；它只运行简单的单目标抓放
-  任务，结果不是排行榜成绩，也不在核心测试套件中。当前 Live 的定量 A/B 只有离线脚本
-  控制组，真实 LLM 的 Live A/B 尚未纳入仓库结果。
-- 不是安全认证、医疗或工业控制系统。
+- The core supports only a planar action vocabulary (`move_to`, `rotate`,
+  `gripper`, and so on); there is no code generation, skill library, force
+  control, or motion planning. The LIBERO example adds high-level pick/place
+  skills but does not expose 3D end-effector control, lateral grasps, or
+  rotation.
+- The built-in simulator is a deterministic kinematic world with no collision
+  or dynamics realism; do not use it as a physics-realism testbed.
+- `--yes` pre-approves every action an adapter marks as requiring confirmation;
+  use it only in controlled settings.
+- Actions cannot be pre-empted. Live can drop queued commands but cannot
+  interrupt an action that has started. A `stop` cannot reach a bridge process
+  while it is blocked. A hardware e-stop is still required.
+- Full duplex in Live mode is implemented at the runtime layer. Built-in model
+  providers remain request/response chat APIs: a model does not receive
+  realtime observations during a generation, and there is no voice or screen
+  capture. Native realtime-provider connectors are not included; background
+  sampling and frame capture add overhead. MCP does not expose Live sessions.
+- Only the latest image is attached; vision models can receive optional camera
+  frames, but prior images are not included in text history.
+- The ROS 2 example requires a real ROS 2 / Nav2 environment; CI only performs
+  static checks.
+- LIBERO requires Linux/WSL, Python 3.10, and larger optional dependencies. It
+  only runs simple single-goal pick/place tasks; results are not leaderboard
+  scores and are not in the core test suite. The current Live A/B uses only the
+  offline scripted control; a real-LLM Live A/B is not yet in the repository.
+- This is not a safety-certified, medical, or industrial control system.
 
-路线图（探索性问题，不是承诺）：更丰富的仿真任务、可声明的安全策略文件、取消/超时
-感知的桥接、并发感知适配器、原生 realtime provider 和更完整的 benchmark 适配。
+Roadmap (exploratory, not commitments): richer simulation tasks, declarative
+safety-policy files, cancel/timeout-aware bridges, concurrent-observation
+adapters, a native realtime provider, and more complete benchmark integrations.
 
-## 文档
+## Documentation
 
-- [架构](docs/architecture.md) — 组件、回合生命周期、事件与模式，含当前架构图和 Live 流程图
-- [全双工 Live 模式](docs/live.md) — 持续采样、串行执行、操作员插话、并发适配器契约与边界
-- [命令语法](docs/command-grammar.md) — 语法、别名、流式解析与错误语义
-- [机器人适配器与桥接协议](docs/robot-adapters.md) — Python 接口、`RobotSpec`、JSONL 协议
-- [仿真器与自定义场景](docs/simulator.md) — 场景 JSON、动作语义、相机渲染
-- [安全模型](docs/safety.md) — 检查规则、确认、停止与威胁模型
-- [模型提供方](docs/providers.md) — 提供方、key、流式细节和排错
-- [MCP](docs/mcp.md) — 客户端配置、工具和协议行为
-- [ROS 2 示例](docs/ros2.md) — Nav2 桥接的用法和限制
-- [实现图与源文件](docs/diagrams/README.md) — 架构图、Live 流程图和重新渲染命令
-- [LIBERO 示例](benchmarks/libero/README.md) — 可选仿真 benchmark、安装、结果与限制
-- [遥测与回放](docs/telemetry.md) — 运行目录、事件、计时和隐私
-- [贡献指南](CONTRIBUTING.md) · [安全漏洞](SECURITY.md)
+- [Architecture](docs/architecture.md) — components, turn lifecycle, events, and modes, with current architecture and Live flow diagrams
+- [Full-duplex Live mode](docs/live.md) — continuous sensing, serialized execution, operator steering, concurrency contract, and limits
+- [Command grammar](docs/command-grammar.md) — syntax, aliases, streaming parse, and error semantics
+- [Robot adapters and bridge protocol](docs/robot-adapters.md) — Python interface, `RobotSpec`, and JSONL protocol
+- [Simulator and custom worlds](docs/simulator.md) — scene JSON, action semantics, and camera rendering
+- [Safety model](docs/safety.md) — checks, confirmations, stops, and threat model
+- [Model providers](docs/providers.md) — providers, keys, streaming details, and troubleshooting
+- [MCP](docs/mcp.md) — client configuration, tools, and protocol behavior
+- [ROS 2 example](docs/ros2.md) — Nav2 bridge usage and limits
+- [Implementation diagrams](docs/diagrams/README.md) — architecture/Live diagrams and regeneration commands
+- [LIBERO integration](benchmarks/libero/README.md) — optional benchmark, setup, results, and limits
+- [Telemetry and replay](docs/telemetry.md) — run directories, events, timing, and privacy
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## 与 Freefall 和 OpenRUA 的关系
+## Relationship to Freefall and OpenRUA
 
 | | OpenSkyRUA | Freefall | OpenRUA |
 |---|---|---|---|
-| 领域 | 动作级 Robot-Use Agent harness（可选全双工 Live 会话） | macOS 上的 CUA harness（屏幕 + 语音） | 让 coding agent 通过 ROS 2 使用机器人 |
-| 模型接口 | 固定行命令语法 + 流式文本；Live 下操作员可中断并重新请求 | 屏幕/语音 + 多提供方，含实时/计算机使用模型 | 原生 coding agent（Claude Code、Codex 等） |
-| 并发与交互 | Live：传感器线程 + 操作员插话 + 串行动作 worker；chat provider 为请求/响应式 | 常驻实时模型、屏幕/语音持续双流 | 由 coding agent 驱动 ROS 2 工具 |
-| 运行时 | 单进程、纯标准库 | Python brain + Swift macOS app | Docker 环境、ROS 2、沙箱和 benchmark |
-| 安全思路 | 确定性闸门 + dry-run + 仿真 + 确认 | 安全闸门 + 模式 + macOS 权限 | 沙箱/容器、环境与人工设置流程 |
-| 擅长 | 小型任务、教学、原型、自定义机器人 | macOS 桌面自动化 | 长时程机器人项目、复杂环境、benchmark |
+| Domain | Action-level Robot-Use Agent harness, with an optional full-duplex Live session | macOS CUA harness (screen + voice) | Coding agents using robots through ROS 2 |
+| Model interface | Fixed line grammar + streamed text; Live supports interrupt-and-recall steering | Screen/voice + many providers, including realtime and computer-use models | Native coding agents (Claude Code, Codex, ...) |
+| Concurrency and interaction | Live: sensor thread + operator steering + serialized actuator worker; chat providers are request/response | Always-on realtime model with concurrent screen/voice streams | Coding agents driving ROS 2 tools |
+| Runtime | Single process, standard library | Python brain + Swift macOS app | Docker environments, ROS 2, sandboxes, benchmarks |
+| Safety approach | Deterministic gate + dry-run + simulator + confirmations | Safety gate + modes + macOS permissions | Sandbox/container and setup workflows |
+| Strengths | Small tasks, teaching, prototypes, custom robots | macOS desktop automation | Long-horizon robot projects, complex environments, benchmarks |
 
-这些项目是**互补**的，不是直接替代：OpenSkyRUA 不提供代码工作区和容器编排；它用固定命令
-语法换取很小的攻击面和更好的可审计性。设计思想受上述项目启发，但本仓库不包含它们的
-代码，也与其维护者无隶属关系。对比只描述撰写时的公开定位，详见各项目自己的文档。
+These projects are **complementary**, not direct substitutes. OpenSkyRUA does
+not provide a code workspace or container orchestration; it trades those for a
+very small attack surface and stronger auditability with a fixed command
+grammar. Its design is inspired by the projects above, but this repository
+contains none of their code and has no affiliation with their maintainers. The
+comparison reflects their public positioning when it was written; see each
+project's own documentation for details.
 
-## 许可与致谢
+## License and acknowledgements
 
-OpenSkyRUA 使用 MIT 许可证，见 [LICENSE](LICENSE)。
+OpenSkyRUA is released under the MIT License; see [LICENSE](LICENSE).
 
-感谢 [Freefall](https://github.com/walidboulanouar/freefall) 展示了一个以流式命令、
-安全闸门和模型无关适配器为核心的 CUA harness；感谢
-[OpenRUA](https://github.com/terminalworld/OpenRUA) 推动并明确了 robot-use agent
-这一方向。两者均为独立维护的开源项目，具体许可见各自仓库。
+Thanks to [Freefall](https://github.com/walidboulanouar/freefall) for showing a
+CUA harness built around streamed commands, a safety gate, and model-agnostic
+adapters, and to [OpenRUA](https://github.com/terminalworld/OpenRUA) for advancing
+the robot-use agent direction. Both are independently maintained open-source
+projects; see their repositories for their own licenses.

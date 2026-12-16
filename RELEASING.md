@@ -11,7 +11,7 @@ create the public GitHub repository and make the first release.
   available before publishing.
 - Add `[project.urls]` to `pyproject.toml` (Homepage, Repository, Issues) with
   the real URLs. They are intentionally not filled in yet.
-- Replace or add CI badges in `README.md` / `README.en.md` once the repository
+- Replace or add CI badges in `README.md` / `README_cn.md` once the repository
   URL is known. The current badges are static and need no repository URL.
 - For GitHub private vulnerability reporting, enable it in the repository
   settings so `SECURITY.md` has a working channel.
