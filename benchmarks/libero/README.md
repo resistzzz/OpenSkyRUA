@@ -330,7 +330,9 @@ provide a reliable steering window; it is not a performance measurement.
 (plus initial and final frames), `StepFrameRecorder` renders the agent-view
 camera with a separate per-thread `mujoco.Renderer`. The inline GIF samples
 every second capture (64 frames at 12 fps, 384 px, 64-color palette); the MP4
-keeps all 127 frames at 20 fps. The legacy turn-boundary storyboard remains
+keeps all 127 frames at 20 fps. The standalone renderer already returns an
+upright buffer in the tested OSMesa stack, unlike `env.sim.render`, which
+needs the adapter's vertical flip. The legacy turn-boundary storyboard remains
 available with `--storyboard-gif`.
 Playback follows simulation frames rather than wall-clock time, so the 1.5 s
 pacing sleep and model waits do not appear as frozen frames. The recorder adds

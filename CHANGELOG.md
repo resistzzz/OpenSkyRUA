@@ -96,6 +96,11 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The continuous LIBERO Live demo media was vertically flipped. The standalone
+  `mujoco.Renderer` used by `StepFrameRecorder` returns an upright buffer in
+  the tested OSMesa stack, while `env.sim.render` needs the adapter's vertical
+  flip. The recorder now uses the standalone buffer as-is and the GIF/MP4
+  assets were regenerated.
 - `LiberoAdapter` now renders offscreen frames only on the thread that owns the
   MuJoCo context. Live-mode background observations still read state, but no
   longer produce blank frames from the sensor thread; turn-boundary frames and

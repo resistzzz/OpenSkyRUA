@@ -286,7 +286,9 @@ class StepFrameRecorder:
     thread-local. This recorder instead creates a separate ``mujoco.Renderer``
     per calling thread. In Live mode the actuator worker can therefore capture
     the intermediate simulation steps for a continuous demo without changing
-    the agent's observation frames.
+    the agent's observation frames. Unlike ``env.sim.render``, the standalone
+    renderer returns an upright buffer in the tested OSMesa stack, so the
+    captured image is used as-is.
     """
 
     def __init__(
@@ -329,7 +331,10 @@ class StepFrameRecorder:
 
                 renderer = self._renderer()
                 renderer.update_scene(self._data, camera=self.camera_name)
-                image = np.asarray(renderer.render())[::-1, :, :3].astype(np.uint8)
+                # The standalone mujoco.Renderer returns an upright buffer in the
+                # tested OSMesa stack. Do not reuse LiberoAdapter's vertical flip,
+                # which is specific to env.sim.render.
+                image = np.asarray(renderer.render())[:, :, :3].astype(np.uint8)
                 self.frames.append(image.copy())
                 return True
             except Exception as exc:
