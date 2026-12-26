@@ -122,6 +122,32 @@ class MetricsTests(unittest.TestCase):
         self.assertAlmostEqual(timing["unaccounted_s"], 0.298)
         self.assertGreaterEqual(timing["unaccounted_s"], 0.0)
 
+    def test_wall_buckets_start_at_engine_start(self):
+        # The recorder is created before the provider and engine.
+        events = [
+            {"event": "session_start", "t": 0.125},
+            {"event": "engine_start", "t": 2.0},
+            {"event": "model_request", "turn": 1, "t": 2.125},
+            {"event": "action", "ms": 250.0, "ok": True, "t": 2.5},
+            {"event": "model_response", "turn": 1, "latency_ms": 500.0, "t": 2.625},
+            {"event": "observation", "capture_ms": 250.0, "t": 2.75},
+            {"event": "session_end", "elapsed_s": 0.875, "t": 2.875},
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            run_dir = Path(temp)
+            (run_dir / "events.jsonl").write_text(
+                "\n".join(json.dumps(event) for event in events) + "\n", encoding="utf-8"
+            )
+            timing = collect_timings(run_dir)
+            clipped = collect_timings(run_dir, engine_s=0.625)
+        self.assertEqual(timing["provider_window_s"], 0.5)
+        self.assertEqual(timing["provider_only_s"], 0.125)
+        self.assertEqual(timing["provider_harness_overlap_s"], 0.375)
+        self.assertEqual(timing["harness_only_s"], 0.125)
+        self.assertEqual(timing["unaccounted_s"], 0.25)
+        self.assertEqual(clipped["observation_active_s"], 0.125)
+        self.assertEqual(clipped["observation_s"], 0.25)
+
     def test_output_limit_counting(self):
         events = [
             {"event": "model_request", "turn": 1, "t": 0.1},

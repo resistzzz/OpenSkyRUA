@@ -205,6 +205,14 @@ def collect_timings(run_dir: str | Path | None, engine_s: float | None = None) -
     if not events:
         return {}
 
+    # Recorder timestamps include setup before Engine.run(), but elapsed_s does not.
+    # Older traces without an engine_start event use the original zero origin.
+    engine_start_s = 0.0
+    for event in events:
+        if event.get("event") == "engine_start":
+            engine_start_s = max(0.0, _safe_float(event.get("t")) or 0.0)
+            break
+
     model_latency_ms: list[float] = []
     first_token_ms: list[float] = []
     action_latency_ms: list[float] = []
@@ -231,6 +239,9 @@ def collect_timings(run_dir: str | Path | None, engine_s: float | None = None) -
     for event in events:
         kind = event.get("event")
         event_time = _safe_float(event.get("t"))
+        if engine_start_s and event_time is not None:
+            # Match RunRecorder.emit precision before merging overlapping intervals.
+            event_time = round(event_time - engine_start_s, 6)
         if kind == "model_request":
             model_requests += 1
             if event_time is not None:

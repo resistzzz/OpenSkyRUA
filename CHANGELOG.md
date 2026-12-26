@@ -96,6 +96,9 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- LIBERO timing reports now align event timestamps with `engine_start` before
+  clipping intervals to the engine duration. Re-run `benchmarks/libero/analyze.py`
+  on existing reports with their run logs to refresh the wall-time breakdown.
 - The continuous LIBERO Live demo media was vertically flipped. The standalone
   `mujoco.Renderer` used by `StepFrameRecorder` returns an upright buffer in
   the tested OSMesa stack, while `env.sim.render` needs the adapter's vertical
