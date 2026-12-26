@@ -417,7 +417,10 @@ into `report["metrics"]` and writes the Markdown sidecar automatically.
 - **Wall accounting:** provider/harness overlap and wall buckets are computed
   from event timestamps with interval unions. Engine wall time is partitioned
   into provider-only wait, provider/harness overlap, harness-only work, and
-  unaccounted time. A provider request window is measured from request start to
+  unaccounted time. The engine window starts at the logged `engine_start`
+  timestamp, or at zero for logs without this marker. This keeps recorder
+  setup from cutting off work at the end of a run.
+  A provider request window is measured from request start to
   response end and can include inline command execution because OpenSkyRUA runs
   complete lines while the response streams; it is not pure network-generation
   time. The raw work totals should not be added to the wall buckets. See
